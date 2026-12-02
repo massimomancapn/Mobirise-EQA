@@ -177,8 +177,20 @@ def set_lang(soup, lang):
         soup.html["lang"] = lang
 
 
+def inject_lang_select(soup):
+    if soup.body is None:
+        return False
+    if soup.find("script", src=re.compile(r"lang-select\.js")):
+        return False
+    script = soup.new_tag("script")
+    script["src"] = "assets/js/lang-select.js"
+    script["defer"] = ""
+    soup.body.append(script)
+    return True
+
+
 def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
-                 shared_assets):
+                 shared_assets, lang_select=True):
     for path in src_dir.rglob("*"):
         rel = path.relative_to(src_dir)
         target = out_dir / rel
@@ -194,12 +206,13 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             if images_by_src:
                 rewrite_images(soup, images_by_src, lang, src_dir)
             n3 = translate_attrs(soup, strings, lang)
+            injected = lang_select and inject_lang_select(soup)
             if shared_assets:
                 relink_shared_assets(soup)
             set_lang(soup, lang)
             target.write_text(str(soup), encoding="utf-8")
             print(f"  {lang}/{rel}: {n1} key replacements, {n2} fallback replacements, "
-                  f"{n3} attribute replacements")
+                  f"{n3} attribute replacements{', lang-select injected' if injected else ''}")
         elif shared_assets and rel.parts[:1] == ("assets",):
             continue  # shared, not duplicated
         else:
@@ -217,6 +230,13 @@ def main():
     ap.add_argument("--base-url", default="", help="e.g. https://equal-arts.eu")
     ap.add_argument("--no-shared-assets", action="store_true",
                     help="duplicate assets into each language folder")
+    ap.add_argument("--i18n-dir", default="assets/i18n",
+                    help="mulan output dir containing manifest.json")
+    ap.add_argument("--lang-select-js",
+                    default=str(Path(__file__).resolve().parent / "web" / "lang-select.js"),
+                    help="language selector script to bundle and inject")
+    ap.add_argument("--no-lang-select", action="store_true",
+                    help="do not bundle/inject the language selector script")
     args = ap.parse_args()
 
     site = Path(args.site)
@@ -260,6 +280,8 @@ def main():
         rel = path.relative_to(site)
         soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
         inject_hreflang(soup, args.base_url, default_lang, languages, str(rel))
+        if not args.no_lang_select:
+            inject_lang_select(soup)
         target = out / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(str(soup), encoding="utf-8")
@@ -272,6 +294,32 @@ def main():
                 target.mkdir(parents=True, exist_ok=True)
             elif not target.exists():
                 shutil.copy2(item, target)
+
+    if not args.no_lang_select:
+        js_src = Path(args.lang_select_js)
+        if js_src.exists():
+            roots = [out] if not args.no_shared_assets else \
+                [out / l for l in languages]
+            for root in roots:
+                js_dest = root / "assets" / "js" / "lang-select.js"
+                js_dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(js_src, js_dest)
+            print(f"Language selector bundled: {len(roots)}x assets/js/lang-select.js")
+        else:
+            print(f"! lang-select.js not found at {js_src}: selector not bundled")
+
+    manifest_src = Path(args.i18n_dir) / "manifest.json"
+    if manifest_src.exists():
+        roots = [out] if not args.no_shared_assets else \
+            [out / l for l in languages]
+        for root in roots:
+            m_dest = root / "assets" / "i18n" / "manifest.json"
+            m_dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(manifest_src, m_dest)
+        print(f"i18n manifest bundled: {len(roots)}x assets/i18n/manifest.json")
+    else:
+        print(f"! manifest not found at {manifest_src}: the language selector "
+              f"will not know the available languages (run mulan.py translate)")
 
     print(f"Done -> {out}")
 

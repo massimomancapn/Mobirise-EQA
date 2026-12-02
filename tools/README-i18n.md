@@ -118,10 +118,18 @@ Risultato:
 
 La build sostituisce i testi per chiave `data-i18n` e, in fallback, per
 corrispondenza esatta del testo sorgente (menu e bottoni coperti anche se
-Mobirise spoglia gli attributi), traduce `<title>`/meta description, riscrive
+Mobirise spoglia gli attributi), traduce `<title>`/meta description e gli
+attributi (`placeholder`, `alt`, `title`, `aria-label`), riscrive
 le immagini secondo il manifest, imposta `lang` su `<html>`, corregge i link
 interni a `../` e inietta i `hreflang`. Pubblichi il contenuto di
 `<cartella-finale>`.
+
+Nessuna modifica manuale al sito: la build si occupa anche del JavaScript —
+copia `tools/web/lang-select.js` in `assets/js/`, copia
+`assets/i18n/manifest.json` (dal `--i18n-dir`, default `assets/i18n`) e
+inietta `<script src="assets/js/lang-select.js" defer></script>` prima di
+`</body>` in **ogni** pagina generata, default e per lingua. Disattivabile con
+`--no-lang-select`.
 
 ## 5. JavaScript residuo: `tools/web/lang-select.js`
 
@@ -142,12 +150,10 @@ Lo script unico `tools/web/lang-select.js` fa solo due cose:
   dalla pagina di default, solo se l'utente non ha già scelto una lingua, una
   volta per sessione (`sessionStorage`): nessun loop.
 
-Inclusione: copia il file in `assets/js/` e aggiungi in ogni pagina
-(via Mobirise *Page Settings → code → before `</body>`*):
-
-```html
-<script src="assets/js/lang-select.js" defer></script>
-```
+Inclusione: **automatica** — `i18n_build.py` copia lo script in
+`assets/js/lang-select.js` e inietta il tag `<script ... defer>` in ogni
+pagina (default e per lingua). Non serve toccare Mobirise né l'HTML
+pubblicato. Per escluderlo: `--no-lang-select`.
 
 Manifest `assets/i18n/manifest.json` (generato da `mulan.py translate`):
 
