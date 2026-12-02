@@ -355,6 +355,7 @@ Tutti i comandi si eseguono dalla radice del repo.
 | `translate` | traduce usando la cache e la coda motori; genera `assets/i18n/<lang>.json`, `translations.json`, `assets/i18n/manifest.json` |
 | `test-engines` | prova ogni motore configurato e stampa OK/FALLITO |
 | `project` | inventario completo dei file (hash, tipo, stringhe JS/PHP, varianti) → `mulan-project.json` |
+| `untag` | rimuove tutti gli attributi `data-i18n` da `project.mobirise` → `project-clean.mobirise` (file vergine) |
 | `export-po` | esporta i testi in file `.po` gettext (`<lang>.po`) per la revisione umana |
 | `import-po` | importa i `.po` revisionati nella cache, in `translations.json` e in `assets/i18n/<lang>.json` |
 
@@ -367,6 +368,7 @@ Opzioni:
 | `--input FILE` | `project.mobirise` | altro file progetto |
 | `--project-root DIR` | `.` | (`project`) cartella da inventariare |
 | `--project-out FILE` | `mulan-project.json` | (`project`) inventario da scrivere |
+| `--output FILE` | `project-clean.mobirise` | (`untag`) nome del file vergine da scrivere |
 | `--stop-after tag\|translate` | — | (`all`) interrompe il flusso dopo la fase indicata (vedi §14) |
 | `--po-dir DIR` | — | (`translate`/`all`) se impostata, alla fine esporta anche i `.po` in quella cartella |
 | `--langs it,es` | da config | (`export-po`) lingue da esportare |
@@ -899,6 +901,7 @@ Prova nel browser (importante, simulando il visitatore):
 | Traduzione sbagliata ripetuta | voce vecchia in cache | correggi cache + `assets/i18n/<lang>.json`, rilancia `translate` |
 | Tutte le immagini EN al posto di IT | `variants` vuoto per quella immagine | par. 7: cartella `IMAGE_VARIANTS_DIRS` con lo stesso nome file |
 | `pip install` fallisce su Windows | più Python installati | usa `py -m pip install beautifulsoup4` e `py tools\mulan.py ...` |
+| Ho perso il project.mobirise senza tag | il file attuale contiene `data-i18n` | `py tools\mulan.py untag` → `project-clean.mobirise` vergine; verificalo in Mobirise, poi rinominalo |
 | Ollama non risponde | servizio non avviato | `ollama serve` + `ollama pull llama3`; il failover passa comunque al motore dopo |
 | Bottoni/menu non tradotti | Mobirise ha spogliato gli attributi | è previsto: il fallback per testo esatto li copre; se anche il testo differisce, rigenera `i18n-sources.json` con `i18n_scan.py` e passa `--sources` |
 

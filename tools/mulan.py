@@ -381,6 +381,25 @@ def _extract_strings(path):
     return found
 
 
+DATA_I18N_JSON_RE = re.compile(r'\s*data-i18n(?:-[a-z-]+)?=\\"[^"\\\\]*\\"')
+
+
+def cmd_untag(args):
+    """Rimuove tutti gli attributi data-i18n(-<attr>) e rigenera il file vergine."""
+    src = Path(CONFIG['INPUT_FILE'])
+    if not src.exists():
+        print(f"[Mulan] Errore: {src} non trovato")
+        sys.exit(1)
+    text = src.read_text(encoding='utf-8')
+    cleaned, n = DATA_I18N_JSON_RE.subn('', text)
+    out = Path(getattr(args, 'output', '') or 'project-clean.mobirise')
+    out.write_text(cleaned, encoding='utf-8')
+    json.loads(cleaned)
+    print(f"[Mulan] {n} attributi data-i18n rimossi da {src}")
+    print(f"[Mulan] File vergine -> {out} (JSON valido)")
+    print(f"[Mulan] Verificalo in Mobirise, poi usalo come nuovo INPUT_FILE")
+
+
 def cmd_project(args):
     root = Path(args.project_root).resolve()
     if not root.exists():
@@ -864,7 +883,7 @@ def cmd_test_engines():
 def main():
     ap = argparse.ArgumentParser(description=f"Mulan i18n Processor v{VERSION}")
     ap.add_argument('command', choices=['tag', 'translate', 'all', 'test-engines',
-                                        'project', 'export-po', 'import-po'],
+                                        'project', 'untag', 'export-po', 'import-po'],
                     nargs='?', default='all')
     ap.add_argument('--engines', type=str, help="ordine motori separato da virgola")
     ap.add_argument('--target-langs', type=str, help="lingue target separate da virgola")
@@ -873,6 +892,8 @@ def main():
                     help="(project) cartella da inventariare")
     ap.add_argument('--project-out', type=str, default='mulan-project.json',
                     help="(project) file inventario da scrivere")
+    ap.add_argument('--output', type=str, default='project-clean.mobirise',
+                    help="(untag) nome del file vergine da scrivere")
     ap.add_argument('--stop-after', choices=['tag', 'translate'],
                     help="(all) interrompe il flusso dopo la fase indicata")
     ap.add_argument('--po-dir', type=str, default='',
@@ -899,6 +920,8 @@ def main():
         cmd_test_engines()
     elif args.command == 'project':
         cmd_project(args)
+    elif args.command == 'untag':
+        cmd_untag(args)
     elif args.command == 'export-po':
         args.po_dir = args.po_dir_out
         cmd_export_po(args)
