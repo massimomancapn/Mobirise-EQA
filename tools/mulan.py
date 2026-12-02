@@ -223,10 +223,8 @@ class EnhancedMobiriseExtractor:
         return False
 
     def process_html_text(self, html_content: str) -> str:
-        if self.should_skip(html_content):
-            return html_content
         if '<' not in html_content or '>' not in html_content:
-            if not html_content.strip():
+            if not html_content.strip() or self.should_skip(html_content):
                 return html_content
             soup = BeautifulSoup("<span>" + html_content + "</span>", 'html.parser')
             el = soup.span
