@@ -1,0 +1,32 @@
+{
+  "default_lang": "it",
+  "languages": [
+    "en"
+  ],
+  "strings": {
+    "pagetitle_index": {
+      "source": "Home",
+      "en": ""
+    },
+    "link_equal-arts_L535_b3a9dc_BsFHpMqcXGj": {
+      "source": "Equal Arts",
+      "en": ""
+    },
+    "link_home_L535_8cf04a_BsFHpMqcXGj": {
+      "source": "Home",
+      "en": ""
+    },
+    "link_timeline_L535_3d1f92_BsFHpMqcXGj": {
+      "source": "Timeline",
+      "en": ""
+    },
+    "link_about_L535_8f7f4c_BsFHpMqcXGj": {
+      "source": "About",
+      "en": ""
+    },
+    "link_activities_L535_d78ed3_BsFHpMqcXGj": {
+      "source": "Activities",
+      "en": ""
+    }
+  }
+}
