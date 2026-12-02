@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1128 633">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#40b0bf"/>
+      <stop offset="1" stop-color="#b4dfe5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1128" height="633" fill="url(#g)"/>
+  <circle cx="1008" cy="-60" r="260" fill="#ffffff" opacity="0.10"/>
+  <circle cx="-80" cy="673" r="240" fill="#16323a" opacity="0.08"/>
+  <circle cx="1038" cy="543" r="130" fill="#fbe8a6" opacity="0.18"/>
+  <g transform="translate(80 96) scale(0.92)">
+    <circle cx="100" cy="100" r="104" fill="#ffffff" opacity="0.16"/>
+    <g fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 64c-14-12-34-16-56-16v104c22 0 42 4 56 16 14-12 34-16 56-16V48c-22 0-42 4-56 16z"/>
+    <line x1="100" y1="64" x2="100" y2="168"/>
+    <line x1="62" y1="78" x2="82" y2="78"/>
+    <line x1="62" y1="100" x2="82" y2="100"/>
+    <line x1="118" y1="78" x2="138" y2="78"/>
+    <line x1="118" y1="100" x2="138" y2="100"/>
+    </g>
+  </g>
+  <text x="1058" y="150" text-anchor="end" font-family="Jost, sans-serif" font-size="64" font-weight="600" fill="#ffffff" opacity="0.55">05</text>
+  <text x="1058" y="563" text-anchor="end" font-family="Jost, sans-serif" font-size="44" font-weight="600" fill="#16323a">R-2 · Curriculum</text>
+  <rect x="0" y="0" width="1128" height="12" fill="#fbe8a6"/>
+</svg>

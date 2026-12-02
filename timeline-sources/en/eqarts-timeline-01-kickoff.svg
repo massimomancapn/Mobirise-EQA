@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1128 633">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#40b0bf"/>
+      <stop offset="1" stop-color="#b4dfe5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1128" height="633" fill="url(#g)"/>
+  <circle cx="1008" cy="-60" r="260" fill="#ffffff" opacity="0.10"/>
+  <circle cx="-80" cy="673" r="240" fill="#16323a" opacity="0.08"/>
+  <circle cx="1038" cy="543" r="130" fill="#fbe8a6" opacity="0.18"/>
+  <g transform="translate(80 96) scale(0.92)">
+    <circle cx="100" cy="100" r="104" fill="#ffffff" opacity="0.16"/>
+    <g fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="100" cy="72" r="22"/>
+    <path d="M56 148c0-24 20-40 44-40s44 16 44 40"/>
+    <circle cx="52" cy="80" r="14"/>
+    <path d="M28 138c0-18 11-30 24-32"/>
+    <circle cx="148" cy="80" r="14"/>
+    <path d="M172 138c0-18-11-30-24-32"/>
+    </g>
+  </g>
+  <text x="1058" y="150" text-anchor="end" font-family="Jost, sans-serif" font-size="64" font-weight="600" fill="#ffffff" opacity="0.55">01</text>
+  <text x="1058" y="563" text-anchor="end" font-family="Jost, sans-serif" font-size="44" font-weight="600" fill="#16323a">Kick-Off</text>
+  <rect x="0" y="0" width="1128" height="12" fill="#fbe8a6"/>
+</svg>
