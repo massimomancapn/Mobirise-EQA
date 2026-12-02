@@ -354,6 +354,7 @@ Tutti i comandi si eseguono dalla radice del repo.
 | `tag` | aggiunge `data-i18n` a `project.mobirise` → `project-mulan.mobirise`; genera `assets/i18n/en.json`, `i18n-images.json` |
 | `translate` | traduce usando la cache e la coda motori; genera `assets/i18n/<lang>.json`, `translations.json`, `assets/i18n/manifest.json` |
 | `test-engines` | prova ogni motore configurato e stampa OK/FALLITO |
+| `project` | inventario completo dei file (hash, tipo, stringhe JS/PHP, varianti) → `mulan-project.json` |
 
 Opzioni:
 
@@ -362,6 +363,8 @@ Opzioni:
 | `--engines a,b,c` | da config | ordine motori, es. `--engines mock` o `--engines gemini,google` |
 | `--target-langs it,es` | da config | traduce solo queste lingue |
 | `--input FILE` | `project.mobirise` | altro file progetto |
+| `--project-root DIR` | `.` | (`project`) cartella da inventariare |
+| `--project-out FILE` | `mulan-project.json` | (`project`) inventario da scrivere |
 
 Motori disponibili: `gemini` (API Google), `llama3` (Ollama locale,
 `OLLAMA_HOST` nel config), `deepl` (API DeepL), `google` (endpoint
@@ -384,6 +387,7 @@ Chiavi API (variabili d'ambiente, consigliate):
 | `--lang-select-js` | `tools/web/lang-select.js` | JS alternativo del selettore (par. 10) |
 | `--no-lang-select` | off | non copiare/iniettare il selettore |
 | `--seo-config` | `tools/seo-config.json` | opzioni SEO (canonical, open graph, sitemap, JSON-LD) |
+| `--variants` | `mulan-project.json` | varianti per lingua di file custom (JS/PHP/CSS); ignorato se assente |
 | `--no-seo` | off | disattiva tutto il SEO extra |
 | `--no-shared-assets` | off | duplica `assets/` in ogni cartella lingua (normale sito statico condivide tutto: lasciare off) |
 
@@ -424,6 +428,8 @@ corrente, poi in `tools/`; i valori mancanti usano i predefiniti interni):
 | `OLLAMA_HOST` | `http://localhost:11434` | endpoint Ollama |
 | `GEMINI_API_KEY` / `DEEPL_API_KEY` | vuote | oppure env `MULAN_GEMINI_API_KEY` / `MULAN_DEEPL_API_KEY` |
 | `IMAGE_VARIANTS_DIRS` | `{}` | cartelle delle immagini per lingua (par. 7) |
+| `FILE_VARIANTS_DIRS` | `{}` | cartelle delle varianti di file custom JS/PHP/CSS per lingua (par. 7) |
+| `FILE_VARIANT_EXTS` | `.js,.php,.css,.json,.txt,.md` | estensioni candidate alle varianti di file |
 
 `tools/no-translate-config.json`: termini mai tradotti, es.
 `"Equal Arts"`, `"Erasmus+"`, nomi dei partner. Un termine presente qui non
@@ -487,6 +493,57 @@ Usa il formato Mobirise `<nome>-<larghezza>x<altezza>.<ext>`, es.:
 eqarts-timeline-01-kickoff-1128x633.png     ← default (nella cartella del progetto)
 timeline-images-en/eqarts-timeline-01-kickoff-1128x633.png  ← variante EN
 ```
+
+### Il file di progetto: `mulan.py project` (PHP/JS/CSS custom)
+
+Se il sito contiene **codice tuo** (JavaScript, PHP, CSS con testi dentro),
+il file di progetto elenca TUTTI i file e ne tiene traccia:
+
+```bash
+python3 tools/mulan.py project --project-root C:\siti\eqa-pubblicato --project-out mulan-project.json
+```
+
+Genera `mulan-project.json`: ogni file con hash SHA1 (rileva le modifiche,
+con diff automatico modificati/aggiunti/rimossi ad ogni riesecuzione), tipo,
+numero di **stringhe traducibili trovate in JS/PHP** (con esempi in
+`strings_preview`) e, se configurato, le varianti per lingua:
+
+```json
+{
+  "files": [
+    { "path": "assets/js/custom.js", "type": "js", "sha1": "...",
+      "translatable_strings": 2,
+      "strings_preview": ["Welcome back to your dashboard", "..."],
+      "variants": { "it": "custom-it/custom.js" } }
+  ]
+}
+```
+
+Le varianti si compilano in due modi:
+
+- **automatico**: in `tools/mulan-config.json` aggiungi le cartelle dove
+  tieni le versioni tradotte (stesso nome di file):
+
+  ```json
+  "FILE_VARIANTS_DIRS": { "it": "custom-it", "es": "custom-es" }
+  ```
+
+- **manuale**: compila `variants` direttamente in `mulan-project.json`.
+
+Poi passa il file alla build:
+
+```bash
+python3 tools/i18n_build.py --site ... --out ... --variants mulan-project.json ...
+```
+
+La build copia ogni variante nell'output come `<nome>-<lingua>.<ext>` e
+riscrive i riferimenti (`<script src>`, `<a href>`, ...) nelle pagine di
+lingua: `/it/` usa `custom-it.js` (tradotto), la default usa `custom.js`.
+
+> **Nota onesta**: l'inventario *trova* le stringhe e tiene il conto; la
+> *traduzione automatica* del contenuto di JS/PHP (riscrittura dei literal)
+> è il passo successivo — oggi prepari le varianti tradotte a mano o col tuo
+> flusso, il file di progetto fa da inventario e la build fa il resto.
 
 ---
 

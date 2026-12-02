@@ -32,6 +32,7 @@ is rewritten. Requires: pip install beautifulsoup4
 """
 import argparse
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -170,6 +171,39 @@ def inject_hreflang(soup, base_url, default_lang, languages, page_rel):
     link = soup.new_tag("link", rel="alternate", hreflang="x-default")
     link["href"] = f"{base_url.rstrip('/')}/{Path(page_rel).name}"
     head.append(link)
+
+
+def rewrite_file_refs(soup, variants_by_rel, lang, dest_root, shared_assets=True):
+    hits = 0
+    for el in soup.find_all(True):
+        for attr in ("src", "href"):
+            val = el.get(attr)
+            if not val or val.startswith(("http", "data:", "//", "mailto:",
+                                          "tel:", "#")):
+                continue
+            m = re.match(r"^((?:\.\./)+)", val)
+            prefix = m.group(1) if m else ""
+            rel = re.sub(r"^(\.\./)+|^\./", "", val.split("#")[0].split("?")[0])
+            entry = variants_by_rel.get(rel)
+            if not entry or lang not in entry["variants"]:
+                continue
+            variant_path = Path(entry["variants"][lang])
+            if not variant_path.is_absolute():
+                variant_path = Path(entry["_dir"]) / variant_path
+            if not variant_path.exists():
+                print(f"  ! file variant missing: {entry['variants'][lang]}")
+                continue
+            d, b = os.path.split(rel)
+            stem, ext = os.path.splitext(b)
+            dest_rel = f"{d}/{stem}-{lang}{ext}" if d else f"{stem}-{lang}{ext}"
+            dest_abs = dest_root / dest_rel
+            dest_abs.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(variant_path, dest_abs)
+            if shared_assets and not rel.startswith("assets/"):
+                prefix = "../" + prefix
+            el[attr] = prefix + dest_rel
+            hits += 1
+    return hits
 
 
 def set_lang(soup, lang):
@@ -325,7 +359,7 @@ def inject_lang_select(soup):
 
 def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
                  shared_assets, lang_select=True, base_url="", default_lang="en",
-                 languages=None, seo=None):
+                 languages=None, seo=None, file_variants=None, out_root=None):
     for path in src_dir.rglob("*"):
         rel = path.relative_to(src_dir)
         target = out_dir / rel
@@ -348,10 +382,16 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             injected = lang_select and inject_lang_select(soup)
             if shared_assets:
                 relink_shared_assets(soup)
+            n4 = 0
+            if file_variants:
+                dest_root = out_root if (shared_assets and out_root) else out_dir
+                n4 = rewrite_file_refs(soup, file_variants, lang, dest_root,
+                                       shared_assets)
             set_lang(soup, lang)
             target.write_text(str(soup), encoding="utf-8")
             print(f"  {lang}/{rel}: {n1} key replacements, {n2} fallback replacements, "
-                  f"{n3} attribute replacements{', lang-select injected' if injected else ''}")
+                  f"{n3} attribute replacements, {n4} file variants"
+                  f"{', lang-select injected' if injected else ''}")
         elif shared_assets and rel.parts[:1] == ("assets",):
             continue  # shared, not duplicated
         else:
@@ -381,6 +421,9 @@ def main():
                     help="SEO options JSON (canonical, open graph, sitemap, jsonld)")
     ap.add_argument("--no-seo", action="store_true",
                     help="disable all SEO extras")
+    ap.add_argument("--variants", default="mulan-project.json",
+                    help="mulan-project.json with per-language file variants "
+                         "(custom JS/PHP/CSS); ignored if missing")
     args = ap.parse_args()
 
     site = Path(args.site)
@@ -410,6 +453,17 @@ def main():
             entry["_manifest_dir"] = str(manifest_dir)
             images_by_src[entry["src"]] = entry
 
+    file_variants = {}
+    vp = Path(args.variants)
+    if vp.exists():
+        vdata = json.loads(vp.read_text(encoding="utf-8"))
+        for f in vdata.get("files", []):
+            if f.get("variants"):
+                file_variants[f["path"]] = {"variants": f["variants"],
+                                            "_dir": str(vp.parent)}
+        if file_variants:
+            print(f"File variants: {len(file_variants)} file(s) from {vp}")
+
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -432,7 +486,8 @@ def main():
         lang_out.mkdir()
         process_tree(site, lang_out, lang, strings, by_source, images_by_src,
                      not args.no_shared_assets, base_url=args.base_url,
-                     default_lang=default_lang, languages=languages, seo=seo)
+                     default_lang=default_lang, languages=languages, seo=seo,
+                     file_variants=file_variants, out_root=out)
 
     print("Updating default language pages (hreflang) ...")
     for path in site.rglob("*.html"):

@@ -33,6 +33,7 @@ import argparse
 import random
 import urllib.request
 import urllib.parse
+from pathlib import Path
 from collections import OrderedDict
 from typing import Dict, Any, List
 
@@ -42,7 +43,7 @@ except ImportError:
     print("Error: BeautifulSoup4 is required. Install it with: pip install beautifulsoup4")
     sys.exit(1)
 
-VERSION = "10.1"
+VERSION = "10.2"
 
 CONFIG = {
     'INPUT_FILE': 'project.mobirise',
@@ -67,6 +68,8 @@ CONFIG = {
     'IMAGE_EXTS': ['.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp'],
     'LANG_LABELS': {},
     'AUTO_REDIRECT': True,
+    'FILE_VARIANTS_DIRS': {},
+    'FILE_VARIANT_EXTS': ['.js', '.php', '.css', '.json', '.txt', '.md'],
 }
 
 
@@ -334,6 +337,132 @@ class EnhancedMobiriseExtractor:
 
 MOUSTACHE = re.compile(r'\{\{.*?\}\}', re.S)
 
+
+# --- INVENTARIO DI PROGETTO (tutti i file, hash, stringhe JS/PHP) ---
+PROJECT_SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '.vibe', '.idea',
+                     '.vscode', '.svn'}
+
+
+def _classify_file(ext):
+    if ext in ('.html', '.htm'):
+        return 'html'
+    if ext in ('.php',):
+        return 'php'
+    if ext in ('.js', '.mjs'):
+        return 'js'
+    if ext == '.css':
+        return 'css'
+    if ext in CONFIG['IMAGE_EXTS']:
+        return 'image'
+    if ext == '.json':
+        return 'json'
+    return 'other'
+
+
+LITERAL_RE = re.compile(r'(["\'])([^"\'\n]{3,200}?)\1')
+
+
+def _extract_strings(path):
+    try:
+        text = path.read_text(encoding='utf-8', errors='ignore')
+    except Exception:
+        return []
+    found = []
+    for m in LITERAL_RE.finditer(text):
+        s = m.group(2).strip()
+        if len(s) < 4 or re.search(r'[{}<>$\\]', s):
+            continue
+        if not re.search(r'\s', s):
+            continue
+        if not re.search(r'[A-Za-z\u00c0-\u00ff]{2}', s):
+            continue
+        if s not in found:
+            found.append(s)
+    return found
+
+
+def cmd_project(args):
+    root = Path(args.project_root).resolve()
+    if not root.exists():
+        print(f"[Mulan] Errore: cartella {root} inesistente")
+        sys.exit(1)
+    out_path = Path(args.project_out)
+    prev = {}
+    if out_path.exists():
+        try:
+            prev = {f['path']: f.get('sha1') for f in
+                    json.loads(out_path.read_text(encoding='utf-8')).get('files', [])}
+        except Exception:
+            prev = {}
+
+    files = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in PROJECT_SKIP_DIRS)
+        for fn in sorted(filenames):
+            p = Path(dirpath) / fn
+            rel = p.relative_to(root).as_posix()
+            ext = p.suffix.lower()
+            entry = {"path": rel,
+                     "sha1": hashlib.sha1(p.read_bytes()).hexdigest(),
+                     "bytes": p.stat().st_size,
+                     "type": _classify_file(ext)}
+            if entry['type'] in ('js', 'php'):
+                strings = _extract_strings(p)
+                entry['translatable_strings'] = len(strings)
+                if strings:
+                    entry['strings_preview'] = strings[:5]
+            variants = {}
+            if ext in CONFIG['FILE_VARIANT_EXTS']:
+                for lang, folder in (CONFIG.get('FILE_VARIANTS_DIRS') or {}).items():
+                    cand = Path(folder) / fn
+                    if cand.exists():
+                        variants[lang] = cand.as_posix()
+            if variants:
+                entry['variants'] = variants
+            files.append(entry)
+    files.sort(key=lambda f: f['path'])
+
+    changes = {"added": [], "modified": [], "removed": []}
+    if prev:
+        new_paths = {f['path']: f['sha1'] for f in files}
+        for p, h in new_paths.items():
+            if p not in prev:
+                changes['added'].append(p)
+            elif prev[p] != h:
+                changes['modified'].append(p)
+        for p in prev:
+            if p not in new_paths:
+                changes['removed'].append(p)
+
+    data = {"version": 1,
+            "comment": ["Inventario completo del progetto (mulan.py project).",
+                        "La build usa i campi 'variants' per copiare i file "
+                        "JS/PHP/CSS per lingua e riscrivere i riferimenti.",
+                        "Rigenerare dopo ogni modifica; il diff e' automatico."],
+            "generated": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "root": str(root),
+            "files": files}
+    if prev:
+        data['changes'] = changes
+    out_path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                        encoding='utf-8')
+
+    counts = {}
+    for f in files:
+        counts[f['type']] = counts.get(f['type'], 0) + 1
+    print(f"[Mulan] Inventario progetto: {len(files)} file -> {out_path}")
+    print("  tipi:", ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    tr = sum(f.get('translatable_strings', 0) for f in files)
+    with_variants = sum(1 for f in files if f.get('variants'))
+    if tr:
+        print(f"  stringhe traducibili in JS/PHP: {tr} (esempi in 'strings_preview')")
+    if with_variants:
+        print(f"  file con varianti per lingua: {with_variants}")
+    if prev:
+        print(f"  modificati: {len(changes['modified'])}, "
+              f"aggiunti: {len(changes['added'])}, rimossi: {len(changes['removed'])}")
+
+
 # --- MOTORE UNIVERSALE DI CODA FAILOVER ---
 class UniversalFailoverTranslationService:
     def __init__(self, cache: TranslationCache):
@@ -568,11 +697,16 @@ def cmd_test_engines():
 
 def main():
     ap = argparse.ArgumentParser(description=f"Mulan i18n Processor v{VERSION}")
-    ap.add_argument('command', choices=['tag', 'translate', 'all', 'test-engines'],
+    ap.add_argument('command', choices=['tag', 'translate', 'all', 'test-engines',
+                                        'project'],
                     nargs='?', default='all')
     ap.add_argument('--engines', type=str, help="ordine motori separato da virgola")
     ap.add_argument('--target-langs', type=str, help="lingue target separate da virgola")
     ap.add_argument('--input', type=str, help="override INPUT_FILE")
+    ap.add_argument('--project-root', type=str, default='.',
+                    help="(project) cartella da inventariare")
+    ap.add_argument('--project-out', type=str, default='mulan-project.json',
+                    help="(project) file inventario da scrivere")
     args = ap.parse_args()
 
     load_config()
@@ -585,6 +719,8 @@ def main():
 
     if args.command == 'test-engines':
         cmd_test_engines()
+    elif args.command == 'project':
+        cmd_project(args)
     elif args.command == 'tag':
         cmd_tag()
     elif args.command == 'translate':

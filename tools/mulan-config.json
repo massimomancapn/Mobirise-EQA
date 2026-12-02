@@ -32,6 +32,7 @@
   "IMAGE_VARIANTS_DIRS": {
     "en": "timeline-images-en"
   },
+  "FILE_VARIANTS_DIRS": {},
   "LANG_LABELS": {
     "en": "English",
     "it": "Italiano",
