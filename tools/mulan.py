@@ -801,8 +801,8 @@ def cmd_translate(extractor=None):
     os.makedirs(CONFIG['I18N_DIR'], exist_ok=True)
     if extractor is None:
         with open(CONFIG['OUTPUT_FILE'], 'r', encoding='utf-8') as f:
-            extractor = EnhancedMobiriseExtractor(TranslationProtector(CONFIG['NO_TRANSLATE_CONFIG_FILE']))
-        data = json.load(f)
+            data = json.load(f)
+        extractor = EnhancedMobiriseExtractor(TranslationProtector(CONFIG['NO_TRANSLATE_CONFIG_FILE']))
         extractor.execute_double_pass(data)
 
     languages = [l for l in CONFIG['LANGUAGES'] if l != CONFIG['DEFAULT_LANG']]
