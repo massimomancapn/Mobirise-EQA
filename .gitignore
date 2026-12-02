@@ -1,0 +1,6 @@
+# Artefatti di build rigenerabili (mulan.py / i18n_build.py)
+project-mulan.mobirise
+project-mulan-working.mobirise
+translations.json
+i18n-report.txt
+assets/i18n/

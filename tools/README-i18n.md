@@ -35,6 +35,7 @@ File del pacchetto:
 | `tools/i18n_build.py` | post-produzione: HTML pubblicato → cartelle per lingua |
 | `tools/i18n_scan.py` | (opzionale) inventario read-only del project file |
 | `tools/i18n-images.json` | manifesto immagini con slot per lingua |
+| `tools/web/lang-select.js` | selettore lingua + redirect prima visita (sostituisce i18n-hndl.js e lang-menu.js) |
 
 ## 1. Tagga il progetto ed estrae gli inventari
 
@@ -122,14 +123,43 @@ le immagini secondo il manifest, imposta `lang` su `<html>`, corregge i link
 interni a `../` e inietta i `hreflang`. Pubblichi il contenuto di
 `<cartella-finale>`.
 
-## 5. JavaScript residuo
+## 5. JavaScript residuo: `tools/web/lang-select.js`
 
-Con le pagine statiche il vecchio JS runtime non serve più per tradurre:
+Con le pagine statiche la traduzione runtime (`i18n-hndl.js`) va **ritirata**:
+sostituire testi al volo con `innerHTML` non serve più ed è la causa di SEO
+scarso e flash di contenuto.
 
-- **selettore lingua nel menù**: resta; ora sono semplici link (`/it/`, `/es/`)
-- **redirect prima visita**: opzionale, una tantum, con scelta in
-  cookie/localStorage
-- la sostituzione runtime di testi/immagini va rimossa (ora è nell'HTML)
+Lo script unico `tools/web/lang-select.js` fa solo due cose:
+
+- **selettore lingua nel menù**: legge `assets/i18n/manifest.json` (con
+  etichette da `LANG_LABELS` in config) e collega ogni voce alla stessa pagina
+  nell'altra lingua (`it/index.html`, `../index.html`, ...). Funziona con il
+  menù Mobirise (`ul.navbar-nav.nav-dropdown`, classi `display-4`/`text-black`
+  e dropdown Bootstrap) e degrada su HTML generico (fallback su
+  `nav`/`header`, voci inline se Bootstrap non è presente). La scelta esplicita
+  dell'utente viene ricordata in `localStorage`.
+- **redirect alla prima visita** (opzionale, `AUTO_REDIRECT` in config): solo
+  dalla pagina di default, solo se l'utente non ha già scelto una lingua, una
+  volta per sessione (`sessionStorage`): nessun loop.
+
+Inclusione: copia il file in `assets/js/` e aggiungi in ogni pagina
+(via Mobirise *Page Settings → code → before `</body>`*):
+
+```html
+<script src="assets/js/lang-select.js" defer></script>
+```
+
+Manifest `assets/i18n/manifest.json` (generato da `mulan.py translate`):
+
+```json
+{
+  "default_language": "en",
+  "available_languages": ["en", "it"],
+  "languages": [{"code": "en", "label": "English"},
+                {"code": "it", "label": "Italiano"}],
+  "options": {"auto_redirect": true}
+}
+```
 
 ## Note e compatibilità
 

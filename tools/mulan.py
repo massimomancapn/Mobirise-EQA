@@ -42,7 +42,7 @@ except ImportError:
     print("Error: BeautifulSoup4 is required. Install it with: pip install beautifulsoup4")
     sys.exit(1)
 
-VERSION = "10.0"
+VERSION = "10.1"
 
 CONFIG = {
     'INPUT_FILE': 'project.mobirise',
@@ -65,6 +65,8 @@ CONFIG = {
     'OLLAMA_HOST': 'http://localhost:11434',
     'IMAGE_VARIANTS_DIRS': {},
     'IMAGE_EXTS': ['.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp'],
+    'LANG_LABELS': {},
+    'AUTO_REDIRECT': True,
 }
 
 
@@ -532,8 +534,12 @@ def cmd_translate(extractor=None):
     print(f"[Mulan] translations.json -> {CONFIG['TRANSLATIONS_JSON']} "
           f"(per tools/i18n_build.py)")
 
+    lang_labels = CONFIG.get('LANG_LABELS', {})
     manifest = {"default_language": CONFIG['DEFAULT_LANG'],
                 "available_languages": saved,
+                "languages": [{"code": l,
+                               "label": lang_labels.get(l, l.upper())} for l in saved],
+                "options": {"auto_redirect": bool(CONFIG.get('AUTO_REDIRECT', True))},
                 "last_updated": time.strftime("%Y-%m-%d %H:%M:%S")}
     with open(os.path.join(CONFIG['I18N_DIR'], 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)

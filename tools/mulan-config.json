@@ -32,5 +32,13 @@
   "IMAGE_VARIANTS_DIRS": {
     "en": "timeline-images-en"
   },
+  "LANG_LABELS": {
+    "en": "English",
+    "it": "Italiano",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch"
+  },
+  "AUTO_REDIRECT": true,
   "NOTE_ENGINES": "gemini/llama3/deepl richiedono chiavi/servizi; senza chiavi vengono scartati e si subentra automaticamente. 'google' usa l'endpoint gratuito, 'mock' lascia il testo originale (utile per test)."
 }

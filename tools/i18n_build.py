@@ -39,6 +39,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 TEXT_KEYS = ("pagetitle_", "metadescr_")
+I18N_ATTRS = ("placeholder", "alt", "title", "aria-label")
 
 
 def normalize(s):
@@ -70,6 +71,20 @@ def translate_page(soup, strings, lang):
         if tr and el.name != "img":
             replace_element_text(el, tr)
             hits += 1
+    return hits
+
+
+def translate_attrs(soup, strings, lang):
+    hits = 0
+    for el in soup.find_all(True):
+        for attr in I18N_ATTRS:
+            key = el.get(f"data-i18n-{attr}")
+            if not key:
+                continue
+            tr = strings.get(key, {}).get(lang)
+            if tr:
+                el[attr] = tr
+                hits += 1
     return hits
 
 
@@ -178,11 +193,13 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             translate_page_meta(soup, strings, lang, path.stem)
             if images_by_src:
                 rewrite_images(soup, images_by_src, lang, src_dir)
+            n3 = translate_attrs(soup, strings, lang)
             if shared_assets:
                 relink_shared_assets(soup)
             set_lang(soup, lang)
             target.write_text(str(soup), encoding="utf-8")
-            print(f"  {lang}/{rel}: {n1} key replacements, {n2} fallback replacements")
+            print(f"  {lang}/{rel}: {n1} key replacements, {n2} fallback replacements, "
+                  f"{n3} attribute replacements")
         elif shared_assets and rel.parts[:1] == ("assets",):
             continue  # shared, not duplicated
         else:
@@ -208,8 +225,8 @@ def main():
     strings = tr.get("strings", {})
     languages = tr.get("languages") or sorted(
         {l for v in strings.values() for l in v if l != "source"})
-    languages = [l for l in languages if l != default_lang]
     default_lang = tr.get("default_lang", "it")
+    languages = [l for l in languages if l != default_lang]
 
     sources = {}
     sp = Path(args.sources)
