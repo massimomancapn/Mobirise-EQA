@@ -28,8 +28,8 @@ JavaScript personalizzato. È scritta per essere seguita passo passo.
 11. [Creare un JavaScript del selettore alternativo](#11-creare-un-javascript-del-selettore-alternativo)
 12. [Verifica post-build](#12-verifica-post-build)
 13. [Risoluzione problemi](#13-risoluzione-problemi)
-12. [Verifica post-build](#12-verifica-post-build)
-13. [Risoluzione problemi](#13-risoluzione-problemi)
+14. [Revisione umana con gettext (.po)](#14-revisione-umana-con-gettext-po)
+15. [Interfaccia grafica semplice (mulan_gui.py)](#15-interfaccia-grafica-semplice-mulan_guipy)
 
 ---
 
@@ -355,6 +355,8 @@ Tutti i comandi si eseguono dalla radice del repo.
 | `translate` | traduce usando la cache e la coda motori; genera `assets/i18n/<lang>.json`, `translations.json`, `assets/i18n/manifest.json` |
 | `test-engines` | prova ogni motore configurato e stampa OK/FALLITO |
 | `project` | inventario completo dei file (hash, tipo, stringhe JS/PHP, varianti) → `mulan-project.json` |
+| `export-po` | esporta i testi in file `.po` gettext (`<lang>.po`) per la revisione umana |
+| `import-po` | importa i `.po` revisionati nella cache, in `translations.json` e in `assets/i18n/<lang>.json` |
 
 Opzioni:
 
@@ -365,6 +367,12 @@ Opzioni:
 | `--input FILE` | `project.mobirise` | altro file progetto |
 | `--project-root DIR` | `.` | (`project`) cartella da inventariare |
 | `--project-out FILE` | `mulan-project.json` | (`project`) inventario da scrivere |
+| `--stop-after tag\|translate` | — | (`all`) interrompe il flusso dopo la fase indicata (vedi §14) |
+| `--po-dir DIR` | — | (`translate`/`all`) se impostata, alla fine esporta anche i `.po` in quella cartella |
+| `--langs it,es` | da config | (`export-po`) lingue da esportare |
+| `--po-dir-out DIR` | `po` | (`export-po`) cartella di destinazione dei `.po` |
+| `--project FILE` | `mulan-project.json` | (`export-po`) inventario con le stringhe JS/PHP |
+| `file.po ...` | — | (`import-po`) uno o più file `.po` da importare |
 
 Motori disponibili: `gemini` (API Google), `llama3` (Ollama locale,
 `OLLAMA_HOST` nel config), `deepl` (API DeepL), `google` (endpoint
@@ -893,6 +901,115 @@ Prova nel browser (importante, simulando il visitatore):
 | `pip install` fallisce su Windows | più Python installati | usa `py -m pip install beautifulsoup4` e `py tools\mulan.py ...` |
 | Ollama non risponde | servizio non avviato | `ollama serve` + `ollama pull llama3`; il failover passa comunque al motore dopo |
 | Bottoni/menu non tradotti | Mobirise ha spogliato gli attributi | è previsto: il fallback per testo esatto li copre; se anche il testo differisce, rigenera `i18n-sources.json` con `i18n_scan.py` e passa `--sources` |
+
+---
+
+## 14. Revisione umana con gettext (.po)
+
+La traduzione automatica va bene per una prima stesura, ma per i testi
+importanti (e per le stringhe PHP/JavaScript scritte a mano) conviene una
+revisione umana. Mulan esporta e importa **file `.po` gettext standard**,
+apribili con [Poedit](https://poedit.net), [Lokalize](https://apps.kde.org/lokalize/),
+VS Code (estensione gettext) o qualsiasi editor di testo.
+
+I `.po` coprono **tutto**: le stringhe HTML/Mobirise (da `translations.json`)
+e i letterali trovati nei file JS/PHP (dall'inventario `mulan-project.json`).
+
+### 14.1 Flusso con pausa e ripresa
+
+```bash
+# 1) tagga e traduci, poi fermati PRIMA della build ed esporta i .po
+python3 tools/mulan.py all --stop-after translate --po-dir po
+
+# → il flusso si interrompe qui: nella cartella po/ trovi it.po, es.po, ...
+# → apri i file con Poedit (o a mano), correggi le traduzioni e salva
+
+# 2) reimporta le correzioni
+python3 tools/mulan.py import-po po/it.po po/es.po
+
+# 3) riprendi: pubblica da Mobirise e lancia la build
+python3 tools/i18n_build.py --site <pubblicato> --out <finale> ... 
+```
+
+Varianti di pausa:
+
+- `--stop-after tag`: si ferma subito dopo la taggatura (nessun costo di
+  traduzione): utile quando vuoi esportare i `.po` **prima** di spendere API.
+  Poi riprendi con `python3 tools/mulan.py translate`.
+- `--stop-after translate`: si ferma dopo la traduzione (comportamento
+  predefinito del flusso guidato sopra).
+- `--po-dir po` (con `translate` o `all`): alla fine della traduzione esporta
+  anche i `.po` nella cartella indicata.
+
+### 14.2 Comandi export/import in dettaglio
+
+```bash
+# esporta solo l'italiano, includendo le stringhe JS/PHP dell'inventario
+python3 tools/mulan.py export-po --langs it --po-dir-out po --project mulan-project.json
+
+# esporta tutte le lingue configurate
+python3 tools/mulan.py export-po --po-dir-out po
+
+# importa una o più correzioni
+python3 tools/mulan.py import-po po/it.po
+python3 tools/mulan.py import-po po/it.po po/es.po po/fr.po
+```
+
+Cosa succede all'import, per ogni `msgstr` non vuoto:
+
+1. la traduzione entra nella **cache** (`mulan_translation_cache.json`), così
+   le prossime traduzioni non la rifanno;
+2. se il testo corrisponde a una chiave in `translations.json`, aggiorna
+   `translations.json` e `assets/i18n/<lang>.json`;
+3. le stringhe JS/PHP corrette restano in cache e verranno usate dalla futura
+   generazione automatica delle varianti (par. 7).
+
+### 14.3 Formato dei file
+
+Ogni voce ha il testo sorgente (`msgid`) e la traduzione (`msgstr`), con un
+commento che dice da dove viene:
+
+```po
+#. key: titolo_hero          <- stringa taggata nel project.mobirise
+msgid "Welcome to Equal Arts"
+msgstr "Benvenuti in Equal Arts"
+
+#. src: assets/js/custom.js  <- letterale trovato in un file JS/PHP custom
+msgid "Please save your changes before leaving"
+msgstr ""
+```
+
+- `msgstr ""` vuoto = da tradurre/verificare. All'import i vuoti vengono
+  **saltati** (nessuna sovrascrittura accidentale).
+- Il file è già precompilato: cache + `translations.json` + (per la lingua
+  predefinita) il testo sorgente stesso.
+- Il formato è gettext standard: puoi farlo revisionare a un traduttore
+  professionista che userà i suoi strumenti abituali.
+
+---
+
+## 15. Interfaccia grafica semplice (mulan_gui.py)
+
+Se non vuoi ricordarti le opzioni da riga di comando:
+
+```bash
+python3 tools/mulan_gui.py
+```
+
+Si apre una finestra (tkinter, inclusa in Python, **zero dipendenze**) che:
+
+1. sceglie la **cartella di lavoro** (il progetto) e il **comando**
+   (flusso completo, pausa per revisione, solo tag/translate, inventario,
+   export/import `.po`, build);
+2. compila i campi che servono (motori, lingue, cartella `.po`, sito/output,
+   URL pubblico, SEO, varianti);
+3. mostra in **anteprima live** la riga di comando esatta che verrà eseguita
+   (utile anche per imparare la sintassi);
+4. il pulsante **Esegui** lancia il comando e ne mostra l'output in tempo
+   reale nella parte bassa della finestra; **Termina** interrompe il processo.
+
+La GUI non sostituisce nulla: costruisce ed esegue esattamente i comandi
+descritti in questo documento (mulan.py e i18n_build.py).
 
 ---
 

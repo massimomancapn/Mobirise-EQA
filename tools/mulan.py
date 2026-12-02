@@ -43,7 +43,7 @@ except ImportError:
     print("Error: BeautifulSoup4 is required. Install it with: pip install beautifulsoup4")
     sys.exit(1)
 
-VERSION = "10.2"
+VERSION = "10.3"
 
 CONFIG = {
     'INPUT_FILE': 'project.mobirise',
@@ -463,6 +463,172 @@ def cmd_project(args):
               f"aggiunti: {len(changes['added'])}, rimossi: {len(changes['removed'])}")
 
 
+# --- GETTEXT: EXPORT/IMPORT .po (revisione umana prima della build) ---
+
+def _po_escape(s):
+    return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def _po_dequote(s):
+    s = s.strip()
+    if len(s) >= 2 and s.startswith('"') and s.endswith('"'):
+        return s[1:-1]
+    return s
+
+
+def _po_unescape(s):
+    out, i = [], 0
+    while i < len(s):
+        c = s[i]
+        if c == "\\" and i + 1 < len(s):
+            nxt = s[i + 1]
+            out.append({"n": "\n", "t": "\t", '"': '"', "\\": "\\"}.get(nxt, nxt))
+            i += 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def write_po(path, entries, lang):
+    lines = [f"# Mulan i18n - traduzioni [{lang}]",
+             "#, fuzzy",
+             'msgid ""',
+             'msgstr ""',
+             f'"Language: {lang}\\n"',
+             '"MIME-Version: 1.0\\n"',
+             '"Content-Type: text/plain; charset=UTF-8\\n"',
+             '"Content-Transfer-Encoding: 8bit\\n"',
+             ""]
+    for source, (translation, contexts) in sorted(entries.items()):
+        for ctx in contexts:
+            lines.append(f"#. {ctx}")
+        lines.append(f'msgid "{_po_escape(source)}"')
+        lines.append(f'msgstr "{_po_escape(translation or "")}"')
+        lines.append("")
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
+
+
+def parse_po(path):
+    entries = {}
+    msgid, msgstr, cur, buf = None, None, None, []
+
+    def flush():
+        if msgid is not None and msgstr is not None and msgid != "":
+            entries[msgid] = msgstr
+
+    with open(path, "r", encoding="utf-8") as f:
+        for raw in f:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.strip().startswith("#"):
+                continue
+            if line.startswith("msgid "):
+                flush()
+                msgid, msgstr, cur = _po_unescape(_po_dequote(line[6:])), None, "id"
+                buf = []
+            elif line.startswith("msgstr "):
+                msgstr, cur = _po_unescape(_po_dequote(line[7:])), "str"
+            elif line.strip().startswith('"') and cur:
+                cont = _po_unescape(_po_dequote(line.strip()))
+                if cur == "id":
+                    msgid += cont
+                else:
+                    msgstr = (msgstr or "") + cont
+    flush()
+    return entries
+
+
+def _po_sources(args):
+    """Raccoglie (cache, html_sources, json_trs)."""
+    entries = {}
+    cache = TranslationCache(CONFIG['CACHE_FILE'])
+    translations_json = Path(CONFIG['TRANSLATIONS_JSON'])
+    html_sources = {}
+    json_trs = {}
+    if translations_json.exists():
+        data = json.loads(translations_json.read_text(encoding='utf-8'))
+        for key, v in data.get("strings", {}).items():
+            if not (isinstance(v, dict) and v.get("source")):
+                continue
+            src = v["source"]
+            html_sources.setdefault(src, []).append(f"key: {key}")
+            for lk, lv in v.items():
+                if lk != "source" and isinstance(lv, str) and lv.strip():
+                    json_trs.setdefault(src, {})[lk] = lv
+    proj = Path(getattr(args, 'project', '') or '')
+    if proj.exists():
+        inv = json.loads(proj.read_text(encoding='utf-8'))
+        proj_root = Path(inv.get("root", "."))
+        for f in inv.get("files", []):
+            if f.get("type") in ("js", "php"):
+                p = proj_root / f["path"]
+                for s in _extract_strings(p):
+                    html_sources.setdefault(s, []).append(f"src: {f['path']}")
+    return cache, html_sources, json_trs
+
+
+def cmd_export_po(args):
+    cache, html_sources, json_trs = _po_sources(args)
+    langs = ([l.strip() for l in args.langs.split(",") if l.strip()]
+             if args.langs else CONFIG['LANGUAGES'])
+    po_dir = Path(args.po_dir)
+    for lang in langs:
+        entries = {}
+        for src, contexts in html_sources.items():
+            prefill = cache.get(src, lang)
+            if prefill is None:
+                prefill = json_trs.get(src, {}).get(lang)
+            if prefill is None and lang == CONFIG['DEFAULT_LANG']:
+                prefill = src
+            entries[src] = (prefill, contexts)
+        write_po(po_dir / f"{lang}.po", entries, lang)
+        done = sum(1 for _, (t, _) in entries.items() if t)
+        print(f"[Mulan] {po_dir / (lang + '.po')}: {len(entries)} voci "
+              f"({done} precompilate, {len(entries) - done} da completare)")
+    print("[Mulan] Revisiona/invia i .po, poi: mulan.py import-po <file.po>")
+
+
+def cmd_import_po(args):
+    cache = TranslationCache(CONFIG['CACHE_FILE'])
+    translations_json = Path(CONFIG['TRANSLATIONS_JSON'])
+    data = {"strings": {}}
+    if translations_json.exists():
+        data = json.loads(translations_json.read_text(encoding='utf-8'))
+    i18n_dir = Path(CONFIG['I18N_DIR'])
+    applied = 0
+    for po_file in args.po_files:
+        lang = Path(po_file).stem
+        entries = parse_po(po_file)
+        by_source = {}
+        for key, v in data.get("strings", {}).items():
+            if isinstance(v, dict) and v.get("source"):
+                by_source.setdefault(v["source"], []).append(key)
+        lang_db = {}
+        lang_json = i18n_dir / f"{lang}.json"
+        if lang_json.exists():
+            lang_db = json.loads(lang_json.read_text(encoding='utf-8'))
+        for msgid, msgstr in entries.items():
+            if not msgstr.strip():
+                continue
+            cache.set(msgid, lang, msgstr)
+            applied += 1
+            for key in by_source.get(msgid, []):
+                data["strings"][key][lang] = msgstr
+                lang_db[key] = msgstr
+        lang_json.parent.mkdir(parents=True, exist_ok=True)
+        with open(lang_json, "w", encoding='utf-8') as f:
+            json.dump(lang_db, f, ensure_ascii=False, indent=2)
+        print(f"[Mulan] {po_file}: {len(entries)} voci lette, "
+              f"{applied} applicate [{lang}]")
+    if translations_json.exists() or applied:
+        with open(translations_json, "w", encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+    cache.save()
+    print(f"[Mulan] Cache aggiornata ({applied} traduzioni). "
+          f"Rilancia la build per rigenerare il sito.")
+
+
 # --- MOTORE UNIVERSALE DI CODA FAILOVER ---
 class UniversalFailoverTranslationService:
     def __init__(self, cache: TranslationCache):
@@ -698,7 +864,7 @@ def cmd_test_engines():
 def main():
     ap = argparse.ArgumentParser(description=f"Mulan i18n Processor v{VERSION}")
     ap.add_argument('command', choices=['tag', 'translate', 'all', 'test-engines',
-                                        'project'],
+                                        'project', 'export-po', 'import-po'],
                     nargs='?', default='all')
     ap.add_argument('--engines', type=str, help="ordine motori separato da virgola")
     ap.add_argument('--target-langs', type=str, help="lingue target separate da virgola")
@@ -707,6 +873,18 @@ def main():
                     help="(project) cartella da inventariare")
     ap.add_argument('--project-out', type=str, default='mulan-project.json',
                     help="(project) file inventario da scrivere")
+    ap.add_argument('--stop-after', choices=['tag', 'translate'],
+                    help="(all) interrompe il flusso dopo la fase indicata")
+    ap.add_argument('--po-dir', type=str, default='',
+                    help="(translate/all) se impostato, esporta anche i .po gettext")
+    ap.add_argument('--langs', type=str, default='',
+                    help="(export-po) lingue separate da virgola (vuoto = tutte)")
+    ap.add_argument('--po-dir-out', type=str, default='po',
+                    help="(export-po) cartella di destinazione dei .po")
+    ap.add_argument('--project', type=str, default='mulan-project.json',
+                    help="(export-po) inventario con le stringhe JS/PHP")
+    ap.add_argument('po_files', nargs='*',
+                    help="(import-po) file .po da importare")
     args = ap.parse_args()
 
     load_config()
@@ -721,13 +899,34 @@ def main():
         cmd_test_engines()
     elif args.command == 'project':
         cmd_project(args)
+    elif args.command == 'export-po':
+        args.po_dir = args.po_dir_out
+        cmd_export_po(args)
+    elif args.command == 'import-po':
+        if not args.po_files:
+            print("[Mulan] Errore: specificare almeno un file .po")
+            sys.exit(1)
+        cmd_import_po(args)
     elif args.command == 'tag':
         cmd_tag()
     elif args.command == 'translate':
         cmd_translate()
+        if args.po_dir:
+            args.langs = ""
+            cmd_export_po(args)
     else:
         ex = cmd_tag()
+        if args.stop_after == 'tag':
+            print("[Mulan] --stop-after tag: flusso interrotto. "
+                  "Riprendi con: mulan.py translate")
+            return
         cmd_translate(ex)
+        if args.stop_after == 'translate':
+            print("[Mulan] --stop-after translate: flusso interrotto prima della "
+                  "build. Rivedi le traduzioni e poi lancia i18n_build.py")
+        elif args.po_dir:
+            args.langs = ""
+            cmd_export_po(args)
 
 
 if __name__ == "__main__":

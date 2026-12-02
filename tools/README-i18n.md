@@ -39,10 +39,15 @@ File del pacchetto:
 | `tools/i18n_build.py` | post-produzione: HTML pubblicato → cartelle per lingua |
 | `tools/i18n_scan.py` | (opzionale) inventario read-only del project file |
 | `tools/i18n-images.json` | manifesto immagini con slot per lingua |
+| `tools/mulan_gui.py` | interfaccia grafica semplice: costruisce ed esegue i comandi mulan/build |
 | `tools/web/lang-select.js` | selettore lingua + redirect prima visita (sostituisce i18n-hndl.js e lang-menu.js) |
 | `tools/seo-config.json` | opzioni SEO della build (canonical, open graph, sitemap multilingua, robots.txt, JSON-LD) |
 
 ## 1. Tagga il progetto ed estrae gli inventari
+
+Flusso con revisione umana dei testi: `mulan.py all --stop-after translate
+--po-dir po` → revisiona `po/<lang>.po` (Poedit) → `mulan.py import-po
+po/it.po` → build. Dettagli in `GUIDA-COMPLETA.md`, sezioni 14 e 15.
 
 ```bash
 cd <tua-cartella-lavoro>        # dove sta project.mobirise
