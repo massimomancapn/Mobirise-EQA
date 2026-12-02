@@ -1,9 +1,10 @@
 {
-  "default_lang": "it",
+  "default_lang": "en",
   "comment": [
     "Fill 'variants' with the source path of the translated image for each language.",
     "i18n_build.py copies each variant into the published site and rewrites the <img src>.",
-    "Languages with no variant keep the default image."
+    "Languages with no variant keep the default image.",
+    "IMAGE_VARIANTS_DIRS in mulan-config.json auto-fills variants when files exist."
   ],
   "images": [
     {
@@ -83,104 +84,20 @@
       "dest": "assets/images"
     },
     {
-      "key": "",
-      "src": "assets/images/dsc2274-1256x1923.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
       "key": "img_projectpathassetsimagesjanasla_L1536_6e5d40_BsFHujWGouW",
       "src": "assets/images/janaslab-800x450.png",
       "variants": {},
       "dest": "assets/images"
     },
     {
-      "key": "",
-      "src": "assets/images/indance-816x816.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/sites-logo-816x816.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/lva-logo-cl-100-1024-816x816.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/harriet-macauley-head-shot-for-profile-page-816x1154.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/leonardo-alt-400x400.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/donatella-santoro.webp-693x967.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/mauro-amoruso-800x800.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/matteo-curreli-816x803.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/sabrina-barlini-816x816.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/gloria-uccheddu-480-816x816.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/fotoprofilo-607x607.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/rebecca-arturo.webp-816x1020.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/massimo-manca-300x363.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
-      "key": "",
-      "src": "assets/images/en-co-fundedvertical-rgb-neg-397x418.webp",
-      "variants": {},
-      "dest": "assets/images"
-    },
-    {
       "key": "img_themepathcomponentsimageslogop_L2862_4094d8_BA64jfUpZxm",
       "src": "@THEME_PATH@/components/_images/logo.png",
+      "variants": {},
+      "dest": "assets/images"
+    },
+    {
+      "key": "img_projectpathassetsimagesequalar_L3279_8e39fe_BsFHpMqcXGj",
+      "src": "assets/images/equalarts-squared-bw-2400-153x153.png",
       "variants": {},
       "dest": "assets/images"
     }
