@@ -1,0 +1,19 @@
+{
+  "_comment": "SEO integrata della build statica (i18n_build.py). Le opzioni attive di default sono trasparenti: canonical, open graph + twitter card, sitemap.xml multilingua, robots.txt. Richiedono --base-url. 'jsonld' è una lista di oggetti JSON-LD iniettati in ogni pagina (es. Organization). og_image deve essere un percorso relativo alla root del sito o un URL assoluto.",
+  "canonical": true,
+  "open_graph": true,
+  "twitter_card": true,
+  "sitemap": true,
+  "robots_txt": true,
+  "site_name": "Equal Arts",
+  "og_image": "",
+  "og_image_overrides": {},
+  "locales": {
+    "en": "en_US",
+    "it": "it_IT",
+    "es": "es_ES",
+    "fr": "fr_FR",
+    "de": "de_DE"
+  },
+  "jsonld": []
+}

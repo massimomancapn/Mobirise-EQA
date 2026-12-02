@@ -177,6 +177,140 @@ def set_lang(soup, lang):
         soup.html["lang"] = lang
 
 
+SEO_DEFAULTS = {
+    "canonical": True,
+    "open_graph": True,
+    "twitter_card": True,
+    "sitemap": True,
+    "robots_txt": True,
+    "site_name": "",
+    "og_image": "",
+    "og_image_overrides": {},
+    "locales": {"en": "en_US", "it": "it_IT", "es": "es_ES",
+                "fr": "fr_FR", "de": "de_DE"},
+    "jsonld": [],
+}
+
+
+def page_url(base_url, lang, page_rel, default_lang):
+    rel = page_rel.as_posix() if isinstance(page_rel, Path) else str(page_rel)
+    if rel.endswith("index.html"):
+        rel = rel[: -len("index.html")]
+    folder = "" if lang == default_lang else lang + "/"
+    return f"{base_url.rstrip('/')}/{folder}{rel}"
+
+
+def add_canonical(soup, url):
+    head = soup.head
+    if head is None:
+        return
+    for link in head.find_all("link", rel="canonical"):
+        link.decompose()
+    link = soup.new_tag("link", rel="canonical")
+    link["href"] = url
+    head.append(link)
+
+
+def add_open_graph(soup, strings, lang, page_stem, url, base_url, seo):
+    head = soup.head
+    if head is None:
+        return
+    for tag in head.find_all(attrs={"property": re.compile("^og:")}):
+        tag.decompose()
+    for tag in head.find_all(attrs={"name": re.compile("^twitter:")}):
+        tag.decompose()
+
+    tr_title = strings.get(f"pagetitle_{page_stem}", {}).get(lang)
+    title = tr_title or (soup.title.string if soup.title else "")
+    tr_desc = strings.get(f"metadescr_{page_stem}", {}).get(lang)
+    if not tr_desc:
+        meta = head.find("meta", attrs={"name": "description"})
+        tr_desc = meta.get("content", "") if meta else ""
+
+    metas = [("property", "og:title", str(title or "").strip()),
+             ("property", "og:description", str(tr_desc or "").strip()),
+             ("property", "og:url", url),
+             ("property", "og:type", "website")]
+    if seo.get("site_name"):
+        metas.append(("property", "og:site_name", seo["site_name"]))
+    locales = seo.get("locales", {})
+    if lang in locales:
+        metas.append(("property", "og:locale", locales[lang]))
+    og_image = seo.get("og_image_overrides", {}).get(lang) or seo.get("og_image", "")
+    if og_image and not og_image.startswith("http"):
+        og_image = base_url.rstrip("/") + "/" + og_image
+    if og_image:
+        metas.append(("property", "og:image", og_image))
+    if seo.get("twitter_card", True):
+        metas.append(("name", "twitter:card",
+                      "summary_large_image" if og_image else "summary"))
+        metas.append(("name", "twitter:title", str(title or "").strip()))
+        metas.append(("name", "twitter:description", str(tr_desc or "").strip()))
+        if og_image:
+            metas.append(("name", "twitter:image", og_image))
+
+    for where, name, content in metas:
+        if not content:
+            continue
+        tag = soup.new_tag("meta")
+        tag[where] = name
+        tag["content"] = content
+        head.append(tag)
+
+
+def inject_jsonld(soup, seo):
+    head = soup.head
+    if head is None:
+        return
+    for script in head.find_all("script", attrs={"type": "application/ld+json"}):
+        script.decompose()
+    for obj in seo.get("jsonld", []):
+        script = soup.new_tag("script", type="application/ld+json")
+        script.string = json.dumps(obj, ensure_ascii=False, indent=2)
+        head.append(script)
+
+
+def apply_seo_head(soup, base_url, lang, default_lang, languages, page_rel,
+                   strings, seo):
+    if soup.head is None:
+        return
+    url = page_url(base_url, lang, page_rel, default_lang) if base_url else ""
+    inject_hreflang(soup, base_url, default_lang, languages, str(page_rel))
+    if base_url and seo.get("canonical", True):
+        add_canonical(soup, url)
+    if base_url and seo.get("open_graph", True):
+        add_open_graph(soup, strings, lang, Path(page_rel).stem, url, base_url, seo)
+    inject_jsonld(soup, seo)
+
+
+def write_sitemap(site, out, base_url, default_lang, languages):
+    pages = sorted(p.relative_to(site).as_posix()
+                   for p in site.rglob("*.html"))
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+             'xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for rel in pages:
+        default_url = page_url(base_url, default_lang, rel, default_lang)
+        lines.append("  <url>")
+        lines.append(f"    <loc>{default_url}</loc>")
+        alts = [(default_lang, default_url),
+                ("x-default", default_url)]
+        alts += [(l, page_url(base_url, l, rel, default_lang)) for l in languages]
+        for hreflang, href in alts:
+            lines.append(f'    <xhtml:link rel="alternate" hreflang="{hreflang}" '
+                         f'href="{href}"/>')
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    (out / "sitemap.xml").write_text("\n".join(lines), encoding="utf-8")
+    return len(pages)
+
+
+def write_robots(out, base_url):
+    (out / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\n\n"
+        f"Sitemap: {base_url.rstrip('/')}/sitemap.xml\n", encoding="utf-8")
+
+
 def inject_lang_select(soup):
     if soup.body is None:
         return False
@@ -190,7 +324,8 @@ def inject_lang_select(soup):
 
 
 def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
-                 shared_assets, lang_select=True):
+                 shared_assets, lang_select=True, base_url="", default_lang="en",
+                 languages=None, seo=None):
     for path in src_dir.rglob("*"):
         rel = path.relative_to(src_dir)
         target = out_dir / rel
@@ -206,6 +341,10 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             if images_by_src:
                 rewrite_images(soup, images_by_src, lang, src_dir)
             n3 = translate_attrs(soup, strings, lang)
+            if base_url:
+                apply_seo_head(soup, base_url, lang, default_lang,
+                               languages or [], path.relative_to(src_dir),
+                               strings, seo or {})
             injected = lang_select and inject_lang_select(soup)
             if shared_assets:
                 relink_shared_assets(soup)
@@ -237,6 +376,11 @@ def main():
                     help="language selector script to bundle and inject")
     ap.add_argument("--no-lang-select", action="store_true",
                     help="do not bundle/inject the language selector script")
+    ap.add_argument("--seo-config",
+                    default=str(Path(__file__).resolve().parent / "seo-config.json"),
+                    help="SEO options JSON (canonical, open graph, sitemap, jsonld)")
+    ap.add_argument("--no-seo", action="store_true",
+                    help="disable all SEO extras")
     args = ap.parse_args()
 
     site = Path(args.site)
@@ -270,19 +414,35 @@ def main():
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
+    seo = {}
+    if not args.no_seo:
+        seo = dict(SEO_DEFAULTS)
+        sp_seo = Path(args.seo_config)
+        if sp_seo.exists():
+            user_seo = json.loads(sp_seo.read_text(encoding="utf-8"))
+            seo.update({k: v for k, v in user_seo.items() if not k.startswith("_")})
+            print(f"SEO options: {sp_seo}")
+        if not args.base_url:
+            print("! --base-url assente: sitemap, canonical e open graph disattivati")
+
     print(f"Languages: {', '.join(languages)} (default: {default_lang})")
     for lang in languages:
         print(f"Building {lang}/ ...")
         lang_out = out / lang
         lang_out.mkdir()
         process_tree(site, lang_out, lang, strings, by_source, images_by_src,
-                     not args.no_shared_assets)
+                     not args.no_shared_assets, base_url=args.base_url,
+                     default_lang=default_lang, languages=languages, seo=seo)
 
     print("Updating default language pages (hreflang) ...")
     for path in site.rglob("*.html"):
         rel = path.relative_to(site)
         soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
-        inject_hreflang(soup, args.base_url, default_lang, languages, str(rel))
+        if not args.no_seo and args.base_url:
+            apply_seo_head(soup, args.base_url, default_lang, default_lang,
+                           languages, rel, strings, seo)
+        else:
+            inject_hreflang(soup, args.base_url, default_lang, languages, str(rel))
         if not args.no_lang_select:
             inject_lang_select(soup)
         target = out / rel
@@ -323,6 +483,14 @@ def main():
     else:
         print(f"! manifest not found at {manifest_src}: the language selector "
               f"will not know the available languages (run mulan.py translate)")
+
+    if not args.no_seo and args.base_url:
+        if seo.get("sitemap", True):
+            n = write_sitemap(site, out, args.base_url, default_lang, languages)
+            print(f"SEO: sitemap.xml written ({n} pages, {1 + len(languages)} languages)")
+        if seo.get("robots_txt", True):
+            write_robots(out, args.base_url)
+            print("SEO: robots.txt written")
 
     print(f"Done -> {out}")
 

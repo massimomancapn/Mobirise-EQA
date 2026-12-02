@@ -40,6 +40,7 @@ File del pacchetto:
 | `tools/i18n_scan.py` | (opzionale) inventario read-only del project file |
 | `tools/i18n-images.json` | manifesto immagini con slot per lingua |
 | `tools/web/lang-select.js` | selettore lingua + redirect prima visita (sostituisce i18n-hndl.js e lang-menu.js) |
+| `tools/seo-config.json` | opzioni SEO della build (canonical, open graph, sitemap multilingua, robots.txt, JSON-LD) |
 
 ## 1. Tagga il progetto ed estrae gli inventari
 
@@ -119,6 +120,11 @@ Risultato:
   es/index.html
   assets/               ← condivisa fra tutte le lingue (niente duplicati)
 ```
+
+Con `--base-url` la build esegue anche il pacchetto **SEO automatico**:
+hreflang su ogni pagina, canonical, Open Graph/Twitter localizzati,
+`sitemap.xml` multilingua con alternates, `robots.txt` e JSON-LD da
+`tools/seo-config.json`. Dettagli nella guida (`GUIDA-COMPLETA.md`, par. 8).
 
 La build sostituisce i testi per chiave `data-i18n` e, in fallback, per
 corrispondenza esatta del testo sorgente (menu e bottoni coperti anche se

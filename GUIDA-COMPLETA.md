@@ -22,11 +22,14 @@ JavaScript personalizzato. È scritta per essere seguita passo passo.
 5. [Riferimento comandi](#5-riferimento-comandi)
 6. [Riferimento configurazione](#6-riferimento-configurazione)
 7. [Immagini localizzate per lingua](#7-immagini-localizzate-per-lingua)
-8. [Cache delle traduzioni](#8-cache-delle-traduzioni)
-9. [Anatomia delle chiavi data-i18n](#9-anatomia-delle-chiavi-data-i18n)
-10. [Creare un JavaScript del selettore alternativo](#10-creare-un-javascript-del-selettore-alternativo)
-11. [Verifica post-build](#11-verifica-post-build)
-12. [Risoluzione problemi](#12-risoluzione-problemi)
+8. [SEO integrata (automatica)](#8-seo-integrata-automatica)
+9. [Cache delle traduzioni](#9-cache-delle-traduzioni)
+10. [Anatomia delle chiavi data-i18n](#10-anatomia-delle-chiavi-data-i18n)
+11. [Creare un JavaScript del selettore alternativo](#11-creare-un-javascript-del-selettore-alternativo)
+12. [Verifica post-build](#12-verifica-post-build)
+13. [Risoluzione problemi](#13-risoluzione-problemi)
+12. [Verifica post-build](#12-verifica-post-build)
+13. [Risoluzione problemi](#13-risoluzione-problemi)
 
 ---
 
@@ -307,7 +310,10 @@ La build, **automaticamente**:
   `<script defer src="assets/js/lang-select.js"></script>` prima di
   `</body>` di **ogni** pagina;
 - copia `assets/i18n/manifest.json` nell'output (il selettore ne ha
-  bisogno per sapere quali lingue esistono).
+  bisogno per sapere quali lingue esistono);
+- esegue il pacchetto SEO automatico (hreflang anche nelle pagine di
+  lingua, canonical, Open Graph/Twitter localizzati, `sitemap.xml`
+  multilingua, `robots.txt`, JSON-LD — [par. 8](#8-seo-integrata-automatica)).
 
 Output atteso:
 
@@ -377,6 +383,8 @@ Chiavi API (variabili d'ambiente, consigliate):
 | `--i18n-dir` | `assets/i18n` | dove trovare `manifest.json` per il selettore |
 | `--lang-select-js` | `tools/web/lang-select.js` | JS alternativo del selettore (par. 10) |
 | `--no-lang-select` | off | non copiare/iniettare il selettore |
+| `--seo-config` | `tools/seo-config.json` | opzioni SEO (canonical, open graph, sitemap, JSON-LD) |
+| `--no-seo` | off | disattiva tutto il SEO extra |
 | `--no-shared-assets` | off | duplica `assets/` in ogni cartella lingua (normale sito statico condivide tutto: lasciare off) |
 
 ### `python3 tools/i18n_scan.py [project.mobirise] [opzioni]`
@@ -482,7 +490,57 @@ timeline-images-en/eqarts-timeline-01-kickoff-1128x633.png  ← variante EN
 
 ---
 
-## 8. Cache delle traduzioni
+## 8. SEO integrata (automatica)
+
+A patto di aver passato `--base-url`, la build esegue **da sola** un
+pacchetto SEO trasparente su **ogni pagina** (default e per lingua). Tutte
+le opzioni vivono in `tools/seo-config.json`:
+
+| Funzione | Cosa fa | Opzione |
+|---|---|---|
+| **hreflang** | `<link rel="alternate" hreflang=...>` per ogni lingua + `x-default` in ogni pagina (default **e** di lingua) | sempre attivo |
+| **canonical** | `<link rel="canonical">` auto-referenzialto per ogni pagina (`/it/` punta a `/it/`, non alla default) | `canonical` |
+| **Open Graph** | `og:title`, `og:description` (localizzati con le traduzioni di `pagetitle_`/`metadescr_`), `og:url`, `og:locale` (`it_IT`, `en_US`, ...), `og:site_name`, `og:image` | `open_graph` |
+| **Twitter Card** | `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image` | `twitter_card` |
+| **sitemap.xml** | sitemap multilingua con `<xhtml:link>` alternates per ogni pagina | `sitemap` |
+| **robots.txt** | `Allow: /` + riferimento alla sitemap | `robots_txt` |
+| **JSON-LD** | dati strutturati schema.org iniettati in ogni pagina | `jsonld` |
+
+Esempio di `tools/seo-config.json`:
+
+```json
+{
+  "canonical": true,
+  "open_graph": true,
+  "twitter_card": true,
+  "sitemap": true,
+  "robots_txt": true,
+  "site_name": "Equal Arts",
+  "og_image": "assets/images/og-default.png",
+  "og_image_overrides": { "it": "assets/images/og-it.png" },
+  "locales": { "en": "en_US", "it": "it_IT", "es": "es_ES" },
+  "jsonld": [
+    { "@context": "https://schema.org", "@type": "Organization",
+      "name": "Equal Arts", "url": "https://equal-arts.eu",
+      "logo": "https://equal-arts.eu/assets/images/logo.png" }
+  ]
+}
+```
+
+Note:
+
+- `og:image` e i `jsonld` vanno in **URL assoluti**: i percorsi relativi
+  vengono comunque prefissati con `--base-url`;
+- `og:title`/`og:description` usano le traduzioni `pagetitle_*` e
+  `metadescr_*` della lingua: la condivisione social è localizzata gratis;
+- senza `--base-url` i blocchi che richiedono URL assoluti si disattivano
+  da soli (con avviso in console) e restano solo hreflang e traduzioni;
+- per disattivare tutto: `--no-seo`; per usare un config diverso:
+  `--seo-config percorso/file.json`.
+
+---
+
+## 9. Cache delle traduzioni
 
 `mulan_translation_cache.json`:
 
@@ -507,7 +565,7 @@ timeline-images-en/eqarts-timeline-01-kickoff-1128x633.png  ← variante EN
 
 ---
 
-## 9. Anatomia delle chiavi data-i18n
+## 10. Anatomia delle chiavi data-i18n
 
 Le chiavi sono **identificatori stabili** generati dal contenuto: se non
 cambi il testo o il percorso di un'immagine, la chiave non cambia.
@@ -529,7 +587,7 @@ img_eqarts-timeline-01-kickoff-L995_8cf04a_BsFHpMqcXGj
 
 ---
 
-## 10. Creare un JavaScript del selettore alternativo
+## 11. Creare un JavaScript del selettore alternativo
 
 La build inietta in ogni pagina questo tag (con `../` nelle pagine di
 lingua, gestito automaticamente):
@@ -723,7 +781,7 @@ inline per HTML generico).
 
 ---
 
-## 11. Verifica post-build
+## 12. Verifica post-build
 
 Dopo la build, controlla (da cartella `<out>`):
 
@@ -731,8 +789,16 @@ Dopo la build, controlla (da cartella `<out>`):
 # 1. le cartelle per lingua esistono
 ls it es fr de
 
-# 2. i tag hreflang sono presenti in ogni pagina
+# 2. i tag hreflang sono presenti in ogni pagina (anche di lingua)
 grep -c 'hreflang' index.html it/index.html
+
+# 2b. canonical e open graph sono presenti
+grep -c 'rel="canonical"' index.html it/index.html
+grep -c 'property="og:title"' it/index.html
+
+# 2c. sitemap e robots sono stati generati
+grep -c 'xhtml:link' sitemap.xml
+cat robots.txt
 
 # 3. la lingua è impostata su <html>
 grep -o '<html lang="[^"]*"' it/index.html      # atteso: <html lang="it">
@@ -757,7 +823,7 @@ Prova nel browser (importante, simulando il visitatore):
 
 ---
 
-## 12. Risoluzione problemi
+## 13. Risoluzione problemi
 
 | Sintomo | Causa probabile | Rimedio |
 |---|---|---|
