@@ -208,6 +208,7 @@ def main():
     strings = tr.get("strings", {})
     languages = tr.get("languages") or sorted(
         {l for v in strings.values() for l in v if l != "source"})
+    languages = [l for l in languages if l != default_lang]
     default_lang = tr.get("default_lang", "it")
 
     sources = {}

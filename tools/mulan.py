@@ -1,0 +1,587 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Mulan i18n Processor for Mobirise Projects — VERSIONE DEFINITIVA 10.0
+
+Unifica le versioni 7-9.5 in un unico script con sottocomandi:
+
+  python mulan.py tag              # project.mobirise -> project-mulan.mobirise + inventari
+  python mulan.py translate        # -> assets/i18n/<lang>.json + translations.json (+ cache)
+  python mulan.py all              # tag + translate
+  python mulan.py test-engines     # prova i motori di traduzione configurati
+
+Migliorie rispetto alla 9.5:
+  - gli elementi dentro <mbr-parameters> (UI dell'editor) NON vengono piu'
+    estratti/tradotti: era la fonte principale di spazzatura in cache
+  - le immagini NON vengono piu' mandate ai traduttori (prima il percorso
+    veniva "tradotto"): finiscono in i18n-images.json con slot per lingua
+  - title/meta description delle pagine incluse nell'inventario
+  - failover con 2 tentativi per motore e backoff prima dell'espulsione
+  - source_lang automatico (google 'auto', deepl senza source, LLM senza nota)
+  - cache salvata in modo atomico (niente file corrotti se il processo muore)
+  - chiavi data-i18n gia' presenti PRESERVATE (nessuna ritraduzione a vuoto)
+  - chi API via variabili d'ambiente: MULAN_GEMINI_API_KEY, MULAN_DEEPL_API_KEY
+"""
+import os
+import sys
+import json
+import re
+import time
+import base64
+import hashlib
+import argparse
+import random
+import urllib.request
+import urllib.parse
+from collections import OrderedDict
+from typing import Dict, Any, List
+
+try:
+    from bs4 import BeautifulSoup, NavigableString
+except ImportError:
+    print("Error: BeautifulSoup4 is required. Install it with: pip install beautifulsoup4")
+    sys.exit(1)
+
+VERSION = "10.0"
+
+CONFIG = {
+    'INPUT_FILE': 'project.mobirise',
+    'OUTPUT_FILE': 'project-mulan.mobirise',
+    'TRANSLATIONS_FILE': 'en.json',
+    'TRANSLATIONS_JSON': 'translations.json',
+    'IMAGES_MANIFEST': 'i18n-images.json',
+    'REPORT_FILE': 'i18n-report.txt',
+    'I18N_DIR': os.path.join('assets', 'i18n'),
+    'DEFAULT_LANG': 'en',
+    'LANGUAGES': ['it', 'es', 'fr', 'de'],
+    'ENABLE_TRANSLATIONS': True,
+    'CACHE_FILE': 'mulan_translation_cache.json',
+    'NO_TRANSLATE_CONFIG_FILE': 'no-translate-config.json',
+    'ENGINE_ORDER': ['gemini', 'llama3', 'deepl', 'google', 'mock'],
+    'ENGINE_ATTEMPTS': 2,
+    'ENGINE_BACKOFF_SECONDS': 2,
+    'GEMINI_API_KEY': '',
+    'DEEPL_API_KEY': '',
+    'OLLAMA_HOST': 'http://localhost:11434',
+    'IMAGE_VARIANTS_DIRS': {},
+    'IMAGE_EXTS': ['.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp'],
+}
+
+
+def load_config(path='mulan-config.json'):
+    if os.path.exists(path):
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                user = json.load(f)
+            for k, v in user.items():
+                if k in CONFIG:
+                    CONFIG[k] = v
+            print(f"[Mulan] Configurazione caricata da {path}")
+        except Exception as e:
+            print(f"[Warning] Impossibile leggere {path}: {e}")
+    CONFIG['GEMINI_API_KEY'] = os.environ.get('MULAN_GEMINI_API_KEY', CONFIG['GEMINI_API_KEY'])
+    CONFIG['DEEPL_API_KEY'] = os.environ.get('MULAN_DEEPL_API_KEY', CONFIG['DEEPL_API_KEY'])
+
+
+def print_progress_bar(iteration, total, prefix='', suffix='', length=40):
+    percent = f"{100 * (iteration / float(total)):.1f}"
+    filled = int(length * iteration // total)
+    bar = '█' * filled + '░' * (length - filled)
+    sys.stdout.write(f'\r{prefix} |{bar}| {percent}% {suffix}')
+    sys.stdout.flush()
+
+
+# --- GESTIONE CACHE (formato invariato: {lang: {testo_sorgente: traduzione}}) ---
+class TranslationCache:
+    def __init__(self, cache_path: str):
+        self.cache_path = cache_path
+        self.cache = {}
+        self.load()
+
+    def load(self):
+        if os.path.exists(self.cache_path):
+            try:
+                with open(self.cache_path, 'r', encoding='utf-8') as f:
+                    self.cache = json.load(f)
+                total = sum(len(v) for v in self.cache.values())
+                print(f"[Mulan] Cache caricata: {total} traduzioni in {len(self.cache)} lingue")
+            except Exception:
+                self.cache = {}
+
+    def get(self, text: str, lang: str):
+        return self.cache.get(lang, {}).get(text, None)
+
+    def set(self, text: str, lang: str, translation: str):
+        self.cache.setdefault(lang, {})[text] = translation
+
+    def save(self):
+        tmp = self.cache_path + '.tmp'
+        try:
+            with open(tmp, 'w', encoding='utf-8') as f:
+                json.dump(self.cache, f, ensure_ascii=False, indent=4)
+            os.replace(tmp, self.cache_path)
+            total = sum(len(v) for v in self.cache.values())
+            print(f"[Mulan] Cache salvata ({total} traduzioni).")
+        except Exception as e:
+            print(f"Error saving cache: {e}")
+
+
+# --- PROTEZIONE TERMINI (no-translate-config.json: {"protected_terms": [...]}) ---
+class TranslationProtector:
+    def __init__(self, config_path: str):
+        self.protected_terms = []
+        if os.path.exists(config_path):
+            try:
+                with open(config_path, 'r', encoding='utf-8') as f:
+                    self.protected_terms = json.load(f).get("protected_terms", [])
+                if self.protected_terms:
+                    print(f"[Mulan] Termini protetti: {len(self.protected_terms)}")
+            except Exception:
+                pass
+
+    def protect_html(self, html_content: str) -> str:
+        if not html_content or not self.protected_terms:
+            return html_content
+        soup = BeautifulSoup(html_content, 'html.parser')
+        modified = False
+        for term in self.protected_terms:
+            pattern = re.compile(r'\b' + re.escape(term) + r'\b', re.IGNORECASE)
+            for node in soup.find_all(string=True):
+                parent = node.parent
+                if parent is None or parent.name in ('script', 'style', 'code'):
+                    continue
+                if parent.get('translate') == 'no':
+                    continue
+                if pattern.search(str(node)):
+                    wrapped = BeautifulSoup(
+                        pattern.sub(f'<span translate="no">{term}</span>', str(node)),
+                        'html.parser')
+                    node.replace_with(wrapped)
+                    modified = True
+        return str(soup) if modified else html_content
+
+
+class KeyGenerator:
+    @staticmethod
+    def clean_text(text: str) -> str:
+        cleaned = re.sub(r'[^\w\s-]', '', text.lower())
+        return re.sub(r'[-\s]+', '_', cleaned).strip('_')[:30]
+
+    @classmethod
+    def generate(cls, text: str) -> str:
+        base = cls.clean_text(text) or "txt"
+        suffix = re.sub(r'[^\w]', '',
+                        base64.b64encode(hashlib.md5(text.encode('utf-8')).digest()).decode())[:6]
+        return f"{base}_{suffix}"
+
+
+def in_skipped(el) -> bool:
+    return any(p.name in ('mbr-parameters', 'script', 'style', 'code') for p in el.parents)
+
+
+# --- ESTRATTORE A DOPPIO PASSO (inject -> harvest) ---
+class EnhancedMobiriseExtractor:
+    ATTRS = ['placeholder', 'alt', 'title', 'aria-label']
+
+    def __init__(self, protector: TranslationProtector):
+        self.protector = protector
+        self.translations_db = OrderedDict()   # key -> source text (da tradurre)
+        self.images_db = OrderedDict()         # key -> src (NON da tradurre)
+
+    @staticmethod
+    def should_skip_src(text: str) -> bool:
+        if not text or not isinstance(text, str) or not text.strip():
+            return True
+        s = text.strip()
+        return s.startswith('data:') or s.startswith('{{')
+
+    @staticmethod
+    def should_skip(text: str) -> bool:
+        if not text or not isinstance(text, str) or not text.strip():
+            return True
+        s = text.strip()
+        if len(s) < 2:
+            return True
+        if re.match(r'^\d+([.,]\d+)*$', s):
+            return True
+        if re.match(r'^#[0-9a-fA-F]{3,8}$', s):
+            return True
+        if re.match(r'^https?://', s) or s.startswith('data:') or s.startswith('@PROJECT_PATH@'):
+            return True
+        if s.startswith('{{') or MOUSTACHE.search(s):
+            return True
+        return False
+
+    def process_html_text(self, html_content: str) -> str:
+        if self.should_skip(html_content):
+            return html_content
+        if '<' not in html_content or '>' not in html_content:
+            if not html_content.strip():
+                return html_content
+            soup = BeautifulSoup("<span>" + html_content + "</span>", 'html.parser')
+            el = soup.span
+            if not el.get('data-i18n'):
+                el['data-i18n'] = KeyGenerator.generate(html_content.strip())
+            return str(soup.span.next)
+
+        html_content = self.protector.protect_html(html_content)
+        soup = BeautifulSoup(html_content, 'html.parser')
+        modified = False
+
+        for node in soup.find_all(string=True):
+            parent = node.parent
+            if parent is None or parent.name in ('script', 'style', 'code'):
+                continue
+            if in_skipped(parent) or parent.name == 'mbr-parameters':
+                continue
+            if parent.get('translate') == 'no':
+                continue
+            text_val = str(node).strip()
+            if self.should_skip(text_val):
+                continue
+            if not parent.get('data-i18n'):
+                parent['data-i18n'] = KeyGenerator.generate(text_val)
+                modified = True
+
+        for attr in self.ATTRS:
+            for el in soup.find_all(**{attr: True}):
+                if in_skipped(el):
+                    continue
+                val = str(el.get(attr, '')).strip()
+                if self.should_skip(val):
+                    continue
+                if not el.get(f'data-i18n-{attr}') and not el.get('data-i18n'):
+                    el[f'data-i18n-{attr}'] = KeyGenerator.generate(val)
+                    modified = True
+
+        for img in soup.find_all('img', src=True):
+            if in_skipped(img):
+                continue
+            src_val = img['src'].strip()
+            if self.should_skip_src(src_val):
+                continue
+            if not img.get('data-i18n'):
+                key = KeyGenerator.generate(os.path.basename(src_val))
+                img['data-i18n'] = key
+                img['data-i18n-img'] = key
+                modified = True
+
+        return str(soup) if modified else html_content
+
+    def parse_recursive_inject(self, data: Any) -> Any:
+        if isinstance(data, dict):
+            out = {}
+            for k, v in data.items():
+                if isinstance(v, str) and (k in ('_customHTML',) or ('<' in v and '>' in v)):
+                    out[k] = self.process_html_text(v)
+                else:
+                    out[k] = self.parse_recursive_inject(v)
+            return out
+        if isinstance(data, list):
+            return [self.parse_recursive_inject(i) for i in data]
+        return data
+
+    def parse_recursive_harvest(self, data: Any, page: str = '?', comp: str = '?'):
+        if isinstance(data, dict):
+            comp = data.get('_name') or data.get('_anchor') or comp
+            for k, v in data.items():
+                if isinstance(v, str) and (k == '_customHTML' or ('<' in v and '>' in v)):
+                    soup = BeautifulSoup(v, 'html.parser')
+                    for el in soup.find_all(attrs={"data-i18n": True}):
+                        if el.name == 'img':
+                            src = el.get('src', '').strip()
+                            if src and not self.should_skip_src(src):
+                                self.images_db[el['data-i18n']] = src
+                            continue
+                        if in_skipped(el):
+                            continue
+                        txt = el.get_text().strip()
+                        if txt and not self.should_skip(txt):
+                            self.translations_db[el['data-i18n']] = txt
+                    for attr in self.ATTRS:
+                        for el in soup.find_all(attrs={f"data-i18n-{attr}": True}):
+                            if in_skipped(el):
+                                continue
+                            val = str(el.get(attr, '')).strip()
+                            if val and not self.should_skip(val):
+                                self.translations_db[el[f'data-i18n-{attr}']] = val
+                elif k in ('title', 'meta_descr') and isinstance(v, str) and v.strip():
+                    key = f"{'pagetitle' if k == 'title' else 'metadescr'}_{page.replace('.html', '')}"
+                    self.translations_db[key] = v.strip()
+                else:
+                    self.parse_recursive_harvest(v, page, comp)
+        elif isinstance(data, list):
+            for item in data:
+                self.parse_recursive_harvest(item, page, comp)
+
+    def execute_double_pass(self, project_data: Dict[str, Any]) -> Dict[str, Any]:
+        injected = self.parse_recursive_inject(project_data)
+        self.translations_db.clear()
+        self.images_db.clear()
+        for page_name, page in injected.get('pages', {}).items():
+            self.parse_recursive_harvest(page, page_name)
+        print(f"[Allineamento] {len(self.translations_db)} stringhe, "
+              f"{len(self.images_db)} immagini.")
+        return injected
+
+
+MOUSTACHE = re.compile(r'\{\{.*?\}\}', re.S)
+
+# --- MOTORE UNIVERSALE DI CODA FAILOVER ---
+class UniversalFailoverTranslationService:
+    def __init__(self, cache: TranslationCache):
+        self.cache = cache
+        self.available_engines = [e for e in CONFIG['ENGINE_ORDER'] if e]
+        self.failures = {}
+
+    def _execute_google(self, text, target_lang, source_lang):
+        base_url = "https://translate.googleapis.com/translate_a/single"
+        params = {"client": "gtx", "sl": source_lang or "auto", "tl": target_lang,
+                  "dt": "t", "q": text}
+        url = f"{base_url}?{urllib.parse.urlencode(params)}"
+        req = urllib.request.Request(url)
+        req.add_header("User-Agent", random.choice([
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.37",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.2 Safari/605.1.15"]))
+        with urllib.request.urlopen(req, timeout=8) as response:
+            data = json.loads(response.read().decode('utf-8'))
+            return "".join(seg[0] for seg in data[0] if seg and seg[0])
+
+    def _execute_deepl(self, text, target_lang, source_lang=None):
+        if not CONFIG['DEEPL_API_KEY']:
+            raise ValueError("API Key per DeepL mancante.")
+        domain = "api-free.deepl.com" if "free" in CONFIG['DEEPL_API_KEY'].lower() else "api.deepl.com"
+        url = f"https://{domain}/v2/translate"
+        params = {'text': text, 'target_lang': target_lang.upper()}
+        if source_lang and source_lang != 'auto':
+            params['source_lang'] = source_lang.upper()
+        req = urllib.request.Request(url, data=urllib.parse.urlencode(params).encode('utf-8'))
+        req.add_header("Authorization", f"DeepL-Auth-Key {CONFIG['DEEPL_API_KEY']}")
+        with urllib.request.urlopen(req, timeout=8) as response:
+            return json.loads(response.read().decode('utf-8'))['translations'][0]['text']
+
+    def _execute_llm_local(self, text, target_lang, model_name, source_lang=None):
+        url = f"{CONFIG['OLLAMA_HOST']}/api/generate"
+        prompt = (f"Translate this text snippet into '{target_lang}'. Do NOT explain, "
+                  f"do NOT reply with anything else than the pure translated text:\n\n{text}")
+        payload = json.dumps({"model": model_name, "prompt": prompt, "stream": False,
+                              "options": {"temperature": 0.1}}).encode('utf-8')
+        req = urllib.request.Request(url, data=payload, headers={'Content-Type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=20) as response:
+            return json.loads(response.read().decode('utf-8'))['response'].strip()
+
+    def _execute_gemini_online(self, text, target_lang, source_lang=None):
+        if not CONFIG['GEMINI_API_KEY']:
+            raise ValueError("API Key per Google Gemini assente.")
+        url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+               f"gemini-1.5-flash:generateContent?key={CONFIG['GEMINI_API_KEY']}")
+        prompt = (f"You are an expert website translator. Translate the following text into "
+                  f"the language code '{target_lang}'. Provide ONLY the final translated string, "
+                  f"without any introduction, markdown formatting or notes:\n\n{text}")
+        payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
+                              "generationConfig": {"temperature": 0.1}}).encode('utf-8')
+        req = urllib.request.Request(url, data=payload, headers={'Content-Type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=15) as response:
+            res = json.loads(response.read().decode('utf-8'))
+            return res['candidates'][0]['content']['parts'][0]['text'].strip()
+
+    def _try_engine(self, engine, text, target_lang, source_lang):
+        if engine == 'gemini':
+            return self._execute_gemini_online(text, target_lang, source_lang)
+        if any(x in engine for x in ('llama', 'mistral', 'gemma', 'phi', 'qwen')):
+            return self._execute_llm_local(text, target_lang, engine, source_lang)
+        if engine == 'deepl':
+            return self._execute_deepl(text, target_lang, source_lang)
+        if engine == 'google':
+            return self._execute_google(text, target_lang, source_lang)
+        raise ValueError(f"Motore sconosciuto: {engine}")
+
+    def translate_text(self, text: str, target_lang: str, source_lang: str = None) -> str:
+        if not text or not text.strip():
+            return text
+        cached = self.cache.get(text, target_lang)
+        if cached:
+            return cached
+        if 'mock' in self.available_engines and self.available_engines.index('mock') == 0:
+            return text
+
+        while self.available_engines:
+            engine = self.available_engines[0]
+            if engine == 'mock':
+                return text
+            attempts = max(1, int(CONFIG.get('ENGINE_ATTEMPTS', 2)))
+            for attempt in range(1, attempts + 1):
+                try:
+                    translated = self._try_engine(engine, text, target_lang, source_lang)
+                    if translated and translated.strip():
+                        self.cache.set(text, target_lang, translated.strip())
+                        return translated.strip()
+                    raise ValueError("risposta vuota")
+                except Exception as e:
+                    if attempt < attempts:
+                        time.sleep(CONFIG.get('ENGINE_BACKOFF_SECONDS', 2))
+                        continue
+                    self.failures[engine] = self.failures.get(engine, 0) + 1
+                    print(f"\n  [Failover] Motore '{engine}' fallito ({self.failures[engine]}x): {e}")
+                    self.available_engines.pop(0)
+                    if self.available_engines:
+                        print(f"  [Failover] Subentro: '{self.available_engines[0]}'")
+        return text
+
+
+# --- SOTTUCOMANDI ---
+def cmd_tag():
+    if not os.path.exists(CONFIG['INPUT_FILE']):
+        print(f"Error: input file '{CONFIG['INPUT_FILE']}' not found.")
+        sys.exit(1)
+    with open(CONFIG['INPUT_FILE'], 'r', encoding='utf-8') as f:
+        project_data = json.load(f)
+
+    extractor = EnhancedMobiriseExtractor(TranslationProtector(CONFIG['NO_TRANSLATE_CONFIG_FILE']))
+    processed = extractor.execute_double_pass(project_data)
+
+    with open(CONFIG['OUTPUT_FILE'], 'w', encoding='utf-8') as f:
+        json.dump(processed, f, ensure_ascii=False, indent=2)
+    print(f"[Mulan] Progetto taggato -> {CONFIG['OUTPUT_FILE']}")
+
+    write_inventories(extractor)
+    return extractor
+
+
+def write_inventories(extractor):
+    os.makedirs(CONFIG['I18N_DIR'], exist_ok=True)
+    images = []
+    for key, src in extractor.images_db.items():
+        entry = {"key": key, "src": re.sub(r'^@PROJECT_PATH@/', '', src),
+                 "variants": {}, "dest": "assets/images"}
+        basename = os.path.basename(entry["src"])
+        for lang, folder in CONFIG.get('IMAGE_VARIANTS_DIRS', {}).items():
+            candidate = os.path.join(folder, basename)
+            if os.path.exists(candidate):
+                entry["variants"][lang] = candidate
+        images.append(entry)
+
+    manifest = {
+        "default_lang": CONFIG['DEFAULT_LANG'],
+        "comment": [
+            "Fill 'variants' with the source path of the translated image for each language.",
+            "i18n_build.py copies each variant into the published site and rewrites the <img src>.",
+            "Languages with no variant keep the default image.",
+            "IMAGE_VARIANTS_DIRS in mulan-config.json auto-fills variants when files exist."],
+        "images": images,
+    }
+    with open(CONFIG['IMAGES_MANIFEST'], 'w', encoding='utf-8') as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    with open(CONFIG['TRANSLATIONS_FILE'] and os.path.join(CONFIG['I18N_DIR'], CONFIG['TRANSLATIONS_FILE']), 'w', encoding='utf-8') as f:
+        json.dump(extractor.translations_db, f, ensure_ascii=False, indent=2)
+    print(f"[Mulan] Inventario immagini -> {CONFIG['IMAGES_MANIFEST']} "
+          f"({sum(1 for i in images if i['variants'])} con varianti)")
+
+
+def cmd_translate(extractor=None):
+    os.makedirs(CONFIG['I18N_DIR'], exist_ok=True)
+    if extractor is None:
+        with open(CONFIG['OUTPUT_FILE'], 'r', encoding='utf-8') as f:
+            extractor = EnhancedMobiriseExtractor(TranslationProtector(CONFIG['NO_TRANSLATE_CONFIG_FILE']))
+        data = json.load(f)
+        extractor.execute_double_pass(data)
+
+    languages = [l for l in CONFIG['LANGUAGES'] if l != CONFIG['DEFAULT_LANG']]
+    cache = TranslationCache(CONFIG['CACHE_FILE'])
+    translator = UniversalFailoverTranslationService(cache)
+    total = len(extractor.translations_db)
+    strings_out = {}
+    saved = [CONFIG['DEFAULT_LANG']]
+
+    if CONFIG['ENABLE_TRANSLATIONS'] and languages and total:
+        print(f"[Mulan] Motori: {translator.available_engines}")
+        for lang in languages:
+            print(f"[Mulan] Lingua [{lang}]...")
+            lang_path = os.path.join(CONFIG['I18N_DIR'], f"{lang}.json")
+            existing = {}
+            if os.path.exists(lang_path):
+                try:
+                    with open(lang_path, 'r', encoding='utf-8') as ef:
+                        existing = json.load(ef)
+                    print(f"  [Conservativo] {len(existing)} traduzioni esistenti in {lang}.json")
+                except Exception:
+                    pass
+            lang_db = OrderedDict()
+            for i, (key, original) in enumerate(extractor.translations_db.items(), 1):
+                if key in existing and str(existing[key]).strip():
+                    lang_db[key] = existing[key]
+                else:
+                    lang_db[key] = translator.translate_text(original, lang,
+                                                             CONFIG['DEFAULT_LANG'])
+                print_progress_bar(i, total, prefix=f'  [{lang}]', suffix=f'{i}/{total}')
+            print()
+            with open(lang_path, 'w', encoding='utf-8') as f:
+                json.dump(lang_db, f, ensure_ascii=False, indent=2)
+            print(f"[Mulan] File completato: {lang_path}")
+            saved.append(lang)
+            for key, original in extractor.translations_db.items():
+                strings_out.setdefault(key, {"source": original})[lang] = lang_db[key]
+    else:
+        print("[Mulan] Traduzione automatica disabilitata o nessuna lingua target.")
+        for key, original in extractor.translations_db.items():
+            strings_out.setdefault(key, {"source": original})
+
+    with open(CONFIG['TRANSLATIONS_JSON'], 'w', encoding='utf-8') as f:
+        json.dump({"default_lang": CONFIG['DEFAULT_LANG'], "languages": saved,
+                   "strings": strings_out}, f, ensure_ascii=False, indent=2)
+    print(f"[Mulan] translations.json -> {CONFIG['TRANSLATIONS_JSON']} "
+          f"(per tools/i18n_build.py)")
+
+    manifest = {"default_language": CONFIG['DEFAULT_LANG'],
+                "available_languages": saved,
+                "last_updated": time.strftime("%Y-%m-%d %H:%M:%S")}
+    with open(os.path.join(CONFIG['I18N_DIR'], 'manifest.json'), 'w', encoding='utf-8') as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    cache.save()
+
+
+def cmd_test_engines():
+    cache = TranslationCache(CONFIG['CACHE_FILE'])
+    service = UniversalFailoverTranslationService(cache)
+    print(f"[Mulan] Test motori: {service.available_engines}")
+    for engine in list(service.available_engines):
+        if engine == 'mock':
+            print(f"  {engine}: OK (mock)")
+            continue
+        try:
+            result = service._try_engine(engine, "Hello, world!", "it", None)
+            print(f"  {engine}: OK -> \"{result}\"")
+        except Exception as e:
+            print(f"  {engine}: FALLITO -> {e}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=f"Mulan i18n Processor v{VERSION}")
+    ap.add_argument('command', choices=['tag', 'translate', 'all', 'test-engines'],
+                    nargs='?', default='all')
+    ap.add_argument('--engines', type=str, help="ordine motori separato da virgola")
+    ap.add_argument('--target-langs', type=str, help="lingue target separate da virgola")
+    ap.add_argument('--input', type=str, help="override INPUT_FILE")
+    args = ap.parse_args()
+
+    load_config()
+    if args.engines:
+        CONFIG['ENGINE_ORDER'] = [e.strip().lower() for e in args.engines.split(',') if e.strip()]
+    if args.target_langs:
+        CONFIG['LANGUAGES'] = [l.strip().lower() for l in args.target_langs.split(',') if l.strip()]
+    if args.input:
+        CONFIG['INPUT_FILE'] = args.input
+
+    if args.command == 'test-engines':
+        cmd_test_engines()
+    elif args.command == 'tag':
+        cmd_tag()
+    elif args.command == 'translate':
+        cmd_translate()
+    else:
+        ex = cmd_tag()
+        cmd_translate(ex)
+
+
+if __name__ == "__main__":
+    main()

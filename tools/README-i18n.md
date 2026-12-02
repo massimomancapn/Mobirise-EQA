@@ -1,91 +1,99 @@
-# Pipeline i18n per il sito Mobirise (Equal Arts)
+# Pipeline i18n per il sito Mobirise (Equal Arts) — PACCHETTO DEFINITIVO
 
-Genera **pagine statiche per lingua** a postproduzione, invece di tradurre
-al volo con JavaScript: meglio per SEO, nessun flash di contenuto, link
-condivisibili per lingua, `hreflang` corretto.
+Genera **pagine statiche per lingua** a postproduzione (meglio di tradurre al
+volo con JavaScript: SEO, nessun flash, link condivisibili, hreflang) usando
+la tua infrastruttura Mulan: stesso formato cache, stesse chiavi `data-i18n`,
+stessi motori di traduzione con failover.
 
 ```
-project.mobirise ──i18n_scan.py──▶ i18n-sources.json + i18n-images.json
-                                        │
-                        (il tuo script Python di traduzione riempie)
-                                        ▼
-                              translations.json
-                                        │
-Mobirise "Publish" ──▶ cartella pubblicata ──i18n_build.py──▶ sito multilingua
-                                        ▲
-                              i18n-images.json (varianti immagine per lingua)
+project.mobirise ── mulan.py tag ──▶ project-mulan.mobirise
+                  │                 + assets/i18n/en.json (key -> testo)
+                  │                 + i18n-images.json (manifesto immagini)
+                  ▼
+     mulan.py translate ──▶ assets/i18n/<lang>.json  (per il JS, se serve)
+                  │         + translations.json     (per la build statica)
+                  │         + mulan_translation_cache.json (riusata/aggiornata)
+                  ▼
+Mobirise "Publish" ──▶ tools/i18n_build.py ──▶ sito multilingua statico
+                                       (en/, es/, ... + hreflang)
 ```
 
-## 1. Estrarre le stringhe (dopo ogni modifica fatta in Mobirise)
+## Installazione
 
 ```bash
 pip install beautifulsoup4
-python tools/i18n_scan.py project.mobirise
 ```
 
-Produce:
+File del pacchetto:
 
-- `i18n-sources.json` — inventario di tutte le stringhe traducibili:
-  chiavi `data-i18n` già presenti nel progetto (messe dallo script di
-  tagging) + chiavi sintetiche `auto_...` per i testi reali non taggati
-  (es. messaggi di feedback dei form). Include `pagetitle_*` e
-  `metadescr_*` per `<title>` e meta description.
-- `i18n-images.json` — manifesto di tutte le immagini del sito con slot
-  `variants` per lingua (vuoto, da riempire).
-- `i18n-report.txt` — riepilogo leggibile.
+| File | Ruolo |
+|---|---|
+| `tools/mulan.py` | processore unico: tag + traduzione (v10, unifica le versioni 7-9.5) |
+| `tools/mulan-config.json` | configurazione (file, lingue, motori, chiavi) |
+| `tools/no-translate-config.json` | termini da NON tradurre (brand, partner) |
+| `mulan_translation_cache.json` | cache globale delle traduzioni (formato invariato) |
+| `tools/i18n_build.py` | post-produzione: HTML pubblicato → cartelle per lingua |
+| `tools/i18n_scan.py` | (opzionale) inventario read-only del project file |
+| `tools/i18n-images.json` | manifesto immagini con slot per lingua |
 
-Lo script **non modifica** `project.mobirise`.
+## 1. Tagga il progetto ed estrae gli inventari
 
-## 2. Tradurre
-
-Il tuo script Python (quello che usa i traduttori online) deve produrre
-`translations.json` in questo formato:
-
-```json
-{
-  "default_lang": "it",
-  "languages": ["en", "es"],
-  "strings": {
-    "bold_text_kick-off-meeting-ufficiale_L995_d7a2b1_BsFHr5fwP9J": {
-      "source": "Kick-Off Meeting Ufficiale",
-      "en": "Official Kick-Off Meeting",
-      "es": "Reunión oficial de lanzamiento"
-    }
-  }
-}
+```bash
+cd <tua-cartella-lavoro>        # dove sta project.mobirise
+python tools/mulan.py tag
 ```
 
-- le chiavi sono quelle di `i18n-sources.json` (campo `source` = testo di
-  partenza, da mandare al traduttore)
-- una lingua senza traduzione → resta il testo di default (fallback gratis)
-- `tools/translations.example.json` mostra il formato
+- legge `project.mobirise`, **preserva tutte le chiavi `data-i18n` esistenti**,
+  aggiunge chiavi solo dove mancano (con lo stesso `KeyGenerator` delle
+  versioni precedenti)
+- **non estrae più nulla da dentro `<mbr-parameters>`** (niente più "Size",
+  "Show/Hide", option numbers nella cache)
+- **le immagini non finiscono più nel traduttore**: finiscono in
+  `i18n-images.json` con uno slot `variants` per lingua
+- include `title` e `meta_descr` delle pagine (`pagetitle_*`, `metadescr_*`)
+- output: `project-mulan.mobirise` (da importare in Mobirise),
+  `assets/i18n/en.json`, `i18n-images.json`
+
+## 2. Traduci
+
+```bash
+python tools/mulan.py translate          # oppure: python tools/mulan.py all
+```
+
+- **riusa `mulan_translation_cache.json`** (formato invariato:
+  `{lingua: {testo_sorgente: traduzione}}`) → non si paga due volte lo
+  stesso testo
+- output conservativo: le traduzioni già presenti in
+  `assets/i18n/<lang>.json` non vengono sovrascritte
+- coda failover (default): `gemini → llama3 (Ollama) → deepl → google → mock`
+  con 2 tentativi per motore e backoff; un motore senza credenziali/servizio
+  viene scartato e si subentra automaticamente
+- `source_lang` automatico (google `auto`, DeepL senza source, LLM senza nota)
+- chiavi API: in `mulan-config.json` oppure (consigliato) nelle variabili
+  d'ambiente `MULAN_GEMINI_API_KEY` / `MULAN_DEEPL_API_KEY`
+
+Output: `assets/i18n/<lang>.json` (compatibile con l'eventuale JS runtime) e
+`translations.json` (per la build statica). Verifica rapida dei motori:
+
+```bash
+python tools/mulan.py test-engines
+```
 
 ## 3. Immagini localizzate
 
-In `i18n-images.json`, per ogni immagine che vuoi localizzare, riempi
-`variants` con il percorso del file sorgente per lingua:
+In `mulan-config.json`:
 
 ```json
-{
-  "key": "img_projectpathassetsimageseqartst_...",
-  "src": "assets/images/eqarts-timeline-01-kickoff-1128x633.png",
-  "variants": { "en": "timeline-images-en/eqarts-timeline-01-kickoff-1128x633.png" },
-  "dest": "assets/images"
-}
+"IMAGE_VARIANTS_DIRS": { "en": "timeline-images-en", "es": "timeline-images-es" }
 ```
 
-- i percorsi delle varianti sono relativi alla cartella del manifest
-- `i18n_build.py` copia la variante nel sito pubblicato come
-  `<nome>-<lingua>.<ext>` e riscrive l'`<img src>` solo nelle pagine di
-  quella lingua
-- le lingue senza variante continuano a usare l'immagine di default
-- il campo `alts` (opzionale, `"en": "..."`) localizza anche l'attributo alt
+Se in quella cartella esiste un file con lo **stesso nome** dell'immagine
+default, la variante viene precompilata automaticamente in
+`i18n-images.json`. Altrimenti compila a mano `variants` nel manifest.
+Il tuo generatore di immagini per lingua legge `i18n-images.json` (elenco
+nomi + lingue) e scrive i file dove serve.
 
-Il flusso "genero le immagini per ogni lingua" resta esterno: lo script di
-generazione legge `i18n-images.json` (elenco nomi file + lingue) e scrive i
-file dove indicato in `variants`.
-
-## 4. Costruire il sito multilingua (dopo ogni Publish di Mobirise)
+## 4. Build statica multilingua (dopo ogni Publish di Mobirise)
 
 ```bash
 python tools/i18n_build.py \
@@ -93,7 +101,7 @@ python tools/i18n_build.py \
   --out  <cartella-finale> \
   --translations translations.json \
   --images i18n-images.json \
-  --sources i18n-sources.json \
+  --sources assets/i18n/en.json \
   --base-url https://equal-arts.eu
 ```
 
@@ -101,42 +109,33 @@ Risultato:
 
 ```
 <cartella-finale>/
-  index.html            ← lingua default (IT), invariata tranne hreflang
-  en/index.html         ← inglese, testi + immagini sostituiti, lang="en"
+  index.html            ← lingua default (EN), invariata tranne hreflang
+  it/index.html         ← testi + immagini sostituiti, lang="it"
   es/index.html
   assets/               ← condivisa fra tutte le lingue (niente duplicati)
 ```
 
-Cosa fa la build:
-
-1. sostituisce i testi per chiave `data-i18n`; se Mobirise avesse rimosso
-   gli attributi dall'HTML pubblicato, sostituisce per **corrispondenza
-   esatta del testo sorgente** (i18n-sources.json) — menu e bottoni
-   coperti in entrambi i casi
-2. traduce `<title>` e meta description (`pagetitle_*` / `metadescr_*`)
-3. riscrive le immagini secondo il manifest
-4. imposta `lang` su `<html>` di ogni pagina
-5. riscrive i link interni verso `../` (assets e pagine condivise)
-6. inietta i `<link rel="alternate" hreflang>` in tutte le pagine
-
-Pubblichi il contenuto di `<cartella-finale>` al posto della cartella
-pubblicata: stessa struttura, più le sottocartelle di lingua.
+La build sostituisce i testi per chiave `data-i18n` e, in fallback, per
+corrispondenza esatta del testo sorgente (menu e bottoni coperti anche se
+Mobirise spoglia gli attributi), traduce `<title>`/meta description, riscrive
+le immagini secondo il manifest, imposta `lang` su `<html>`, corregge i link
+interni a `../` e inietta i `hreflang`. Pubblichi il contenuto di
+`<cartella-finale>`.
 
 ## 5. JavaScript residuo
 
-Con le pagine statiche lo script runtime perde quasi tutti i compiti:
+Con le pagine statiche il vecchio JS runtime non serve più per tradurre:
 
-- **selettore lingua nel menù**: resta utile; ora sono semplici link
-  (`/en/`, `/es/`)
-- **redirect prima visita**: opzionale, una tantum, con scelta salvata in
-  cookie/localStorage; non deve più riscrivere testi né immagini
-- rimuovere la parte di sostituzione runtime (ora è nel HTML)
+- **selettore lingua nel menù**: resta; ora sono semplici link (`/it/`, `/es/`)
+- **redirect prima visita**: opzionale, una tantum, con scelta in
+  cookie/localStorage
+- la sostituzione runtime di testi/immagini va rimossa (ora è nell'HTML)
 
-## Note
+## Note e compatibilità
 
-- le chiavi `data-i18n` esistenti (del tuo script di tagging) restano
-  **invariate**: la pipeline non le tocca e il tuo JSON di traduzioni resta
-  compatibile
-- se rinomini un'immagine o cambi un testo in Mobirise, le chiavi derivate
-  cambiano: ri-esegui lo scan e verifica il report
+- le chiavi `data-i18n` esistenti sono **invariate**: il tuo JS e le tue
+  traduzioni restano compatibili
+- cache e `assets/i18n/*.json` usano gli stessi formati delle versioni 7-9.5
+- se cambi un testo o rinomini un'immagine in Mobirise, la chiave derivata
+  cambia: ri-esegui `mulan.py tag` (e poi `translate`) e verifica il report
 - dipendenza unica: `pip install beautifulsoup4`

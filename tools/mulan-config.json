@@ -1,0 +1,36 @@
+{
+  "//": "Mulan i18n - configurazione unificata (v10.0). Le API key si possono mettere qui oppure nelle variabili d'ambiente MULAN_GEMINI_API_KEY / MULAN_DEEPL_API_KEY (consigliato).",
+  "INPUT_FILE": "project.mobirise",
+  "OUTPUT_FILE": "project-mulan.mobirise",
+  "TRANSLATIONS_FILE": "en.json",
+  "TRANSLATIONS_JSON": "translations.json",
+  "IMAGES_MANIFEST": "i18n-images.json",
+  "REPORT_FILE": "i18n-report.txt",
+  "I18N_DIR": "assets/i18n",
+  "DEFAULT_LANG": "en",
+  "LANGUAGES": [
+    "it",
+    "es",
+    "fr",
+    "de"
+  ],
+  "ENABLE_TRANSLATIONS": true,
+  "CACHE_FILE": "mulan_translation_cache.json",
+  "NO_TRANSLATE_CONFIG_FILE": "no-translate-config.json",
+  "ENGINE_ORDER": [
+    "gemini",
+    "llama3",
+    "deepl",
+    "google",
+    "mock"
+  ],
+  "ENGINE_ATTEMPTS": 2,
+  "ENGINE_BACKOFF_SECONDS": 2,
+  "GEMINI_API_KEY": "",
+  "DEEPL_API_KEY": "",
+  "OLLAMA_HOST": "http://localhost:11434",
+  "IMAGE_VARIANTS_DIRS": {
+    "en": "timeline-images-en"
+  },
+  "NOTE_ENGINES": "gemini/llama3/deepl richiedono chiavi/servizi; senza chiavi vengono scartati e si subentra automaticamente. 'google' usa l'endpoint gratuito, 'mock' lascia il testo originale (utile per test)."
+}
