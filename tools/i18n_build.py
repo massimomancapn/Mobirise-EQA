@@ -252,8 +252,11 @@ def main():
     sp = Path(args.sources)
     if sp.exists():
         sources = json.loads(sp.read_text(encoding="utf-8")).get("strings", {})
-    by_source = {normalize(v["source"]): v for v in sources.values()
-                 if not v.get("attr") or v["attr"] == "text"}
+    by_source = {}
+    for v in sources.values():
+        entry = {"source": v} if isinstance(v, str) else v
+        if not entry.get("attr") or entry["attr"] == "text":
+            by_source[normalize(entry["source"])] = entry
 
     images_by_src = {}
     ip = Path(args.images)

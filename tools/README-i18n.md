@@ -1,5 +1,9 @@
 # Pipeline i18n per il sito Mobirise (Equal Arts) — PACCHETTO DEFINITIVO
 
+> **Guida passo passo completa** (flusso, opzioni, configurazione, immagini,
+> cache, template JavaScript alternativo, verifica e troubleshooting):
+> vedi **[GUIDA-COMPLETA.md](../GUIDA-COMPLETA.md)** nella root del repo.
+
 Genera **pagine statiche per lingua** a postproduzione (meglio di tradurre al
 volo con JavaScript: SEO, nessun flash, link condivisibili, hreflang) usando
 la tua infrastruttura Mulan: stesso formato cache, stesse chiavi `data-i18n`,

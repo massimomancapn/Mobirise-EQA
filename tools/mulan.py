@@ -71,16 +71,21 @@ CONFIG = {
 
 
 def load_config(path='mulan-config.json'):
-    if os.path.exists(path):
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    candidates = [path, os.path.join(script_dir, os.path.basename(path))]
+    cfg_path = next((c for c in candidates if os.path.exists(c)), None)
+    if cfg_path:
         try:
-            with open(path, 'r', encoding='utf-8') as f:
+            with open(cfg_path, 'r', encoding='utf-8') as f:
                 user = json.load(f)
             for k, v in user.items():
                 if k in CONFIG:
                     CONFIG[k] = v
-            print(f"[Mulan] Configurazione caricata da {path}")
+            print(f"[Mulan] Configurazione caricata da {cfg_path}")
         except Exception as e:
-            print(f"[Warning] Impossibile leggere {path}: {e}")
+            print(f"[Warning] Impossibile leggere {cfg_path}: {e}")
+    else:
+        print(f"[Warning] {path} non trovato: uso i valori predefiniti")
     CONFIG['GEMINI_API_KEY'] = os.environ.get('MULAN_GEMINI_API_KEY', CONFIG['GEMINI_API_KEY'])
     CONFIG['DEEPL_API_KEY'] = os.environ.get('MULAN_DEEPL_API_KEY', CONFIG['DEEPL_API_KEY'])
 
