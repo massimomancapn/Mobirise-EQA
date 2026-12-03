@@ -35,6 +35,7 @@ import json
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -426,8 +427,18 @@ def main():
                          "(custom JS/PHP/CSS); ignored if missing")
     args = ap.parse_args()
 
-    site = Path(args.site)
-    out = Path(args.out)
+    site = Path(args.site).resolve()
+    out = Path(args.out).resolve()
+    if out == site or site in out.parents:
+        print("[ERRORE] --out deve essere FUORI da --site: la build cancella e "
+              "ricrea --out, e leggendo il suo stesso output va in ricorsione.")
+        print(f"  --site = {site}")
+        print(f"  --out  = {out}")
+        print("Esempio: --site C:\\EQ\\pubblicato --out C:\\EQ\\multilingua")
+        sys.exit(1)
+    if not site.exists():
+        print(f"[ERRORE] --site non esiste: {site}")
+        sys.exit(1)
     tr = json.loads(Path(args.translations).read_text(encoding="utf-8"))
     strings = tr.get("strings", {})
     languages = tr.get("languages") or sorted(
