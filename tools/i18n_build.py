@@ -90,10 +90,14 @@ def translate_attrs(soup, strings, lang):
     return hits
 
 
-def translate_by_source(soup, by_source, lang):
+def translate_by_source(soup, by_source, lang, strings=None):
+    strings = strings or {}
     hits = 0
     for el in soup.find_all(True):
-        if el.name in ("script", "style") or el.get("data-i18n"):
+        if el.name in ("script", "style"):
+            continue
+        k = el.get("data-i18n")
+        if k and k in strings:
             continue
         t = text_of(el)
         if t and t in by_source:
@@ -371,7 +375,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
         if path.suffix == ".html":
             soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
             n1 = translate_page(soup, strings, lang)
-            n2 = translate_by_source(soup, by_source, lang)
+            n2 = translate_by_source(soup, by_source, lang, strings=strings)
             translate_page_meta(soup, strings, lang, path.stem)
             if images_by_src:
                 rewrite_images(soup, images_by_src, lang, src_dir)
@@ -451,10 +455,16 @@ def main():
     if sp.exists():
         sources = json.loads(sp.read_text(encoding="utf-8")).get("strings", {})
     by_source = {}
+    src_trs = {}
+    for key, v in strings.items():
+        if isinstance(v, dict) and v.get("source"):
+            src_trs.setdefault(normalize(v["source"]), dict(v))
+    for s, v in src_trs.items():
+        by_source[s] = dict(v, attr="text")
     for v in sources.values():
         entry = {"source": v} if isinstance(v, str) else v
         if not entry.get("attr") or entry["attr"] == "text":
-            by_source[normalize(entry["source"])] = entry
+            by_source.setdefault(normalize(entry["source"]), entry)
 
     images_by_src = {}
     ip = Path(args.images)
