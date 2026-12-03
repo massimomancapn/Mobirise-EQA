@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Confronta una pagina pubblicata da Mobirise con la sua versione tradotta
+e riporta i blocchi di testo non tradotti, con la causa:
+
+- APPLICATA: il testo di origine non compare piu nella pagina tradotta
+- SALTATA (traduzione disponibile): il testo e' nel database con una
+  traduzione per la lingua, ma e' rimasto identico -> bug/ricorrenza
+- SENZA TRADUZIONE: il testo non e' nel database (testo nuovo, non taggato
+  o aggiunto dopo l'ultima traduzione)
+
+Uso:
+    python tools/i18n_check.py <pubblicato/index.html> <multilingua/it/index.html> --lang it
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+from bs4 import BeautifulSoup, NavigableString
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from i18n_build import normalize
+
+
+SKIP_RE = re.compile(r"^[\d\s.,:/%-]*$")
+
+
+def own_texts(path):
+    soup = BeautifulSoup(Path(path).read_text(encoding="utf-8"), "html.parser")
+    for el in soup(["script", "style"]):
+        el.decompose()
+    seen = []
+    for el in soup.find_all(True):
+        own = normalize("".join(str(c) for c in el.children
+                                if isinstance(c, NavigableString)))
+        if not own or len(own) < 2 or SKIP_RE.match(own) or "{{" in own:
+            continue
+        if own not in seen:
+            seen.append(own)
+    return seen
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("original", help="pagina pubblicata da Mobirise")
+    ap.add_argument("translated", help="stessa pagina nella cartella lingua")
+    ap.add_argument("--lang", default="it")
+    ap.add_argument("--translations", default="translations.json")
+    args = ap.parse_args()
+
+    tr = json.loads(Path(args.translations).read_text(encoding="utf-8"))
+    src_to_tr = {}
+    for v in tr.get("strings", {}).values():
+        if isinstance(v, dict) and v.get("source"):
+            src_to_tr.setdefault(normalize(v["source"]), v.get(args.lang))
+
+    orig = own_texts(args.original)
+    done = set(own_texts(args.translated))
+
+    applied, skipped, missing = 0, [], []
+    for t in orig:
+        available = src_to_tr.get(t)
+        if t not in done:
+            applied += 1
+        elif available and normalize(available) != t:
+            skipped.append(t)
+        else:
+            missing.append(t)
+
+    print(f"[Check] {args.lang}: {len(orig)} blocchi di testo nella pagina")
+    print(f"  tradotti/applicati : {applied}")
+    print(f"  saltati (bug)      : {len(skipped)}  <- traduzione c'era, non applicata")
+    for t in skipped[:10]:
+        print(f"    SALTATO: {t[:80]}")
+    print(f"  senza traduzione   : {len(missing)}  <- non nel database (testi nuovi o non taggati)")
+    for t in missing[:15]:
+        print(f"    MANCA: {t[:80]}")
+    if len(missing) > 15:
+        print(f"    ... e altri {len(missing) - 15}")
+    print("Nota: i testi 'senza traduzione' restano in lingua originale;")
+    print("aggiornali con mulan.py translate (se nuovi) o con i .po gettext.")
+
+
+if __name__ == "__main__":
+    main()
