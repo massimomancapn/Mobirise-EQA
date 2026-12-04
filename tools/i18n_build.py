@@ -53,15 +53,38 @@ def text_of(el):
     return normalize(el.get_text())
 
 
+def _has_text(el):
+    return bool(el.get_text(strip=True))
+
+
 def replace_element_text(el, translation):
     if el.name == "img":
         return
+    # 1) rimuove i nodi testo diretti
     for child in list(el.children):
         if isinstance(child, str):
             child.extract()
-    first = el.find(string=True)
-    if first is not None:
-        first.replace_with(translation)
+    # 2) elementi figli che contengono ancora testo
+    text_elems = [c for c in el.find_all(True) if _has_text(c)]
+    if len(text_elems) > 1:
+        # struttura complessa (piu' frammenti): pulizia totale per evitare
+        # duplicati del testo originale accanto alla traduzione
+        for child in list(el.children):
+            child.extract()
+        el.append(translation)
+        return
+    # 3) rimuove gli orfani senza testo (es. <br> o span vuoti rimasti
+    #    all'inizio: creano una riga vuota e aumentano la distanza titolo/testo)
+    for child in list(el.children):
+        if not isinstance(child, str) and not _has_text(child):
+            child.extract()
+    if text_elems:
+        # unico contenitore di formattazione (es. <h4><b>Titolo</b></h4>):
+        # la traduzione entra al suo interno, stile preservato
+        inner = text_elems[0]
+        for child in list(inner.children):
+            child.extract()
+        inner.append(translation)
     else:
         el.append(translation)
 

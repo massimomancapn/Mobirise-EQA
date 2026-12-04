@@ -888,6 +888,28 @@ Prova nel browser (importante, simulando il visitatore):
 4. torna alla lingua scelta con il selettore: nei visit successivi il
    redirect **non** deve più scattare (scelta ricordata).
 
+### 12b. Verifica automatica dei blocchi tradotti (i18n_check.py)
+
+`tools/i18n_check.py` confronta la pagina pubblicata (originale) con la
+pagina tradotta e classifica ogni blocco di testo:
+
+- **tradotti/applicati**: il testo è stato sostituito con la traduzione;
+- **saltati (bug)**: la traduzione c'era nel database ma non è stata
+  applicata → è un bug della pipeline, segnalamelo;
+- **senza traduzione**: il testo non è nel database (testi nuovi,
+  non taggati, marchi/nomi propri o rumore) → resta in lingua originale.
+
+```bash
+# dalla cartella di lavoro
+python C:\...\Mobirise-EQA\tools\i18n_check.py output\index.html output-multilingua\it\index.html --lang it
+python C:\...\Mobirise-EQA\tools\i18n_check.py output\page1.html output-multilingua\it\page1.html --lang it
+```
+
+Con `--translations translations.json` (facoltativo) distingue meglio i
+testi già noti. Se `saltati (bug)` è maggiore di 0 c'è un problema nella
+build; se `senza traduzione` contiene testi reali, ri-esegui
+tag → translate (il DB va aggiornato) o correggili con i .po gettext.
+
 ---
 
 ## 13. Risoluzione problemi
