@@ -41,6 +41,15 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+
+def find_config(name: str) -> Path:
+    """File di configurazione: prima la cartella del PROGETTO (cwd),
+    poi la cartella tools/ come fallback."""
+    local = Path.cwd() / name
+    if local.exists():
+        return local
+    return Path(__file__).resolve().parent / name
+
 TEXT_KEYS = ("pagetitle_", "metadescr_")
 I18N_ATTRS = ("placeholder", "alt", "title", "aria-label")
 
@@ -652,14 +661,17 @@ def main():
     ap.add_argument("--no-lang-select", action="store_true",
                     help="do not bundle/inject the language selector script")
     ap.add_argument("--seo-config",
-                    default=str(Path(__file__).resolve().parent / "seo-config.json"),
-                    help="SEO options JSON (canonical, open graph, sitemap, jsonld)")
+                    default=None,
+                    help="SEO options JSON (default: seo-config.json nella "
+                         "cartella progetto, altrimenti in tools/)")
     ap.add_argument("--no-seo", action="store_true",
                     help="disable all SEO extras")
     ap.add_argument("--variants", default="mulan-project.json",
                     help="mulan-project.json with per-language file variants "
                          "(custom JS/PHP/CSS); ignored if missing")
     args = ap.parse_args()
+    if not args.seo_config:
+        args.seo_config = str(find_config("seo-config.json"))
 
     site = Path(args.site).resolve()
     out = Path(args.out).resolve()
@@ -697,7 +709,7 @@ def main():
             by_source.setdefault(normalize(entry["source"]), entry)
     # testi generati da Mobirise al publish (banner cookie, GDPR, GOT IT):
     # si sovrappongono al DB e seguono la build senza passi manuali
-    ps = Path(__file__).with_name("publish-strings.json")
+    ps = find_config("publish-strings.json")
     if ps.exists():
         try:
             pub_strings = json.loads(ps.read_text(encoding="utf-8")).get("strings", [])

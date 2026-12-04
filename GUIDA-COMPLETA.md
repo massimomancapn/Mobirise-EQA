@@ -161,10 +161,12 @@ Mobirise-EQA/                      ← cartella di lavoro (repo)
 ├── project.mobirise               ← il tuo progetto Mobirise (LINGUA DI PARTENZA)
 ├── mulan_translation_cache.json   ← cache traduzioni (non cancellare!)
 ├── i18n-images.json               ← inventario immagini + varianti per lingua
+├── mulan-config.json              ← CONFIGURAZIONE DEL PROGETTO (lingue, motori)
+├── no-translate-config.json       ← termini da non tradurre (brand, partner)
+├── seo-config.json                ← SEO del progetto (canonical, sitemap, ...)
 ├── tools/
 │   ├── mulan.py                   ← [1]+[2] tag + traduzione
-│   ├── mulan-config.json          ← CONFIGURAZIONE (lingue, motori, percorsi)
-│   ├── no-translate-config.json   ← termini da non tradurre (brand, partner)
+│   ├── mulan-config.json          ← configurazione di default (fallback)
 │   ├── i18n_build.py              ← [4] build statica multilingua
 │   ├── i18n_scan.py               ← (opzionale) inventario read-only
 │   ├── README-i18n.md             ← documentazione sintetica del pacchetto
@@ -220,8 +222,15 @@ File **generati** (non modificarli a mano, tranne dove indicato):
 
 ### Passo 1 — Configura lingue e motori
 
-Apri `tools/mulan-config.json` e controlla (riferimento completo al
-[paragrafo 6](#6-riferimento-configurazione)):
+La configurazione è **per progetto**: dalla cartella di lavoro crea i
+file di config del progetto (una tantum; non tocca quelli esistenti):
+
+```bash
+python C:\...\Mobirise-EQA\tools\mulan.py init-config
+```
+
+Poi apri il `mulan-config.json` **del progetto** e controlla (riferimento
+completo al [paragrafo 6](#6-riferimento-configurazione)):
 
 - `DEFAULT_LANG`: la lingua **di partenza** del sito (quella dentro Mobirise).
   Per Equal Arts il sito pubblicato è EN → `"en"`.
@@ -499,8 +508,34 @@ Inventario **read-only**, utile per ispezionare senza toccare nulla:
 
 ## 6. Riferimento configurazione
 
-`tools/mulan-config.json` (il file viene cercato prima nella cartella
-corrente, poi in `tools/`; i valori mancanti usano i predefiniti interni):
+### 6.1 Configurazione per progetto (regola generale)
+
+La configurazione è **del progetto**, non del tool: per OGNI file di
+configurazione (`mulan-config.json`, `no-translate-config.json`,
+`seo-config.json`, `publish-strings.json`) viene usato **prima quello
+nella cartella del progetto** (la working directory da cui lanci i
+comandi) e poi, solo se manca, quello in `tools/` come fallback.
+
+Per inizializzare la configurazione di un progetto nuovo o appena
+recuperato, un solo comando **dalla cartella del progetto**:
+
+```bash
+python C:\...\Mobirise-EQA\tools\mulan.py init-config
+```
+
+Crea (senza sovrascrivere ciò che esiste):
+
+- `mulan-config.json` — lingue, etichette selettore, cartelle immagini;
+- `no-translate-config.json` — brand/termini da non tradurre;
+- `seo-config.json` — canonical, Open Graph, sitemap, JSON-LD.
+
+`publish-strings.json` (testi GDPR/cookie generati da Mobirise) resta in
+`tools/` curato centralmente: ricevi gli aggiornamenti con `git pull`.
+Se un singolo progetto ne serve uno proprio, mettilo nella cartella del
+progetto: ha la precedenza.
+
+### 6.2 mulan-config.json (il file viene cercato prima nel progetto,
+poi in `tools/`; i valori mancanti usano i predefiniti interni):
 
 | Chiave | Default | Significato |
 |---|---|---|
@@ -523,9 +558,10 @@ corrente, poi in `tools/`; i valori mancanti usano i predefiniti interni):
 | `FILE_VARIANTS_DIRS` | `{}` | cartelle delle varianti di file custom JS/PHP/CSS per lingua (par. 7) |
 | `FILE_VARIANT_EXTS` | `.js,.php,.css,.json,.txt,.md` | estensioni candidate alle varianti di file |
 
-`tools/no-translate-config.json`: termini mai tradotti, es.
-`"Equal Arts"`, `"Erasmus+"`, nomi dei partner. Un termine presente qui non
-viene mai toccato dai motori.
+`no-translate-config.json` (progetto, fallback `tools/`): termini mai
+tradotti, es. `"Equal Arts"`, `"Erasmus+"`, nomi dei partner. Un termine
+presente qui non viene mai toccato dai motori, e la build **blocca** le
+traduzioni che lo perdono.
 
 ---
 
@@ -1244,10 +1280,10 @@ comando); dopo ogni modifica rilancia la build (o `mulan_auto.py
 | File | Dove | A cosa serve | Come intervenire |
 |---|---|---|---|
 | `translations.json` | cartella progetto | il database delle traduzioni (`source` → testo per lingua) | correggi il valore della lingua; le chiavi restano in inglese; mantieni il JSON valido |
-| `tools/publish-strings.json` | repo | testi GDPR/cookie che Mobirise genera al publish | aggiungi una voce con `source` esatto (o `"attr": "textfragment"` per i pezzi tra i link) e le 4 lingue |
-| `tools/no-translate-config.json` | repo | termini mai tradotti (brand) | aggiungi il termine alla lista; la build blocca le traduzioni che lo perdono |
-| `tools/seo-config.json` | repo | canonical, Open Graph, sitemap, JSON-LD | `site_name`, `og_image`, `locales`, `jsonld` |
-| `tools/mulan-config.json` | repo | lingue, motori, cartelle immagini | `DEFAULT_LANG`, `LANGUAGES`, chiavi API |
+| `tools/publish-strings.json` | repo (override: cartella progetto) | testi GDPR/cookie che Mobirise genera al publish | aggiungi una voce con `source` esatto (o `"attr": "textfragment"` per i pezzi tra i link) e le 4 lingue |
+| `no-translate-config.json` | cartella progetto (fallback: repo) | termini mai tradotti (brand) | aggiungi il termine alla lista; la build blocca le traduzioni che lo perdono |
+| `seo-config.json` | cartella progetto (fallback: repo) | canonical, Open Graph, sitemap, JSON-LD | `site_name`, `og_image`, `locales`, `jsonld` |
+| `mulan-config.json` | cartella progetto (fallback: repo) | lingue, motori, cartelle immagini | `DEFAULT_LANG`, `LANGUAGES`, chiavi API; crealo con `mulan.py init-config` |
 | `mulan_translation_cache.json` | repo | cache delle traduzioni dei motori | di norma non si tocca; per correggere un testo usa `translations.json` (vince sempre) |
 
 Per sostituire una parola in **tutti** i file (progetto, database, cache)
@@ -1278,6 +1314,7 @@ python -m http.server 8000 -d output-multilingua                     # anteprima
 Oppure, passo per passo:
 
 ```bash
+python3 tools/mulan.py init-config                               # 0. config per progetto (una tantum)
 python3 tools/mulan.py all                                       # 1. tag + traduci
 # ... Publish da Mobirise ...                                    # 2. pubblica
 python3 tools/i18n_build.py --site <pubblicato> --out <finale> \

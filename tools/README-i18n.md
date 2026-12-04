@@ -32,9 +32,9 @@ File del pacchetto:
 
 | File | Ruolo |
 |---|---|
-| `tools/mulan.py` | processore unico: tag + traduzione (v10, unifica le versioni 7-9.5) |
-| `tools/mulan-config.json` | configurazione (file, lingue, motori, chiavi) |
-| `tools/no-translate-config.json` | termini da NON tradurre (brand, partner) — la build blocca le traduzioni che li perdono |
+| `tools/mulan.py` | processore unico: tag + traduzione (v10, unifica le versioni 7-9.5) + `init-config` per la config per progetto |
+| `mulan-config.json` | configurazione **del progetto** (lingue, motori, percorsi); fallback su `tools/mulan-config.json` — creala con `mulan.py init-config` |
+| `no-translate-config.json` | termini da NON tradurre (brand, partner) — per progetto, fallback in `tools/`; la build blocca le traduzioni che li perdono |
 | `mulan_translation_cache.json` | cache globale delle traduzioni (formato invariato) |
 | `tools/i18n_build.py` | post-produzione: HTML pubblicato → cartelle per lingua |
 | `tools/i18n_check.py` | verifica post-build: blocchi tradotti applicati/saltati/mancanti (guardia termini protetti inclusa) |
@@ -46,7 +46,7 @@ File del pacchetto:
 | `tools/mulan_gui.py` | interfaccia grafica a 6 passi numerati, guida contestuale, Aiuto integrato, impostazioni salvate, anteprima nel browser |
 | `tools/fix-string.py` | sostituzione sicura di una parola in tutti i file (.mobirise, translations.json, cache, assets/i18n) a livello di byte |
 | `tools/web/lang-select.js` | selettore lingua + redirect prima visita + spunta sulla lingua corrente con colore adattivo (sostituisce i18n-hndl.js e lang-menu.js) |
-| `tools/seo-config.json` | opzioni SEO della build (canonical, open graph, sitemap multilingua, robots.txt, JSON-LD) |
+| `seo-config.json` | opzioni SEO della build (canonical, open graph, sitemap multilingua, robots.txt, JSON-LD) — per progetto, fallback in `tools/` |
 
 ## Uso rapido
 

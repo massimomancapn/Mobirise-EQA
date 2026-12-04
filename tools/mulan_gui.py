@@ -31,9 +31,17 @@ SETTINGS_FILE = os.path.join(os.path.expanduser("~"), ".mulan_gui.json")
 HELP_TEXT = """COME SI USA MULAN - I 6 PASSI (in ordine)
 
 PASSO 1 - Verifica motori
-  Controlla quali motori di traduzione sono pronti (chiavi API in
-  tools/mulan-config.json o nelle variabili d'ambiente).
+  Controlla quali motori di traduzione sono pronti (chiavi API nelle
+  variabili d'ambiente o nel file di configurazione).
   Non serve che funzionino tutti: c'e' il subentro automatico.
+
+CONFIGURAZIONE PER PROGETTO (una tantum, consigliato):
+  python tools\\mulan.py init-config
+  (lanciato nella cartella del progetto) crea mulan-config.json,
+  no-translate-config.json e seo-config.json DEL PROGETTO: da li'
+  in poi ogni sito ha le sue lingue, i suoi brand da non tradurre e
+  la sua SEO. La cartella del progetto ha SEMPRE la precedenza su
+  quella del tool.
 
 PASSO 2 - Tagga il progetto
   Legge project.mobirise e prepara project-mulan.mobirise con le

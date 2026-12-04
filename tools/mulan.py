@@ -33,6 +33,7 @@ import argparse
 import random
 import urllib.request
 import urllib.parse
+import shutil
 from pathlib import Path
 from collections import OrderedDict
 from typing import Dict, Any, List
@@ -73,10 +74,23 @@ CONFIG = {
 }
 
 
+def find_config_file(name):
+    """Risolve un file di configurazione: prima la cartella del PROGETTO
+    (working directory), poi la cartella tools/ come fallback.
+    La configurazione e' del progetto: copia/crea i file nella cartella di
+    lavoro (mulan.py init-config) per personalizzare un sito."""
+    local = os.path.join(os.getcwd(), name)
+    if os.path.exists(local):
+        return local
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+
+
 def load_config(path='mulan-config.json'):
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    candidates = [path, os.path.join(script_dir, os.path.basename(path))]
-    cfg_path = next((c for c in candidates if os.path.exists(c)), None)
+    script_cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), path)
+    local_cfg = os.path.join(os.getcwd(), path)
+    # progetto prima (cwd), tools/ come fallback
+    cfg_path = local_cfg if os.path.exists(local_cfg) \
+        else (script_cfg if os.path.exists(script_cfg) else path)
     if cfg_path:
         try:
             with open(cfg_path, 'r', encoding='utf-8') as f:
@@ -760,7 +774,7 @@ def cmd_tag():
     with open(CONFIG['INPUT_FILE'], 'r', encoding='utf-8') as f:
         project_data = json.load(f)
 
-    extractor = EnhancedMobiriseExtractor(TranslationProtector(CONFIG['NO_TRANSLATE_CONFIG_FILE']))
+    extractor = EnhancedMobiriseExtractor(TranslationProtector(find_config_file(CONFIG['NO_TRANSLATE_CONFIG_FILE'])))
     processed = extractor.execute_double_pass(project_data)
 
     with open(CONFIG['OUTPUT_FILE'], 'w', encoding='utf-8') as f:
@@ -806,7 +820,7 @@ def cmd_translate(extractor=None):
     if extractor is None:
         with open(CONFIG['OUTPUT_FILE'], 'r', encoding='utf-8') as f:
             data = json.load(f)
-        extractor = EnhancedMobiriseExtractor(TranslationProtector(CONFIG['NO_TRANSLATE_CONFIG_FILE']))
+        extractor = EnhancedMobiriseExtractor(TranslationProtector(find_config_file(CONFIG['NO_TRANSLATE_CONFIG_FILE'])))
         extractor.execute_double_pass(data)
 
     languages = [l for l in CONFIG['LANGUAGES'] if l != CONFIG['DEFAULT_LANG']]
@@ -882,10 +896,71 @@ def cmd_test_engines():
             print(f"  {engine}: FALLITO -> {e}")
 
 
+def cmd_init_config():
+    """Crea la configurazione DEL PROGETTO nella cartella corrente.
+
+    Tutti i file di configurazione si cercano prima nella cartella del
+    progetto (working directory) e poi in tools/ come fallback: cosi'
+    ogni sito ha le sue lingue, i suoi termini protetti e la sua SEO,
+    mentre il tool resta generico."""
+    tool_dir = os.path.dirname(os.path.abspath(__file__))
+    created, kept = [], []
+
+    cfg = {
+        "DEFAULT_LANG": CONFIG['DEFAULT_LANG'],
+        "LANGUAGES": CONFIG['LANGUAGES'],
+        "LANG_LABELS": CONFIG['LANG_LABELS'] or {
+            "en": "English", "it": "Italiano", "es": "Espa\u00f1ol",
+            "fr": "Fran\u00e7ais", "de": "Deutsch"},
+        "IMAGE_VARIANTS_DIRS": CONFIG['IMAGE_VARIANTS_DIRS'],
+        "FILE_VARIANTS_DIRS": CONFIG['FILE_VARIANTS_DIRS'],
+        "AUTO_REDIRECT": CONFIG['AUTO_REDIRECT'],
+    }
+    local_cfg = os.path.join(os.getcwd(), 'mulan-config.json')
+    if os.path.exists(local_cfg):
+        kept.append(local_cfg)
+    else:
+        with open(local_cfg, 'w', encoding='utf-8') as f:
+            json.dump(cfg, f, ensure_ascii=False, indent=2)
+        created.append(local_cfg)
+
+    for name in ('no-translate-config.json', 'seo-config.json'):
+        dst = os.path.join(os.getcwd(), name)
+        src = os.path.join(tool_dir, name)
+        if os.path.exists(dst):
+            kept.append(dst)
+        elif os.path.exists(src):
+            shutil.copyfile(src, dst)
+            created.append(dst)
+
+    print("\n[Mulan] Configurazione per progetto:")
+    for f in created:
+        print(f"  creato : {f}")
+    for f in kept:
+        print(f"  esiste : {f} (non toccato)")
+    print("""
+Regola di risoluzione: per OGNI file di configurazione viene usato
+prima quello nella cartella del progetto, poi tools/ come fallback.
+
+Prossimi passi:
+  1. Personalizza mulan-config.json (DEFAULT_LANG, LANGUAGES, ...)
+  2. Aggiungi i brand del sito a no-translate-config.json
+  3. Regola site_name/locales in seo-config.json
+  4. Le chiavi API restano nelle variabili d'ambiente
+     (MULAN_GEMINI_API_KEY / MULAN_DEEPL_API_KEY)
+
+Nota: publish-strings.json (testi GDPR/cookie di Mobirise) resta in
+tools/: e' curato centralmente e aggiornato col tool. Se un progetto
+ne serve uno proprio, crea lì un mulan-config.json per override o un
+publish-strings.json nella cartella progetto (ha la precedenza).
+""")
+
+
 def main():
     ap = argparse.ArgumentParser(description=f"Mulan i18n Processor v{VERSION}")
     ap.add_argument('command', choices=['tag', 'translate', 'all', 'test-engines',
-                                        'project', 'untag', 'export-po', 'import-po'],
+                                        'project', 'untag', 'export-po', 'import-po',
+                                        'init-config'],
                     nargs='?', default='all')
     ap.add_argument('--engines', type=str, help="ordine motori separato da virgola")
     ap.add_argument('--target-langs', type=str, help="lingue target separate da virgola")
@@ -918,7 +993,9 @@ def main():
     if args.input:
         CONFIG['INPUT_FILE'] = args.input
 
-    if args.command == 'test-engines':
+    if args.command == 'init-config':
+        cmd_init_config()
+    elif args.command == 'test-engines':
         cmd_test_engines()
     elif args.command == 'project':
         cmd_project(args)

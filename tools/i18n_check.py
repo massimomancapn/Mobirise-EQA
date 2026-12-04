@@ -21,7 +21,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup, NavigableString
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from i18n_build import normalize, translation_ok
+from i18n_build import normalize, translation_ok, find_config
 
 
 SKIP_RE = re.compile(r"^[\d\s.,:/%-]*$")
@@ -60,7 +60,7 @@ def main():
     # testi generati da Mobirise al publish (publish-strings.json), come
     # fa la build: se non si caricano qui risultano 'senza traduzione'
     frags = []
-    ps = Path(__file__).with_name("publish-strings.json")
+    ps = find_config("publish-strings.json")
     if ps.exists():
         try:
             pub_strings = json.loads(ps.read_text(encoding="utf-8")).get("strings", [])
