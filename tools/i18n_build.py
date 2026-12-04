@@ -118,8 +118,11 @@ def translate_by_source(soup, by_source, lang, strings=None):
     strings = strings or {}
     hits = 0
     for el in soup.find_all(True):
-        if el.name in ("script", "style"):
+        if el.name in ("script", "style", "html", "head", "body", "title"):
             continue
+        # <head> ha come get_text() il solo testo del <title>: se lo
+        # lasciassimo passare, la sua "traduzione" cancellerebbe tutti
+        # i <link> CSS e i <meta> della pagina (bug della grafica sparita)
         k = el.get("data-i18n")
         if k and k in strings:
             continue
@@ -208,6 +211,12 @@ def relink_shared_assets(soup, base_url=""):
     n = 0
     base = base_url.rstrip("/") if base_url else ""
     for el in soup.find_all(True):
+        if el.name == "link":
+            rels = el.get("rel") or []
+            if isinstance(rels, str):
+                rels = rels.split()
+            if "alternate" in rels or "canonical" in rels or el.get("hreflang"):
+                continue  # hreflang/canonical: URL assoluti voluti, non si toccano
         for attr in ("href", "src", "srcset", "data-bg",
                      "data-src", "data-href"):
             val = el.get(attr)
