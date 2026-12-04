@@ -122,11 +122,12 @@ def main():
     print(f"[asset_check] Riferimenti asset: {ok} OK, {len(missing)} ROTTI")
     print(f"[asset_check] (ignorati: {external} esterni http[s], {other} non-asset)")
     if external:
-        print("[asset_check] NOTA: i riferimenti esterni puntano a un dominio:")
-        exts = sorted({r for _, r in refs if r.strip().startswith(("http://", "https://", "//"))
-                       if "assets" in r})
-        for e in exts[:5]:
-            print(f"  esterno: {e}")
+        print("[asset_check] Elenco riferimenti esterni (i 15 piu' frequenti):")
+        import collections
+        exts = [r.strip() for _, r in refs
+                if r.strip().startswith(("http://", "https://", "//"))]
+        for u, c in collections.Counter(exts).most_common(15):
+            print(f"  x{c} {u[:110]}")
     if missing:
         print("[asset_check] Riferimenti non risolti (prima occorrenza):")
         for key in list(missing)[:25]:
