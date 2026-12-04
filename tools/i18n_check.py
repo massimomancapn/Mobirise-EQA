@@ -57,6 +57,30 @@ def main():
         if isinstance(v, dict) and v.get("source"):
             src_to_tr.setdefault(normalize(v["source"]), v)
             src_to_tr_ci.setdefault(normalize(v["source"]).casefold(), v)
+    # testi generati da Mobirise al publish (publish-strings.json), come
+    # fa la build: se non si caricano qui risultano 'senza traduzione'
+    frags = []
+    ps = Path(__file__).with_name("publish-strings.json")
+    if ps.exists():
+        try:
+            pub_strings = json.loads(ps.read_text(encoding="utf-8")).get("strings", [])
+        except Exception:
+            pub_strings = []
+        for v in pub_strings:
+            if not isinstance(v, dict) or not v.get("source"):
+                continue
+            if v.get("attr") == "textfragment":
+                if v.get(args.lang):
+                    frags.append((v["source"], v[args.lang]))
+            else:
+                src_to_tr.setdefault(normalize(v["source"]), v)
+                src_to_tr_ci.setdefault(normalize(v["source"]).casefold(), v)
+
+    def frag_apply(t):
+        for s, ttr in frags:
+            if s in t:
+                t = t.replace(s, ttr)
+        return t
 
     orig = own_texts(args.original)
     done = set(own_texts(args.translated))
@@ -71,7 +95,9 @@ def main():
         available = entry.get(args.lang) if entry else None
         blocked = (entry is not None and available
                    and not translation_ok(entry.get("source", t), available))
-        if t not in done:
+        if t not in done and frag_apply(t) in done:
+            applied += 1  # tradotto via frammenti publish-strings
+        elif t not in done:
             applied += 1
         elif blocked:
             pass  # termine protetto: la build giustamente non traduce

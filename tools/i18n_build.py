@@ -199,6 +199,8 @@ def translate_by_source(soup, by_source, lang, strings=None):
             # correzione fatta in Mobirise dopo il tag, 'Kick-Off' vs
             # 'Kick-off')
             entry = _ci_index(by_source).get(t.casefold())
+        if entry is not None and entry.get("attr") == "textfragment":
+            continue  # i frammenti si traducono solo nodo di testo per nodo
         if entry:
             # se un discendente ha lo STESSO testo, l'elemento giusto
             # e' quello piu' interno: qui non si tocca nulla, altrimenti
@@ -210,6 +212,51 @@ def translate_by_source(soup, by_source, lang, strings=None):
             if (tr and el.name != "img"
                     and translation_ok(entry.get("source", t), tr)):
                 replace_element_text(el, tr)
+                hits += 1
+    return hits
+
+
+def translate_text_fragments(soup, by_source, lang):
+    """Terzo livello di fallback: traduce i NODI DI TESTO puri marcati
+    attr='textfragment' in publish-strings.json. Serve per i testi
+    GDPR/cookie che Mobirise genera al publish, dove la frase e' spezzata
+    dai link (<span>By continuing you agree to our <a>Terms of Service</a>
+    and <a>Privacy Policy</a>.</span>): si traduce solo il testo tra i
+    link, che restano intatti. Corrispondenza ESATTA sul nodo (spazi
+    inclusi) per evitare falsi positivi su frammenti comuni."""
+    hits = 0
+    for node in soup.find_all(string=True):
+        parent = node.parent
+        if parent is None or parent.name in ("script", "style"):
+            continue
+        entry = by_source.get(str(node))
+        if entry is None or entry.get("attr") != "textfragment":
+            continue
+        tr = entry.get(lang)
+        if tr and translation_ok(entry.get("source", str(node)), tr):
+            node.replace_with(tr)
+            hits += 1
+    # attributi del cookie-alert di Mobirise: il testo del banner vive in
+    # data-cookie-text (con HTML escapato: "... &lt;a href='privacy.html'&gt;
+    # cookie policy&lt;/a&gt;.") e nei bottoni data-cookie-textbutton /
+    # data-cookie-rejecttext: si applicano le stesse sostituzioni al valore
+    COOKIE_ATTRS = ("data-cookie-text", "data-cookie-textbutton",
+                    "data-cookie-rejecttext")
+    for el in soup.find_all(attrs={"data-cookie-text": True}):
+        for attr in COOKIE_ATTRS:
+            val = el.get(attr)
+            if not val:
+                continue
+            new = val
+            for s, entry in by_source.items():
+                if (isinstance(s, str) and isinstance(entry, dict)
+                        and entry.get("attr") in ("text", "textfragment")
+                        and s in new):
+                    tr = entry.get(lang)
+                    if tr and translation_ok(entry.get("source", s), tr):
+                        new = new.replace(s, tr)
+            if new != val:
+                el[attr] = new
                 hits += 1
     return hits
 
@@ -554,6 +601,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             n0 = promote_deferred_assets(soup)
             n1 = translate_page(soup, strings, lang)
             n2 = translate_by_source(soup, by_source, lang, strings=strings)
+            n2f = translate_text_fragments(soup, by_source, lang)
             translate_page_meta(soup, strings, lang, path.stem)
             if images_by_src:
                 rewrite_images(soup, images_by_src, lang, src_dir)
@@ -577,6 +625,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
                   f"{n3} attribute replacements, {n4} file variants, "
                   f"{n5} asset refs relinked"
                   f"{f', {n0} deferred refs promoted' if n0 else ''}"
+                  f"{f', {n2f} publish-strings' if n2f else ''}"
                   f"{', lang-select injected' if injected else ''}")
         elif shared_assets and rel.parts[:1] == ("assets",):
             continue  # shared, not duplicated
@@ -646,6 +695,19 @@ def main():
         entry = {"source": v} if isinstance(v, str) else v
         if not entry.get("attr") or entry["attr"] == "text":
             by_source.setdefault(normalize(entry["source"]), entry)
+    # testi generati da Mobirise al publish (banner cookie, GDPR, GOT IT):
+    # si sovrappongono al DB e seguono la build senza passi manuali
+    ps = Path(__file__).with_name("publish-strings.json")
+    if ps.exists():
+        try:
+            pub_strings = json.loads(ps.read_text(encoding="utf-8")).get("strings", [])
+        except Exception:
+            pub_strings = []
+        for v in pub_strings:
+            if isinstance(v, dict) and v.get("source"):
+                key = v["source"] if v.get("attr") == "textfragment" \
+                    else normalize(v["source"])
+                by_source[key] = v
 
     images_by_src = {}
     ip = Path(args.images)
