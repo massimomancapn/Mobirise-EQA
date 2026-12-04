@@ -36,6 +36,7 @@ import os
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -486,7 +487,19 @@ def main():
             print(f"File variants: {len(file_variants)} file(s) from {vp}")
 
     if out.exists():
-        shutil.rmtree(out)
+        for attempt in range(3):
+            try:
+                shutil.rmtree(out)
+                break
+            except OSError as e:
+                if attempt == 2:
+                    print(f"[ERRORE] Non riesco a cancellare {out}: {e}\n"
+                          "Chiudi processi che usano la cartella (http.server, "
+                          "Explorer, FTP) e cancellala a mano, poi rilancia.")
+                    sys.exit(1)
+                print(f"! cartella occupata ({e.winerror if hasattr(e, 'winerror') else e}), "
+                      "riprovo tra 2 secondi...")
+                time.sleep(2)
     out.mkdir(parents=True)
 
     seo = {}
