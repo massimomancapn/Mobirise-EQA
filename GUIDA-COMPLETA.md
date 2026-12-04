@@ -15,6 +15,7 @@ JavaScript personalizzato. È scritta per essere seguita passo passo.
 
 ## Indice
 
+0. [Progettare il sito in Mobirise (prima di tradurlo)](#0-progettare-il-sito-in-mobirise-prima-di-tradurlo)
 1. [Panoramica e flusso di lavoro](#1-panoramica-e-flusso-di-lavoro)
 2. [Requisiti e installazione](#2-requisiti-e-installazione)
 3. [Struttura dei file: dove sta tutto](#3-struttura-dei-file-dove-sta-tutto)
@@ -29,7 +30,64 @@ JavaScript personalizzato. È scritta per essere seguita passo passo.
 12. [Verifica post-build](#12-verifica-post-build)
 13. [Risoluzione problemi](#13-risoluzione-problemi)
 14. [Revisione umana con gettext (.po)](#14-revisione-umana-con-gettext-po)
-15. [Interfaccia grafica semplice (mulan_gui.py)](#15-interfaccia-grafica-semplice-mulan_guipy)
+15. [Interfaccia grafica (mulan_gui.py)](#15-interfaccia-grafica-mulan_guipy)
+16. [Automazione del flusso (mulan_auto.py)](#16-automazione-del-flusso-mulan_autopy)
+17. [I file JSON che puoi correggere a mano](#17-i-file-json-che-puoi-correggere-a-mano)
+
+---
+
+## 0. Progettare il sito in Mobirise (prima di tradurlo)
+
+La pipeline traduce **ciò che Mobirise pubblica**: se il progetto è
+costruito in modo pulito, la traduzione viene quasi perfetta al primo
+giro. Queste regole valgono sia per un sito nuovo sia quando aggiorni
+uno esistente.
+
+### 0.1 Regole d'oro
+
+1. **Scrivi i testi definitivi nella lingua di partenza** (per Equal
+   Arts: inglese). Ogni testo cambiato in Mobirise dopo la traduzione
+   va ritradotto: meglio arrivare alla versione buona *prima* di
+   lanciare `mulan.py translate`.
+2. **Titoli e bottoni come testo semplice.** Un titolo scritto come
+   `Project Timeline` dentro un `H3` viene tradotto mantenendo l'H3.
+   Evita di incollare testo dentro elementi annidati inutilmente
+   (es. un paragrafo dentro un link dentro un titolo): più la struttura
+   è piatta, più la sostituzione è precisa.
+3. **Nomi di marca e termini da non tradurre**: aggiungili a
+   `tools/no-translate-config.json` (par. 6). La build **blocca** le
+   traduzioni che perderebbero un termine protetto: se vedi un testo
+   rimasto in inglese, controlla prima di tutto lì (es. "Equal Arts",
+   "Erasmus+", i nomi dei partner).
+4. **Testi dentro le immagini** non sono traducibili: se serve, prepara
+   una variante per lingua (par. 7). Gli `alt` delle immagini, invece,
+   si traducono: scrivili sensati.
+5. **Una pagina = un nome file stabile.** Il selettore lingua rimappa
+   `index.html` su `it/index.html` ecc.: se rinomini una pagina dopo la
+   build, i link tra lingue si rompono.
+
+### 0.2 Cosa genera Mobirise al Publish (e come lo gestisce la build)
+
+Al Publish, Mobirise scrive nella cartella `output/`:
+
+- le pagine HTML con i CSS/JS/immagini in `assets/` (in alcune versioni
+  come riferimenti differiti `data-href`/`data-src`: la build li
+  promuove a `href`/`src` veri — nel log: `N deferred refs promoted`);
+- testi **generati dall'app**, non presenti nel progetto: banner cookie
+  ("ACCEPT"/"REJECT"/"GOT IT"), nota cookie, riquadro GDPR della
+  newsletter ("Terms of Service", "Privacy Policy", ...). Sono gestiti
+  automaticamente da `tools/publish-strings.json`, caricato dalla build:
+  se Mobirise aggiunge un testo nuovo di questo tipo, aggiungi lì la
+  voce con le 4 traduzioni (par. 17);
+- il footer "Site made with Mobirise ..." (resta in inglese: è la firma
+  dell'app).
+
+### 0.3 Cosa NON tocca la pipeline
+
+- il tuo `project.mobirise` (la taggatura produce una **copia**,
+  `project-mulan.mobirise`: è quella da aprire in Mobirise);
+- la cartella `output/` pubblicata (viene solo letta);
+- gli script JS di Mobirise (countdown, formoid, ...) e le loro logiche.
 
 ---
 
@@ -315,17 +373,41 @@ La build, **automaticamente**:
   lingua, canonical, Open Graph/Twitter localizzati, `sitemap.xml`
   multilingua, `robots.txt`, JSON-LD — [par. 8](#8-seo-integrata-automatica)).
 
-Output atteso:
+Output atteso (i numeri variano col progetto; per Equal Arts sono indicativi):
 
 ```
 Languages: it, es, fr, de (default: en)
 Building it/ ...
-  it/index.html: 120 key replacements, 14 fallback replacements, 6 attribute replacements, lang-select injected
+  it/index.html: 0 key replacements, 116 fallback replacements, 0 attribute replacements,
+                 0 file variants, 68 asset refs relinked, 67 deferred refs promoted,
+                 8 publish-strings, lang-select injected
+  it/page1.html: ... 35 deferred refs promoted, 6 publish-strings, lang-select injected
 ...
 Language selector bundled: 1x assets/js/lang-select.js
 i18n manifest bundled: 1x assets/i18n/manifest.json
+SEO: sitemap.xml written (2 pages, 5 languages)
+SEO: robots.txt written
 Done -> C:/siti/eqa-finale
 ```
+
+Significato dei contatori di ogni riga:
+
+- **key replacements**: testi sostituiti via attributo `data-i18n`;
+- **fallback replacements**: testi sostituiti trovando il sorgente
+  identico (minuscole/maiuscole indifferenti) nel database;
+- **attribute replacements**: `alt`, `placeholder`, `title`, `aria-label`;
+- **file variants**: immagini sostituite con la variante per lingua;
+- **asset refs relinked**: percorsi `assets/...` riscritti per puntare
+  agli asset condivisi nella cartella superiore;
+- **deferred refs promoted**: `data-href`/`data-src` del publish Mobirise
+  promossi a `href`/`src` veri (senza questo le pagine di lingua non
+  avrebbero grafica);
+- **publish-strings**: testi GDPR/cookie generati da Mobirise tradotti
+  con `tools/publish-strings.json` (caricato in automatico).
+
+> Nota: se vedi `0` ovunque e testi in inglese, il database
+> `translations.json` non è nella cartella corrente: la build lo cerca
+> nella working directory, non nel repo.
 
 ### Passo 7 — Verifica e pubblica online
 
@@ -951,6 +1033,20 @@ lingua**: la cartella condivisa `output-multilingua\assets` basta.
 | Ho perso il project.mobirise senza tag | il file attuale contiene `data-i18n` | `py tools\mulan.py untag` → `project-clean.mobirise` vergine; verificalo in Mobirise, poi rinominalo |
 | Ollama non risponde | servizio non avviato | `ollama serve` + `ollama pull llama3`; il failover passa comunque al motore dopo |
 | Bottoni/menu non tradotti | Mobirise ha spogliato gli attributi | è previsto: il fallback per testo esatto li copre; se anche il testo differisce, rigenera `i18n-sources.json` con `i18n_scan.py` e passa `--sources` |
+| Grafica sparita solo nelle pagine di lingua | il publish Mobirise usa `data-href`/`data-src` differiti | risolto dalla build: `N deferred refs promoted` nel log; se è 0 controlla di aver pubblicato di nuovo con Mobirise aggiornato |
+| Pagine di lingua senza fogli di stile (solo EN ok) | versione vecchia della build | `git pull`, poi rebuild; verifica con `(Select-String -Path output-multilingua\\it\\index.html -Pattern 'stylesheet').Count` > 0 |
+| Un testo resta in inglese (es. "Equal Arts") | guardia dei termini protetti: la traduzione lo avrebbe alterato | comportamento corretto; per cambiare la lista: `tools/no-translate-config.json` (par. 17) |
+| Titoli senza la dimensione H1/H3 nelle pagine di lingua | versione vecchia della build (tag distrutti) | risolto: la sostituzione avviene dentro l'elemento foglia, i tag titolo sono preservati; `git pull` e rebuild |
+| Testo della timeline non tradotto | differenza di maiuscola tra pagina e database (es. "Kick-Off" vs "Kick-off") | risolto: il fallback è case-insensitive; se persiste, correggi `translations.json` (par. 17) |
+| Banner cookie / GDPR / ACCEPT non tradotti | testi generati da Mobirise al publish | gestiti da `tools/publish-strings.json`; se ne appare uno nuovo, aggiungilo lì (par. 17) |
+| Un nome proprio è scritto male ovunque (es. "Harriett") | refuso nel progetto Mobirise e nel database | `python tools/fix-string.py "Harriett" "Harriet" --work <cartella>`, poi Publish + rebuild |
+| La spunta sulla lingua scelta non si vede | colore simile allo sfondo | risolto in `lang-select.js` v1.3: colore calcolato dalla luminanza dello sfondo effettivo |
+| Build: `WinError 32` / `WinError 145` / "cartella occupata" | `http.server`, Esplora risorse o il client FTP tiene aperta `--out` | chiudi il processo (o ferma l'anteprima con Ctrl+C), poi rilancia; la build riprova da sola per 30s |
+| Build: `PermissionError` su `--out` | cartella in rilascio (appena chiusa) o permessi | attendi qualche secondo e rilancia; se persiste, cancella la cartella a mano |
+| Build: ricorsione infinita percorsi | `--out` dentro o uguale a `--site` | scegli `--out` fuori dalla cartella `--site` |
+| `Select-String` conta corrispondenze "sbagliate" | PowerShell cerca senza distinzione maiuscole/minuscole | aggiungi `-CaseSensitive` quando cerchi parole con maiuscole significative |
+| Cerco `rel="stylesheet"` e trovo 0 | BeautifulSoup riodina gli attributi (`rel` può venire prima di `href`) | cerca il valore (`stylesheet`), non la sequenza esatta degli attributi |
+| Modifiche a `project.mobirise` perse dopo `git pull` | Mobirise possiede la sua copia interna: il `.mobirise` è solo un esport | salva/chiudi Mobirise prima di fare pull; conflitti: backup → `git checkout -- <file>` → pull → riapplica |
 
 ---
 
@@ -1038,32 +1134,148 @@ msgstr ""
 
 ---
 
-## 15. Interfaccia grafica semplice (mulan_gui.py)
+## 15. Interfaccia grafica (mulan_gui.py)
 
-Se non vuoi ricordarti le opzioni da riga di comando:
+La GUI è pensata per essere usata **senza manuale**: i pulsanti sono i
+passi del flusso, in ordine, e un'etichetta blu dice sempre qual è il
+passo successivo.
 
 ```bash
-python3 tools/mulan_gui.py
+python tools\mulan_gui.py        # Windows (dalla cartella che vuoi)
+python3 tools/mulan_gui.py       # Linux/macOS
 ```
 
-Si apre una finestra (tkinter, inclusa in Python, **zero dipendenze**) che:
+Si apre una finestra (tkinter, incluso in Python: **zero dipendenze**):
 
-1. sceglie la **cartella di lavoro** (il progetto) e il **comando**
-   (flusso completo, pausa per revisione, solo tag/translate, inventario,
-   export/import `.po`, build);
-2. compila i campi che servono (motori, lingue, cartella `.po`, sito/output,
-   URL pubblico, SEO, varianti);
-3. mostra in **anteprima live** la riga di comando esatta che verrà eseguita
-   (utile anche per imparare la sintassi);
-4. il pulsante **Esegui** lancia il comando e ne mostra l'output in tempo
-   reale nella parte bassa della finestra; **Termina** interrompe il processo.
+1. **Cartella del progetto**: dove sta `project.mobirise` (bottone
+   "Sfoglia..." per sceglierla; viene ricordata per le prossime volte).
+2. **I 6 passi, in ordine**, un pulsante per passo:
 
-La GUI non sostituisce nulla: costruisce ed esegue esattamente i comandi
-descritti in questo documento (mulan.py e i18n_build.py).
+   | Bottone | Cosa fa | Comando eseguito |
+   |---|---|---|
+   | 1. Verifica motori | controlla le chiavi API | `mulan.py test-engines` |
+   | 2. Tagga il progetto | crea la copia taggata | `mulan.py tag` |
+   | 3. Traduci | traduce riusando la cache | `mulan.py translate` |
+   | 4. Esporta .po | per revisione umana (facoltativo) | `mulan.py export-po` |
+   | 4b. Importa .po | reimporta le correzioni | `mulan.py import-po` |
+   | 5. Costruisci sito | genera le pagine per lingua | `i18n_build.py` |
+
+3. **Etichetta di guida** (blu): dopo ogni passo ti dice esattamente
+   qual è il passo successivo — compreso il promemoria di pubblicare
+   da Mobirise, unico passo che la GUI non può fare.
+4. **Opzioni**: normalmente puoi lasciarle così come sono (già
+   precompilate). Servono solo in casi particolari (motori specifici,
+   lingue diverse, cartelle con nomi diversi).
+5. **Anteprima del comando**: prima di eseguire vedi la riga di comando
+   esatta (utile anche per imparare la sintassi da terminale).
+6. **Bottoni di servizio**: "6. Anteprima nel browser" (avvia il mini
+   server e apre il sito), "Apri cartella risultato", "Termina processo".
+7. **? Aiuto**: riepilogo essenziale dei 6 passi in una finestra, più
+   l'elenco dei file JSON che puoi correggere a mano.
+
+Le impostazioni (cartella progetto, lingue, percorsi) vengono salvate in
+`~/.mulan_gui.json` e riproposte alla riapertura: la seconda volta la GUI
+è già pronta col tuo sito.
+
+L'output di ogni comando appare in tempo reale nella parte bassa della
+finestra. La GUI non inventa nulla: esegue esattamente i comandi descritti
+in questa guida.
+
+---
+
+## 16. Automazione del flusso (mulan_auto.py)
+
+Per aggiornare un sito esistente **senza toccare la GUI né ricordare
+comandi**, un solo comando esegue tutte le fasi automatizzabili:
+
+```bash
+# dalla cartella del progetto (accanto a project.mobirise e output/)
+python C:\...\Mobirise-EQA\tools\mulan_auto.py --base-url https://equal-arts.eu
+```
+
+Cosa fa, in ordine:
+
+1. `tag` — prepara la copia taggata del progetto;
+2. `translate` — traduce i testi nuovi (la cache evita di ripagare i
+   testi già tradotti);
+3. `build` — genera `output-multilingua/` dalla cartella `output/`;
+4. verifiche — `asset_check.py` + `i18n_check.py` su ogni pagina e lingua,
+   con riepilogo finale e suggerimento per l'anteprima.
+
+**L'unico passo manuale resta il Publish di Mobirise**, e solo se hai
+modificato i contenuti nell'app: apri Mobirise, PUBLISH nella cartella
+`output/`, poi lancia `mulan_auto.py`. Se i testi non sono cambiati puoi
+rilanciarlo direttamente (cache + build sono idempotenti).
+
+Opzioni utili:
+
+```bash
+--work <cartella>          # se lanci lo script da un'altra posizione
+--site output              # cartella pubblicata (default: output)
+--out output-multilingua   # cartella risultato (default: output-multilingua)
+--base-url <URL>           # attiva SEO/canonical/sitemap
+--langs it,es,fr,de        # lingue da verificare (default: da seo-config.json)
+--skip-tag --skip-translate  # solo build + verifiche (dopo un Publish)
+--check-only               # solo verifiche
+--stop-after translate     # pausa per revisionare i .po (ti dice cosa fare)
+```
+
+Codici di uscita (utili in script/CI): `0` = tutto ok; `1` = errore in
+una fase (es. manca la cartella `output/`); `2` = verifiche completate
+con avvisi (es. i CV PDF che Mobirise non pubblica: leggi l'output).
+
+Flusso completo con revisione umana:
+
+```bash
+python tools/mulan_auto.py --stop-after translate
+#  → correggi i .po in po/ con Poedit
+python tools/mulan.py import-po po/it.po po/es.po po/fr.po po/de.po
+python tools/mulan_auto.py --skip-tag --skip-translate --base-url https://equal-arts.eu
+```
+
+---
+
+## 17. I file JSON che puoi correggere a mano
+
+Tutti questi file si editano con qualunque editor di testo (o da riga di
+comando); dopo ogni modifica rilancia la build (o `mulan_auto.py
+--skip-tag --skip-translate`).
+
+| File | Dove | A cosa serve | Come intervenire |
+|---|---|---|---|
+| `translations.json` | cartella progetto | il database delle traduzioni (`source` → testo per lingua) | correggi il valore della lingua; le chiavi restano in inglese; mantieni il JSON valido |
+| `tools/publish-strings.json` | repo | testi GDPR/cookie che Mobirise genera al publish | aggiungi una voce con `source` esatto (o `"attr": "textfragment"` per i pezzi tra i link) e le 4 lingue |
+| `tools/no-translate-config.json` | repo | termini mai tradotti (brand) | aggiungi il termine alla lista; la build blocca le traduzioni che lo perdono |
+| `tools/seo-config.json` | repo | canonical, Open Graph, sitemap, JSON-LD | `site_name`, `og_image`, `locales`, `jsonld` |
+| `tools/mulan-config.json` | repo | lingue, motori, cartelle immagini | `DEFAULT_LANG`, `LANGUAGES`, chiavi API |
+| `mulan_translation_cache.json` | repo | cache delle traduzioni dei motori | di norma non si tocca; per correggere un testo usa `translations.json` (vince sempre) |
+
+Per sostituire una parola in **tutti** i file (progetto, database, cache)
+esiste l'utilità pronta:
+
+```bash
+python tools/fix-string.py "Harriett" "Harriet" --work C:\...\equal-arts.eu
+```
+
+Sostituzione a livello di byte: non riformatta i JSON, non tocca le
+chiavi `data-i18n`, e dopo ogni scrittura riverifica il JSON.
 
 ---
 
 ## In sintesi: i 4 comandi che farai sempre
+
+Con la GUI: apri `mulan_gui.py` e segui i 6 pulsanti in ordine.
+
+Da riga di comando, aggiornamento completo in un solo comando:
+
+```bash
+# (Publish da Mobirise solo se hai cambiato i contenuti nell'app)
+python tools/mulan_auto.py --base-url https://equal-arts.eu          # tag+traduci+build+verifiche
+python -m http.server 8000 -d output-multilingua                     # anteprima
+# carica output-multilingua sul tuo hosting (FTP)                    # deploy
+```
+
+Oppure, passo per passo:
 
 ```bash
 python3 tools/mulan.py all                                       # 1. tag + traduci
@@ -1074,5 +1286,5 @@ python3 tools/i18n_build.py --site <pubblicato> --out <finale> \
 # carica <finale> sul tuo hosting                                # 4. deploy
 ```
 
-Tutto il resto (selettore, manifest, hreflang, immagini, attributi) è
-automatico.
+Tutto il resto (selettore, manifest, hreflang, immagini, attributi,
+testi GDPR/cookie, protezione dei termini) è automatico.

@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Mulan i18n - interfaccia grafica semplice (tkinter, stdlib, zero dipendenze).
+"""Mulan i18n - interfaccia grafica semplice (tkinter, solo stdlib).
 
-Costruisce la riga di comando per mulan.py e i18n_build.py, la mostra in
-anteprima live e la esegue mostrando l'output nella finestra.
+Progettata per essere usata SENZA manuale: i pulsanti sono i passi del
+flusso, in ordine, numerati; un'etichetta di guida dice sempre qual e' il
+prossimo passo; il pulsante ? Aiuto apre un riepilogo essenziale.
 
-Avvio (dalla cartella del progetto, dove stanno project.mobirise ecc.):
-    python tools/mulan_gui.py
+Avvio (consigliato, dalla cartella del progetto):
+    python C:\\...\\Mobirise-EQA\\tools\\mulan_gui.py
+
+Le impostazioni (cartella progetto, site/out/base-url, motori, lingue)
+vengono memorizzate e riproposte alla prossima apertura.
 """
 
+import json
 import os
 import queue
 import signal
@@ -15,239 +20,303 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
+import webbrowser
 from tkinter import filedialog, messagebox, ttk
 
 TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
 MULAN = os.path.join(TOOL_DIR, "mulan.py")
 BUILDER = os.path.join(TOOL_DIR, "i18n_build.py")
+SETTINGS_FILE = os.path.join(os.path.expanduser("~"), ".mulan_gui.json")
 
-COMMANDS = [
-    ("all - flusso completo (tag + translate)", "all"),
-    ("all con pausa dopo la traduzione (revisione .po)", "all-stop-translate"),
-    ("all con pausa dopo il tag (revisione .po completa)", "all-stop-tag"),
-    ("tag - solo taggatura del project.mobirise", "tag"),
-    ("translate - solo traduzione con i motori", "translate"),
-    ("project - inventario dei file del sito", "project"),
-    ("export-po - esporta i .po gettext per la revisione", "export-po"),
-    ("import-po - importa i .po revisionati", "import-po"),
-    ("build - genera il sito multilingua (i18n_build.py)", "build"),
+HELP_TEXT = """COME SI USA MULAN - I 6 PASSI (in ordine)
+
+PASSO 1 - Verifica motori
+  Controlla quali motori di traduzione sono pronti (chiavi API in
+  tools/mulan-config.json o nelle variabili d'ambiente).
+  Non serve che funzionino tutti: c'e' il subentro automatico.
+
+PASSO 2 - Tagga il progetto
+  Legge project.mobirise e prepara project-mulan.mobirise con le
+  etichette data-i18n. NON tocca il tuo progetto: crea una copia.
+
+PASSO 3 - Traduci
+  Traduce tutti i testi con i motori, riusando la cache (non si paga
+  due volte lo stesso testo). Alla fine trovi translations.json.
+
+  >> A QUESTO PUNTO: apri Mobirise e pubblica il sito (Publish) nella
+     cartella "output". La GUI non puo' farlo per te: si fa dall'app. <<
+
+PASSO 4 - Revisione umana (OPZIONALE)
+  Esporta i testi in file .po (si aprono con Poedit), correggi a mano
+  le traduzioni, poi reimportale con Importa .po.
+
+PASSO 5 - Costruisci il sito multilingua
+  Legge la cartella pubblicata e crea le pagine per lingua (it/, es/,
+  fr/, de/) con SEO, selettore lingua e verifiche incluse.
+  Usalo SEMPRE dopo ogni Publish di Mobirise.
+
+PASSO 6 - Anteprima
+  Avvia un mini server locale e apre il sito nel browser per controllare
+  tutto prima di caricarlo online (FTP).
+
+FILE CHE PUOI CORREGGERE A MANO (con qualsiasi editor):
+  - translations.json     il database delle traduzioni (source -> lingua)
+  - tools/publish-strings.json  i testi che Mobirise genera da solo
+                          (banner cookie, GDPR, bottoni)
+  - tools/no-translate-config.json  i termini da NON tradurre (brand)
+  - tools/seo-config.json le impostazioni SEO della build
+
+GUIDA COMPLETA: GUIDA-COMPLETA.md nella cartella del repository.
+"""
+
+# (testo breve sul bottone, comando)
+STEPS = [
+    ("1. Verifica motori", "test-engines"),
+    ("2. Tagga il progetto", "tag"),
+    ("3. Traduci", "translate"),
+    ("4. Esporta .po", "export-po"),
+    ("4b. Importa .po", "import-po"),
+    ("5. Costruisci sito", "build"),
 ]
 
 
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("Mulan i18n - Equal Arts")
-        root.geometry("860x680")
+        root.title("Mulan i18n - tradurre un sito Mobirise in pi\u00f9 lingue")
+        root.geometry("920x720")
         self.proc = None
         self.out_queue = queue.Queue()
+        self.vars = {}
 
-        pad = {"padx": 6, "pady": 4}
+        pad = {"padx": 6, "pady": 3}
         frm = ttk.Frame(root)
-        frm.pack(fill="both", expand=True, padx=10, pady=10)
+        frm.pack(fill="x", padx=10, pady=(8, 4))
 
-        row = 0
-        ttk.Label(frm, text="Cartella di lavoro (progetto):").grid(row=row, column=0, sticky="w", **pad)
-        self.var_cwd = tk.StringVar(value=os.getcwd())
-        ttk.Entry(frm, textvariable=self.var_cwd, width=55).grid(row=row, column=1, sticky="we", **pad)
+        # ---- intestazione: cartella progetto + Aiuto -------------------
+        top = ttk.Frame(frm)
+        top.grid(row=0, column=0, columnspan=3, sticky="we")
+        top.columnconfigure(0, weight=1)
+        ttk.Label(top, text="1) Cartella del progetto (dove sta project.mobirise):"
+                  ).grid(row=0, column=0, sticky="w")
+        ttk.Button(top, text="? Aiuto", command=self.show_help).grid(row=0, column=1, sticky="e")
+
+        row = 1
+        self.v("cwd", os.getcwd())
+        ttk.Entry(frm, textvariable=self.v("cwd")).grid(
+            row=row, column=0, columnspan=2, sticky="we", **pad)
         ttk.Button(frm, text="Sfoglia...", command=self.pick_cwd).grid(row=row, column=2, **pad)
-
-        row += 1
-        ttk.Label(frm, text="Comando:").grid(row=row, column=0, sticky="w", **pad)
-        self.var_cmd = tk.StringVar(value=COMMANDS[1][0])
-        cb = ttk.Combobox(frm, textvariable=self.var_cmd, values=[c[0] for c in COMMANDS],
-                          state="readonly", width=55)
-        cb.grid(row=row, column=1, columnspan=2, sticky="we", **pad)
-        cb.bind("<<ComboboxSelected>>", lambda e: self.refresh())
-
-        def add(row, label, var, width=40, browse=None):
-            ttk.Label(frm, text=label).grid(row=row, column=0, sticky="w", **pad)
-            ttk.Entry(frm, textvariable=var, width=width).grid(row=row, column=1, sticky="we", **pad)
-            if browse:
-                ttk.Button(frm, text="...", width=3,
-                           command=lambda: browse(var)).grid(row=row, column=2, **pad)
-            return row + 1
-
-        self.var_engines = tk.StringVar()
-        row = add(row, "Motori (es. mock,gemini,deepl):", self.var_engines)
-        self.var_langs = tk.StringVar()
-        row = add(row, "Lingue target (es. it,es,fr):", self.var_langs)
-        self.var_stop_after = tk.StringVar(value="")
-        ttk.Label(frm, text="Pausa dopo fase (--stop-after):").grid(row=row, column=0, sticky="w", **pad)
-        ttk.Combobox(frm, textvariable=self.var_stop_after, values=["", "tag", "translate"],
-                     state="readonly", width=12).grid(row=row, column=1, sticky="w", **pad)
-        row += 1
-        self.var_po_dir = tk.StringVar()
-        row = add(row, "Cartella .po (--po-dir, vuoto = niente export):", self.var_po_dir, browse=self.pick_dir)
-        self.var_po_dir_out = tk.StringVar(value="po")
-        row = add(row, "Cartella .po in export (--po-dir-out):", self.var_po_dir_out, browse=self.pick_dir)
-        self.var_project = tk.StringVar(value="mulan-project.json")
-        row = add(row, "Inventario (--project):", self.var_project)
-        self.var_po_files = tk.StringVar()
-        row = add(row, "File .po da importare (separati da spazio):", self.var_po_files, browse=self.pick_po)
-        self.var_site = tk.StringVar()
-        row = add(row, "Cartella sito pubblicato (--site):", self.var_site, browse=self.pick_dir)
-        self.var_out = tk.StringVar()
-        row = add(row, "Cartella output build (--out):", self.var_out, browse=self.pick_dir)
-        self.var_base_url = tk.StringVar()
-        row = add(row, "URL pubblico (--base-url, es. https://equal-arts.eu):", self.var_base_url)
-        self.var_variants = tk.StringVar(value="mulan-project.json")
-        row = add(row, "Inventario varianti (--variants):", self.var_variants)
-        self.var_seo = tk.StringVar(value="tools/seo-config.json")
-        row = add(row, "Config SEO (--seo-config):", self.var_seo)
-        self.var_no_seo = tk.BooleanVar(value=False)
-        ttk.Checkbutton(frm, text="Disattiva SEO (--no-seo)",
-                        variable=self.var_no_seo).grid(row=row, column=1, sticky="w", **pad)
-        row += 1
-        self.var_no_shared = tk.BooleanVar(value=False)
-        ttk.Checkbutton(frm, text="Duplica assets per lingua (--no-shared-assets)",
-                        variable=self.var_no_shared).grid(row=row, column=1, sticky="w", **pad)
-        row += 1
-        self.var_no_select = tk.BooleanVar(value=False)
-        ttk.Checkbutton(frm, text="Senza selettore lingua (--no-lang-select)",
-                        variable=self.var_no_select).grid(row=row, column=1, sticky="w", **pad)
         row += 1
 
-        frm.columnconfigure(1, weight=1)
+        # ---- pulsanti del flusso, in ordine ----------------------------
+        ttk.Label(frm, text="2) Segui i passi in ordine (ogni pulsante dice cosa fa):"
+                  ).grid(row=row, column=0, columnspan=3, sticky="w", pady=(8, 0))
+        row += 1
+        btnrow = ttk.Frame(frm)
+        btnrow.grid(row=row, column=0, columnspan=3, sticky="we", pady=4)
+        for i, (label, cmd) in enumerate(STEPS):
+            ttk.Button(btnrow, text=label, width=18,
+                       command=lambda c=cmd: self.run_step(c)).grid(
+                row=0, column=i, padx=3, sticky="we")
+        for i in range(len(STEPS)):
+            btnrow.columnconfigure(i, weight=1)
+        row += 1
 
-        ttk.Label(root, text="Riga di comando:").pack(anchor="w", padx=10)
-        self.var_preview = tk.StringVar()
-        ttk.Label(root, textvariable=self.var_preview, foreground="#0a58ca",
-                  wraplength=820, justify="left").pack(anchor="w", padx=12)
+        # etichetta di guida contestuale: dice sempre il prossimo passo
+        self.lbl_next = tk.Label(frm, text="", foreground="#0a58ca",
+                                 wraplength=880, justify="left", anchor="w")
+        self.lbl_next.grid(row=row, column=0, columnspan=3, sticky="we", **pad)
+        row += 1
+
+        # ---- opzioni avanzate (ripiegabili) ----------------------------
+        self.adv = ttk.LabelFrame(frm, text="Opzioni (normalmente puoi lasciare tutto com'\u00e8)")
+        self.adv.grid(row=row, column=0, columnspan=3, sticky="we", pady=(4, 2))
+        self.adv.columnconfigure(1, weight=1)
+        ar = 0
+        self.add_field(ar, "Motori di traduzione (vuoto = automatico):", "engines",
+                       "es. gemini,deepl,google")
+        ar += 1
+        self.add_field(ar, "Lingue target (vuoto = quelle in config):", "langs",
+                       "es. it,es,fr,de")
+        ar += 1
+        self.add_field(ar, "Cartella .po da esportare/importare:", "po_dir", "po", browse="dir")
+        ar += 1
+        self.add_field(ar, "Sito pubblicato da Mobirise (--site):", "site", "output", browse="dir")
+        ar += 1
+        self.add_field(ar, "Cartella risultato (--out):", "out", "output-multilingua", browse="dir")
+        ar += 1
+        self.add_field(ar, "Indirizzo pubblico (--base-url):", "base_url", "https://equal-arts.eu")
+        ar += 1
+        self.add_field(ar, "File .po da importare (separati da spazio):", "po_files", "", browse="po")
+        ar += 1
+        for key, label in (("no_seo", "Niente SEO (--no-seo)"),
+                           ("no_shared", "Duplica assets per lingua (--no-shared-assets)"),
+                           ("no_select", "Senza selettore lingua (--no-lang-select)")):
+            self.v(key, False)
+            ttk.Checkbutton(self.adv, text=label, variable=self.v(key)).grid(
+                row=ar, column=1, sticky="w", padx=6, pady=1)
+            ar += 1
+        row += 1
+
+        # ---- anteprima comando + output --------------------------------
+        ttk.Label(frm, text="Comando che verr\u00e0 eseguito:").grid(
+            row=row, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        row += 1
+        self.lbl_preview = tk.Label(frm, text="(premi un passo del flusso)",
+                                    foreground="#555555", wraplength=880,
+                                    justify="left", anchor="w")
+        self.lbl_preview.grid(row=row, column=0, columnspan=3, sticky="we", **pad)
+        row += 1
 
         btns = ttk.Frame(root)
-        btns.pack(fill="x", padx=10, pady=6)
-        self.btn_run = ttk.Button(btns, text="Esegui", command=self.run)
-        self.btn_run.pack(side="left")
-        self.btn_stop = ttk.Button(btns, text="Termina", command=self.stop, state="disabled")
+        btns.pack(fill="x", padx=10, pady=4)
+        ttk.Button(btns, text="6. Anteprima nel browser", command=lambda: self.run_step("preview")
+                   ).pack(side="left")
+        ttk.Button(btns, text="Apri cartella risultato", command=self.open_out
+                   ).pack(side="left", padx=6)
+        self.btn_stop = ttk.Button(btns, text="Termina processo", command=self.stop,
+                                   state="disabled")
         self.btn_stop.pack(side="left", padx=6)
 
-        self.txt = tk.Text(root, height=16, state="disabled", wrap="word")
+        self.txt = tk.Text(root, height=14, state="disabled", wrap="word")
         self.txt.pack(fill="both", expand=True, padx=10, pady=(0, 10))
 
-        for var in (self.var_cmd, self.var_engines, self.var_langs, self.var_stop_after,
-                    self.var_po_dir, self.var_po_dir_out, self.var_project, self.var_po_files,
-                    self.var_site, self.var_out, self.var_base_url, self.var_variants,
-                    self.var_seo, self.var_no_seo, self.var_no_shared, self.var_no_select):
-            var.trace_add("write", lambda *a: self.refresh())
-
-        self.refresh()
+        self.load_settings()
+        self.set_next_hint("start")
         root.after(150, self.pump)
         root.protocol("WM_DELETE_WINDOW", self.on_close)
 
+    # ---------------- campi / variabili ---------------------------------
+    def v(self, key, default=None):
+        if key not in self.vars:
+            if isinstance(default, bool):
+                self.vars[key] = tk.BooleanVar(value=default)
+            else:
+                self.vars[key] = tk.StringVar(value="" if default is None else default)
+        return self.vars[key]
+
+    def add_field(self, row, label, key, placeholder="", browse=None):
+        ttk.Label(self.adv, text=label).grid(row=row, column=0, sticky="w", padx=6, pady=2)
+        ttk.Entry(self.adv, textvariable=self.v(key)).grid(
+            row=row, column=1, sticky="we", padx=6, pady=2)
+        if placeholder and not self.v(key).get():
+            self.v(key).set(placeholder)
+        if browse == "dir":
+            ttk.Button(self.adv, text="...", width=3,
+                       command=lambda k=key: self.pick_dir(k)).grid(row=row, column=2)
+        elif browse == "po":
+            ttk.Button(self.adv, text="...", width=3,
+                       command=lambda k=key: self.pick_po(k)).grid(row=row, column=2)
+
     def pick_cwd(self):
-        d = filedialog.askdirectory(initialdir=self.var_cwd.get() or os.getcwd())
+        d = filedialog.askdirectory(initialdir=self.v("cwd").get() or os.getcwd())
         if d:
-            self.var_cwd.set(d)
+            self.v("cwd").set(d)
+            self.save_settings()
 
-    def pick_dir(self, var):
-        d = filedialog.askdirectory(initialdir=self.var_cwd.get() or os.getcwd())
+    def pick_dir(self, key):
+        d = filedialog.askdirectory(initialdir=self.v("cwd").get() or os.getcwd())
         if d:
-            var.set(d)
+            self.v(key).set(d)
 
-    def pick_po(self, var):
-        files = filedialog.askopenfilenames(initialdir=self.var_cwd.get() or os.getcwd(),
+    def pick_po(self, key):
+        files = filedialog.askopenfilenames(initialdir=self.v("cwd").get() or os.getcwd(),
                                             filetypes=[("Gettext PO", "*.po"), ("Tutti", "*.*")])
         if files:
-            var.set(" ".join('"%s"' % f for f in files))
+            self.v(key).set(" ".join('"%s"' % f for f in files))
 
-    def build_cmd(self):
-        cmd_key = dict(COMMANDS)[self.var_cmd.get()]
-        cwd = self.var_cwd.get().strip() or os.getcwd()
+    # ---------------- costruzione comandi -------------------------------
+    def build_cmd(self, action):
+        cwd = self.v("cwd").get().strip() or os.getcwd()
         py = sys.executable or "python"
-        mulan = os.path.join(cwd, "tools", "mulan.py")
-        if not os.path.exists(mulan):
-            mulan = MULAN
-        builder = os.path.join(cwd, "tools", "i18n_build.py")
-        if not os.path.exists(builder):
-            builder = BUILDER
+        mulan = MULAN if os.path.exists(MULAN) else os.path.join(cwd, "tools", "mulan.py")
+        builder = BUILDER if os.path.exists(BUILDER) else os.path.join(cwd, "tools", "i18n_build.py")
 
-        if cmd_key == "build":
-            cmd = [py, builder]
-            if self.var_site.get().strip():
-                cmd += ["--site", self.var_site.get().strip()]
-            if self.var_out.get().strip():
-                cmd += ["--out", self.var_out.get().strip()]
-            if self.var_base_url.get().strip():
-                cmd += ["--base-url", self.var_base_url.get().strip()]
-            if self.var_variants.get().strip():
-                cmd += ["--variants", self.var_variants.get().strip()]
-            if self.var_seo.get().strip():
-                cmd += ["--seo-config", self.var_seo.get().strip()]
-            if self.var_no_seo.get():
+        if action == "build":
+            cmd = [py, builder,
+                   "--site", self.v("site").get().strip() or "output",
+                   "--out", self.v("out").get().strip() or "output-multilingua"]
+            if self.v("base_url").get().strip():
+                cmd += ["--base-url", self.v("base_url").get().strip()]
+            if self.v("no_seo").get():
                 cmd.append("--no-seo")
-            if self.var_no_shared.get():
+            if self.v("no_shared").get():
                 cmd.append("--no-shared-assets")
-            if self.var_no_select.get():
+            if self.v("no_select").get():
                 cmd.append("--no-lang-select")
             return cmd, cwd
 
-        cmd = [py, mulan]
-        if cmd_key == "all-stop-translate":
-            cmd += ["all", "--stop-after", "translate"]
-        elif cmd_key == "all-stop-tag":
-            cmd += ["all", "--stop-after", "tag"]
-        else:
-            cmd.append(cmd_key)
+        if action == "preview":
+            out_dir = self.v("out").get().strip() or "output-multilingua"
+            full = out_dir if os.path.isabs(out_dir) else os.path.join(cwd, out_dir)
+            return [py, "-m", "http.server", "8000", "-d", full], cwd
 
-        if cmd_key in ("all", "all-stop-translate", "all-stop-tag", "translate"):
-            if self.var_engines.get().strip():
-                cmd += ["--engines", self.var_engines.get().strip()]
-            if self.var_langs.get().strip():
-                cmd += ["--target-langs", self.var_langs.get().strip()]
-            if cmd_key in ("all", "all-stop-translate") and self.var_po_dir.get().strip():
-                cmd += ["--po-dir", self.var_po_dir.get().strip()]
-        if cmd_key == "project":
-            if self.var_project.get().strip():
-                cmd += ["--project-out", self.var_project.get().strip()]
-        if cmd_key == "export-po":
-            if self.var_langs.get().strip():
-                cmd += ["--langs", self.var_langs.get().strip()]
-            if self.var_po_dir_out.get().strip():
-                cmd += ["--po-dir-out", self.var_po_dir_out.get().strip()]
-            if self.var_project.get().strip():
-                cmd += ["--project", self.var_project.get().strip()]
-        if cmd_key == "import-po":
-            cmd += self.var_po_files.get().split()
+        if action == "import-po":
+            files = self.v("po_files").get().split()
+            return [py, mulan, "import-po"] + (files or ["po/it.po"]), cwd
+
+        cmd = [py, mulan, action]
+        if action == "translate":
+            if self.v("engines").get().strip():
+                cmd += ["--engines", self.v("engines").get().strip()]
+            if self.v("langs").get().strip():
+                cmd += ["--target-langs", self.v("langs").get().strip()]
+        if action == "export-po":
+            if self.v("langs").get().strip():
+                cmd += ["--langs", self.v("langs").get().strip()]
+            if self.v("po_dir").get().strip():
+                cmd += ["--po-dir-out", self.v("po_dir").get().strip()]
         return cmd, cwd
 
-    def refresh(self):
-        try:
-            cmd, _ = self.build_cmd()
-            self.var_preview.set(subprocess.list2cmdline(cmd))
-        except Exception as e:
-            self.var_preview.set(f"Errore anteprima: {e}")
+    # ---------------- guida contestuale ---------------------------------
+    NEXT_HINTS = {
+        "start": "Inizia dal passo 1: 'Verifica motori'.",
+        "test-engines": "Prossimo passo: 2. Tagga il progetto.",
+        "tag": "Prossimo passo: 3. Traduci. (Poi pubblica da Mobirise: la GUI non pu\u00f2 farlo.)",
+        "translate": "Pubblica ora il sito da Mobirise (Publish), poi premi 5. Costruisci sito. "
+                     "(Facoltativo prima: 4. Esporta .po per rivedere le traduzioni a mano.)",
+        "export-po": "Correggi i file .po con Poedit, poi premi 4b. Importa .po.",
+        "import-po": "Fatto. Pubblica da Mobirise se non l'hai gi\u00e0 fatto, poi 5. Costruisci sito.",
+        "build": "Prossimo passo: 6. Anteprima nel browser. A tutto posto? Carica online via FTP.",
+        "preview": "Stai vedendo l'anteprima su http://localhost:8000/ - 'Termina processo' la ferma.",
+    }
 
-    def run(self):
+    def set_next_hint(self, action):
+        self.lbl_next.config(text=self.NEXT_HINTS.get(action, ""))
+
+    # ---------------- esecuzione ----------------------------------------
+    def run_step(self, action):
         if self.proc and self.proc.poll() is None:
-            messagebox.showwarning("Mulan", "Un processo è già in esecuzione.")
+            messagebox.showwarning("Mulan", "C'\u00e8 gi\u00e0 un processo in esecuzione: "
+                                            "aspetta o premi 'Termina processo'.")
             return
-        cmd, cwd = self.build_cmd()
-        if not os.path.exists(cmd[1]):
-            messagebox.showerror("Mulan", f"Script non trovato:\n{cmd[1]}")
-            return
-        self.log(f"$ (in {cwd}) {subprocess.list2cmdline(cmd)}\n\n")
-        self.btn_run.config(state="disabled")
+        cmd, cwd = self.build_cmd(action)
+        self.log(f"\n$ (in {cwd}) {subprocess.list2cmdline(cmd)}\n")
+        if action == "preview":
+            self.log("Apri nel browser:  http://localhost:8000/          (inglese)\n"
+                     "                   http://localhost:8000/it/     (italiano)\n"
+                     "Quando hai finito premi 'Termina processo'.\n\n")
+            webbrowser.open("http://localhost:8000/")
         self.btn_stop.config(state="normal")
         try:
-            flags = 0
-            if os.name == "nt":
-                flags = subprocess.CREATE_NEW_PROCESS_GROUP
+            flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
             self.proc = subprocess.Popen(cmd, cwd=cwd,
                                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                          text=True, encoding="utf-8", errors="replace",
                                          bufsize=1, creationflags=flags)
         except Exception as e:
             self.log(f"[ERRORE] {e}\n")
-            self.btn_run.config(state="normal")
             self.btn_stop.config(state="disabled")
             return
         threading.Thread(target=self.reader, daemon=True).start()
+        self.set_next_hint(action)
+        self.save_settings()
 
     def reader(self):
         for line in self.proc.stdout:
             self.out_queue.put(line)
-        self.out_queue.put(f"\n[processo terminato con codice {self.proc.wait()}]\n")
+        code = self.proc.wait()
+        self.out_queue.put(f"\n[processo terminato con codice {code}]\n")
         self.out_queue.put(None)
 
     def pump(self):
@@ -255,7 +324,6 @@ class App:
             while True:
                 item = self.out_queue.get_nowait()
                 if item is None:
-                    self.btn_run.config(state="normal")
                     self.btn_stop.config(state="disabled")
                     self.proc = None
                     continue
@@ -280,11 +348,59 @@ class App:
             except Exception:
                 self.proc.kill()
 
+    def open_out(self):
+        out_dir = self.v("out").get().strip() or "output-multilingua"
+        cwd = self.v("cwd").get().strip() or os.getcwd()
+        full = out_dir if os.path.isabs(out_dir) else os.path.join(cwd, out_dir)
+        if os.path.isdir(full):
+            if os.name == "nt":
+                os.startfile(full)  # noqa: S606
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", full])
+            else:
+                subprocess.Popen(["xdg-open", full])
+        else:
+            messagebox.showinfo("Mulan", "La cartella risultato non esiste ancora:\n"
+                                         "premi prima '5. Costruisci sito'.")
+
+    def show_help(self):
+        win = tk.Toplevel(self.root)
+        win.title("Aiuto - come si usa")
+        win.geometry("760x560")
+        txt = tk.Text(win, wrap="word", padx=12, pady=10)
+        txt.pack(fill="both", expand=True, side="left")
+        sb = ttk.Scrollbar(win, command=txt.yview)
+        sb.pack(fill="y", side="right")
+        txt.config(yscrollcommand=sb.set)
+        txt.insert("1.0", HELP_TEXT)
+        txt.config(state="disabled")
+
+    # ---------------- impostazioni persistenti ---------------------------
+    def save_settings(self):
+        try:
+            with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
+                json.dump({k: var.get() for k, var in self.vars.items()}, f)
+        except Exception:
+            pass
+
+    def load_settings(self):
+        if not os.path.exists(SETTINGS_FILE):
+            return
+        try:
+            with open(SETTINGS_FILE, encoding="utf-8") as f:
+                data = json.load(f)
+            for k, val in data.items():
+                if k in self.vars:
+                    self.vars[k].set(val)
+        except Exception:
+            pass
+
     def on_close(self):
         if self.proc and self.proc.poll() is None:
-            if not messagebox.askokcancel("Mulan", "Un processo è in esecuzione. Uscire comunque?"):
+            if not messagebox.askokcancel("Mulan", "Un processo \u00e8 in esecuzione. Uscire comunque?"):
                 return
             self.stop()
+        self.save_settings()
         self.root.destroy()
 
 

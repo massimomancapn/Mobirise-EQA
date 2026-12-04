@@ -34,14 +34,39 @@ File del pacchetto:
 |---|---|
 | `tools/mulan.py` | processore unico: tag + traduzione (v10, unifica le versioni 7-9.5) |
 | `tools/mulan-config.json` | configurazione (file, lingue, motori, chiavi) |
-| `tools/no-translate-config.json` | termini da NON tradurre (brand, partner) |
+| `tools/no-translate-config.json` | termini da NON tradurre (brand, partner) — la build blocca le traduzioni che li perdono |
 | `mulan_translation_cache.json` | cache globale delle traduzioni (formato invariato) |
 | `tools/i18n_build.py` | post-produzione: HTML pubblicato → cartelle per lingua |
+| `tools/i18n_check.py` | verifica post-build: blocchi tradotti applicati/saltati/mancanti (guardia termini protetti inclusa) |
+| `tools/asset_check.py` | verifica post-build: CSS/JS/immagini risolti, `data-href` promossi, riferimenti esterni |
 | `tools/i18n_scan.py` | (opzionale) inventario read-only del project file |
 | `tools/i18n-images.json` | manifesto immagini con slot per lingua |
-| `tools/mulan_gui.py` | interfaccia grafica semplice: costruisce ed esegue i comandi mulan/build |
-| `tools/web/lang-select.js` | selettore lingua + redirect prima visita (sostituisce i18n-hndl.js e lang-menu.js) |
+| `tools/publish-strings.json` | testi GDPR/cookie generati da Mobirise al publish (banner, ACCEPT/REJECT, Terms/Privacy) — caricato in automatico da build e check |
+| `tools/mulan_auto.py` | automazione completa in un comando: tag → translate → build → verifiche (unico passo manuale: Publish da Mobirise) |
+| `tools/mulan_gui.py` | interfaccia grafica a 6 passi numerati, guida contestuale, Aiuto integrato, impostazioni salvate, anteprima nel browser |
+| `tools/fix-string.py` | sostituzione sicura di una parola in tutti i file (.mobirise, translations.json, cache, assets/i18n) a livello di byte |
+| `tools/web/lang-select.js` | selettore lingua + redirect prima visita + spunta sulla lingua corrente con colore adattivo (sostituisce i18n-hndl.js e lang-menu.js) |
 | `tools/seo-config.json` | opzioni SEO della build (canonical, open graph, sitemap multilingua, robots.txt, JSON-LD) |
+
+## Uso rapido
+
+**Tutto in un comando** (aggiornamento di un sito esistente):
+
+```bash
+cd <cartella-progetto>   # dove sta project.mobirise e la cartella output/
+python C:\...\Mobirise-EQA\tools\mulan_auto.py --base-url https://equal-arts.eu
+```
+
+Esegue tag → translate → build → verifiche. L'unico passo manuale è il
+Publish di Mobirise, e serve solo se hai cambiato i contenuti nell'app
+(dettagli: `GUIDA-COMPLETA.md`, par. 16).
+
+**Oppure con la GUI** (senza manuale: 6 passi numerati, guida contestuale,
+Aiuto integrato):
+
+```bash
+python C:\...\Mobirise-EQA\tools\mulan_gui.py
+```
 
 ## 1. Tagga il progetto ed estrae gli inventari
 
