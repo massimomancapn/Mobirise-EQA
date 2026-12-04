@@ -181,7 +181,8 @@ def relink_shared_assets(soup, base_url=""):
     n = 0
     base = base_url.rstrip("/") if base_url else ""
     for el in soup.find_all(True):
-        for attr in ("href", "src", "srcset", "data-bg"):
+        for attr in ("href", "src", "srcset", "data-bg",
+                     "data-src", "data-href"):
             val = el.get(attr)
             if not val or val.startswith(("data:", "//", "mailto:", "tel:")):
                 continue

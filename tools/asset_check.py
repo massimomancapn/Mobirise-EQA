@@ -22,7 +22,8 @@ except ImportError:
     print("[asset_check] Serve BeautifulSoup: pip install beautifulsoup4")
     sys.exit(2)
 
-REF_ATTRS = ["src", "href", "poster", "data-bg", "data-background"]
+REF_ATTRS = ["src", "href", "poster", "data-bg", "data-background",
+             "data-src", "data-href"]
 SKIP_PREFIX = ("data:", "http://", "https://", "#", "mailto:", "tel:", "javascript:", "{{")
 URL_RE = re.compile(r"url\((['\"]?)([^'\")]+)\1\)")
 
