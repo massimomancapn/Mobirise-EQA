@@ -910,6 +910,31 @@ testi già noti. Se `saltati (bug)` è maggiore di 0 c'è un problema nella
 build; se `senza traduzione` contiene testi reali, ri-esegui
 tag → translate (il DB va aggiornato) o correggili con i .po gettext.
 
+### 12c. Verifica dei riferimenti agli asset (asset_check.py)
+
+`tools/asset_check.py <pagina>` controlla che **tutti** gli asset
+referenziati da una pagina esistano davvero sul disco (CSS, JS,
+immagini, font, PDF: attributi `src`, `href`, `data-src`, `data-href`,
+`srcset`, `url(...)` negli stili). La web root la individua da solo.
+
+```bash
+python C:\...\Mobirise-EQA\tools\asset_check.py output-multilingua\it\index.html
+python C:\...\Mobirise-EQA\tools\asset_check.py output\index.html   # confronto con l'originale
+```
+
+- **"Tutti gli asset referenziati esistono"** → pagina autosufficiente;
+- **"N ROTTI" con elenco** → quei file mancano: o Mobirise non li ha
+  pubblicati (tipico dei PDF linkati a mano: copiali in
+  `output\assets\files\` e rifai la build), o c'è un problema di
+  relink;
+- se su `output\index.html` (originale) ci sono già rotti, il problema
+  nasce nel publish di Mobirise, non nella build.
+
+Nota: Mobirise pubblica molti riferimenti come `data-src`/`data-href`
+(caricamento differito): la build li riscrive tutti verso `../assets/`
+nelle pagine di lingua. **Non copiare più `assets` nelle cartelle di
+lingua**: la cartella condivisa `output-multilingua\assets` basta.
+
 ---
 
 ## 13. Risoluzione problemi
