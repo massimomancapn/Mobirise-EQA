@@ -1,5 +1,5 @@
 /*!
- * lang-select.js - Mulan static i18n (v1.0)
+ * lang-select.js - Mulan static i18n (v1.1)
  *
  * Da usare con i siti generati da tools/i18n_build.py (pagine statiche per
  * lingua: root = lingua di default, <lang>/ = una cartella per lingua).
@@ -104,6 +104,43 @@
     try { localStorage.setItem(CHOICE_KEY, code); } catch (e) { /* privacy mode */ }
   }
 
+  function navLinkClasses(navList) {
+    // eredita le classi delle voci di menu esistenti del sito (colori inclusi)
+    var links = navList.querySelectorAll("li > a");
+    for (var i = 0; i < links.length; i++) {
+      var cls = (links[i].className || "").trim();
+      if (cls && cls.indexOf("dropdown-toggle") === -1) return cls;
+    }
+    return "nav-link link display-4";
+  }
+
+  function dropdownItemClasses(navList, navCls) {
+    var existing = document.querySelector(".dropdown-menu .dropdown-item");
+    if (existing && existing.className) return existing.className.trim();
+    return (navCls + " dropdown-item").replace(/\s+/g, " ");
+  }
+
+  function closeLangMenu(li) {
+    if (!li) return;
+    var menu = li.querySelector(".dropdown-menu");
+    if (menu) {
+      menu.classList.remove("show");
+      if (menu.style.display) menu.style.display = "none";
+    }
+    var toggle = li.querySelector("[aria-expanded]");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+    li.classList.remove("open"); // Bootstrap 3
+    // Mobirise imposta un'altezza inline sul collapse del menu mobile:
+    // va azzerata, altrimenti il menu resta alto come col dropdown aperto
+    var nav = li.closest(".navbar-collapse, .collapse");
+    if (nav) {
+      nav.classList.remove("show", "collapsing");
+      nav.style.height = "";
+    }
+    var toggler = document.querySelector('.navbar-toggler[aria-expanded="true"]');
+    if (toggler) toggler.setAttribute("aria-expanded", "false");
+  }
+
   function buildMenu(manifest, codes, current) {
     var navList = pickNav();
     if (!navList) return;
@@ -111,60 +148,79 @@
     var existing = navList.querySelector("[data-mulan-lang-menu]");
     if (existing) existing.remove();
 
-    var bootstrap = typeof window.bootstrap !== "undefined" ||
-                    typeof window.$ !== "undefined" && window.$.fn && window.$.fn.dropdown;
+    var navCls = navLinkClasses(navList);
+    var itemCls = dropdownItemClasses(navList, navCls);
+    var bootstrapDropdown = (typeof window.bootstrap !== "undefined" &&
+                             window.bootstrap && window.bootstrap.Dropdown) ||
+                            (typeof window.$ !== "undefined" && window.$ &&
+                             window.$.fn && window.$.fn.dropdown);
 
-    if (bootstrap) {
-      var li = document.createElement("li");
-      li.className = "nav-item dropdown";
-      li.setAttribute("data-mulan-lang-menu", "1");
+    var li = document.createElement("li");
+    li.className = "nav-item dropdown";
+    li.setAttribute("data-mulan-lang-menu", "1");
 
-      var a = document.createElement("a");
-      a.className = "nav-link link text-black display-4 dropdown-toggle";
-      a.href = "#";
-      a.setAttribute("role", "button");
-      a.setAttribute("data-bs-toggle", "dropdown");
-      a.setAttribute("aria-haspopup", "true");
-      a.setAttribute("aria-expanded", "false");
-      a.innerText = "\uD83C\uDF10 Languages";
+    var a = document.createElement("a");
+    a.className = navCls + " dropdown-toggle";
+    a.href = "#";
+    a.setAttribute("role", "button");
+    a.setAttribute("aria-haspopup", "true");
+    a.setAttribute("aria-expanded", "false");
+    a.innerText = "\uD83C\uDF10 Languages";
 
-      var dropdown = document.createElement("div");
-      dropdown.className = "dropdown-menu";
+    var dropdown = document.createElement("div");
+    dropdown.className = "dropdown-menu";
+    var manualMenu = !bootstrapDropdown;
+    if (manualMenu) dropdown.style.display = "none"; // siti senza Bootstrap
 
-      codes.forEach(function (l) {
-        var item = document.createElement("a");
-        item.className = "dropdown-item text-black display-4";
-        item.href = targetHref(current, l.code, manifest);
-        item.setAttribute("data-mulan-lang", l.code);
-        item.innerText = l.code === current ? "\u2714\uFE0F " + l.label : l.label;
-        if (l.code === current) item.setAttribute("aria-current", "true");
-        item.addEventListener("click", function () { rememberChoice(l.code); });
-        dropdown.appendChild(item);
+    codes.forEach(function (l) {
+      var item = document.createElement("a");
+      item.className = itemCls;
+      item.href = targetHref(current, l.code, manifest);
+      item.setAttribute("data-mulan-lang", l.code);
+      item.innerText = l.code === current ? "\u2714\uFE0F " + l.label : l.label;
+      if (l.code === current) item.setAttribute("aria-current", "true");
+      item.addEventListener("click", function () {
+        rememberChoice(l.code);
+        closeLangMenu(li);
       });
+      dropdown.appendChild(item);
+    });
 
-      li.appendChild(a);
-      li.appendChild(dropdown);
-      navList.appendChild(li);
-    } else {
-      var liPlain = document.createElement("li");
-      liPlain.className = "nav-item";
-      liPlain.setAttribute("data-mulan-lang-menu", "1");
+    a.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      var isOpen = dropdown.classList.contains("show") ||
+                   li.classList.contains("open");
+      if (isOpen) {
+        closeLangMenu(li);
+        return;
+      }
+      if (bootstrapDropdown) {
+        // Bootstrap 4/5 apre da solo via data-toggle/data-bs-toggle (delegato)
+      } else {
+        dropdown.classList.add("show");
+        dropdown.style.display = "";
+        a.setAttribute("aria-expanded", "true");
+      }
+    });
 
-      codes.forEach(function (l, idx) {
-        var item = document.createElement("a");
-        item.className = "nav-link link text-black display-4";
-        item.href = targetHref(current, l.code, manifest);
-        item.setAttribute("data-mulan-lang", l.code);
-        item.innerText = l.code === current ? "\u2714\uFE0F " + l.label : l.label;
-        if (l.code === current) item.setAttribute("aria-current", "true");
-        item.addEventListener("click", function () { rememberChoice(l.code); });
-        if (idx > 0) {
-          liPlain.appendChild(document.createTextNode(" | "));
-        }
-        liPlain.appendChild(item);
-      });
-      navList.appendChild(liPlain);
-    }
+    // chiusura quando Bootstrap chiude il dropdown: azzera l'altezza del menu
+    li.addEventListener("hidden.bs.dropdown", function () { closeLangMenu(li); });
+
+    // click fuori dal selettore: chiudi
+    document.addEventListener("click", function (ev) {
+      if (!li.contains(ev.target)) closeLangMenu(li);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") closeLangMenu(li);
+    });
+
+    // compatibilita' Bootstrap 4 (data-toggle) e 5 (data-bs-toggle)
+    a.setAttribute("data-toggle", "dropdown");
+    a.setAttribute("data-bs-toggle", "dropdown");
+
+    li.appendChild(a);
+    li.appendChild(dropdown);
+    navList.appendChild(li);
   }
 
   function maybeRedirect(manifest, codes, current) {
