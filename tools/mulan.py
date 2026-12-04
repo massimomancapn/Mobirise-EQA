@@ -155,7 +155,11 @@ class TranslationProtector:
         soup = BeautifulSoup(html_content, 'html.parser')
         modified = False
         for term in self.protected_terms:
-            pattern = re.compile(r'\b' + re.escape(term) + r'\b', re.IGNORECASE)
+            # separatori flessibili: 'Equal Arts' protegge anche
+            # 'Equal-Arts' / 'equal  arts'; maiuscole/minuscole ignorate
+            words = [re.escape(w) for w in term.split()]
+            pattern = re.compile(r'\b' + r'[\s\-]+'.join(words) + r'\b',
+                                 re.IGNORECASE)
             for node in soup.find_all(string=True):
                 parent = node.parent
                 if parent is None or parent.name in ('script', 'style', 'code'):

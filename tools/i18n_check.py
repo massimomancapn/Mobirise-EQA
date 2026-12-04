@@ -21,7 +21,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup, NavigableString
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from i18n_build import normalize
+from i18n_build import normalize, translation_ok
 
 
 SKIP_RE = re.compile(r"^[\d\s.,:/%-]*$")
@@ -55,21 +55,26 @@ def main():
     src_to_tr_ci = {}
     for v in tr.get("strings", {}).values():
         if isinstance(v, dict) and v.get("source"):
-            src_to_tr.setdefault(normalize(v["source"]), v.get(args.lang))
-            src_to_tr_ci.setdefault(normalize(v["source"]).casefold(), v.get(args.lang))
+            src_to_tr.setdefault(normalize(v["source"]), v)
+            src_to_tr_ci.setdefault(normalize(v["source"]).casefold(), v)
 
     orig = own_texts(args.original)
     done = set(own_texts(args.translated))
 
     applied, skipped, missing = 0, [], []
     for t in orig:
-        available = src_to_tr.get(t)
-        if available is None:
+        entry = src_to_tr.get(t)
+        if entry is None:
             # stesso fallback case-insensitive della build: il publish puo'
             # differire dal DB solo per maiuscole/minuscole
-            available = src_to_tr_ci.get(t.casefold())
+            entry = src_to_tr_ci.get(t.casefold())
+        available = entry.get(args.lang) if entry else None
+        blocked = (entry is not None and available
+                   and not translation_ok(entry.get("source", t), available))
         if t not in done:
             applied += 1
+        elif blocked:
+            pass  # termine protetto: la build giustamente non traduce
         elif available and normalize(available) != t:
             skipped.append(t)
         else:

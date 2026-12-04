@@ -53,6 +53,44 @@ def text_of(el):
     return normalize(el.get_text())
 
 
+# --- TERMINI PROTETTI (no-translate-config.json) -----------------------
+NO_TRANSLATE_FILE = Path(__file__).with_name("no-translate-config.json")
+_PROTECTED = None
+
+
+def protected_terms():
+    global _PROTECTED
+    if _PROTECTED is None:
+        try:
+            _PROTECTED = json.loads(
+                NO_TRANSLATE_FILE.read_text(encoding="utf-8")).get(
+                "protected_terms", [])
+        except Exception:
+            _PROTECTED = []
+    return _PROTECTED
+
+
+def _flex(s):
+    """Confronto tollerante: maiuscole/minuscole, spazi e trattini
+    equivalenti ('Equal Arts' == 'Equal-Arts' == 'equal arts')."""
+    return re.sub(r"[\s\-]+", " ", s or "").casefold()
+
+
+def translation_ok(source, translation):
+    """False se la traduzione perde un termine protetto presente nella
+    sorgente (es. 'Equal-Arts' -> 'Arti Pari', 'Erasmus+' -> 'Erasmo+'):
+    in quel caso non si applica e resta il testo originale. Guarisce
+    anche le traduzioni sbagliate gia' presenti nel database."""
+    if not translation:
+        return True
+    fs = _flex(source)
+    for term in protected_terms():
+        ft = _flex(term)
+        if ft and ft in fs and ft not in _flex(translation):
+            return False
+    return True
+
+
 def _has_text(el):
     return bool(el.get_text(strip=True))
 
@@ -118,7 +156,8 @@ def translate_page(soup, strings, lang):
     for el in soup.find_all(attrs={"data-i18n": True}):
         key = el["data-i18n"]
         tr = strings.get(key, {}).get(lang)
-        if tr and el.name != "img":
+        if (tr and el.name != "img"
+                and translation_ok(strings.get(key, {}).get("source", ""), tr)):
             replace_element_text(el, tr)
             hits += 1
     return hits
@@ -132,7 +171,7 @@ def translate_attrs(soup, strings, lang):
             if not key:
                 continue
             tr = strings.get(key, {}).get(lang)
-            if tr:
+            if tr and translation_ok(strings.get(key, {}).get("source", ""), tr):
                 el[attr] = tr
                 hits += 1
     return hits
@@ -168,7 +207,8 @@ def translate_by_source(soup, by_source, lang, strings=None):
             if any(text_of(d) == t for d in el.find_all(True)):
                 continue
             tr = entry.get(lang)
-            if tr and el.name != "img":
+            if (tr and el.name != "img"
+                    and translation_ok(entry.get("source", t), tr)):
                 replace_element_text(el, tr)
                 hits += 1
     return hits
