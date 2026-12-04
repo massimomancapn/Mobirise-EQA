@@ -1,5 +1,5 @@
 /*!
- * lang-select.js - Mulan static i18n (v1.1)
+ * lang-select.js - Mulan static i18n (v1.3)
  *
  * Da usare con i siti generati da tools/i18n_build.py (pagine statiche per
  * lingua: root = lingua di default, <lang>/ = una cartella per lingua).
@@ -147,6 +147,41 @@
     if (toggler) toggler.setAttribute("aria-expanded", "false");
   }
 
+  /* --- colore automatico del segno di spunta (v1.3) -------------------
+     La spunta sulla lingua corrente deve essere visibile su qualunque
+     sfondo: si calcola la luminanza dello sfondo EFFETTIVO dell'elemento
+     (salendo tra gli antenati finche' non si trova un colore reale) e si
+     sceglie bianco su sfondo scuro, nero su sfondo chiaro. */
+  function parseRgb(v) {
+    var m = /rgba?\(([^)]+)\)/.exec(v || "");
+    if (!m) return null;
+    var p = m[1].split(",").map(parseFloat);
+    if (p.length < 3 || (p.length > 3 && p[3] === 0)) return null;
+    return { r: p[0], g: p[1], b: p[2] };
+  }
+
+  function relLuminance(c) {
+    return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255;
+  }
+
+  function bgLuminance(el) {
+    var n = el;
+    while (n && n !== document.documentElement) {
+      var c = parseRgb(window.getComputedStyle(n).backgroundColor);
+      if (c) return relLuminance(c);
+      n = n.parentElement;
+    }
+    return 1; // nessuno sfondo trovato: si assume pagina chiara
+  }
+
+  function applyCheckColors(dropdown) {
+    var marks = dropdown.querySelectorAll(".mulan-lang-check");
+    for (var i = 0; i < marks.length; i++) {
+      marks[i].style.color =
+        bgLuminance(marks[i].closest("a")) > 0.5 ? "#111111" : "#ffffff";
+    }
+  }
+
   function buildMenu(manifest, codes, current) {
     var navList = pickNav();
     if (!navList) return;
@@ -184,8 +219,21 @@
       item.className = itemCls;
       item.href = targetHref(current, l.code, manifest);
       item.setAttribute("data-mulan-lang", l.code);
-      item.innerText = l.code === current ? "\u2714\uFE0F " + l.label : l.label;
-      if (l.code === current) item.setAttribute("aria-current", "true");
+      if (l.code === current) {
+        item.setAttribute("aria-current", "true");
+        // spunta in span separato: il colore lo decide applyCheckColors
+        // DOPO l'aggancio al DOM (quando gli stili del menu sono reali);
+        // il glifo monocromatico \u2714 senza variante emoji eredita
+        // l'altezza/weight del testo e non aggiunge colori a caso
+        var mark = document.createElement("span");
+        mark.className = "mulan-lang-check";
+        mark.setAttribute("aria-hidden", "true");
+        mark.textContent = "\u2714 ";
+        item.appendChild(mark);
+        item.appendChild(document.createTextNode(l.label));
+      } else {
+        item.innerText = l.label;
+      }
       item.addEventListener("click", function () {
         rememberChoice(l.code);
         closeLangMenu(li);
@@ -218,6 +266,9 @@
     li.appendChild(a);
     li.appendChild(dropdown);
     navList.appendChild(li);
+    // solo ora l'elemento e' nel DOM: gli stili calcolati (colori del
+    // menu, sfondi del tema) sono quelli reali della pagina
+    applyCheckColors(dropdown);
   }
 
   function maybeRedirect(manifest, codes, current) {
