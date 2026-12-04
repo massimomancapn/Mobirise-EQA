@@ -506,7 +506,19 @@ def main():
                 print(f"! cartella occupata ({e.winerror if hasattr(e, 'winerror') else e}), "
                       "riprovo tra 2 secondi...")
                 time.sleep(2)
-    out.mkdir(parents=True)
+    for attempt in range(3):
+        try:
+            out.mkdir(parents=True)
+            break
+        except PermissionError as e:
+            if attempt == 2:
+                print(f"[ERRORE] Non riesco a creare {out}: {e}\n"
+                      "Windows ha la cartella in 'delete pending': chiudi i "
+                      "processi che la usano (http.server, Explorer, FTP), "
+                      "verifica che non esista piu e rilancia.")
+                sys.exit(1)
+            print(f"! creazione rifiutata (cartella in rilascio), riprovo tra 2 secondi...")
+            time.sleep(2)
 
     seo = {}
     if not args.no_seo:
