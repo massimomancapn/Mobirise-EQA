@@ -52,9 +52,11 @@ def main():
 
     tr = json.loads(Path(args.translations).read_text(encoding="utf-8"))
     src_to_tr = {}
+    src_to_tr_ci = {}
     for v in tr.get("strings", {}).values():
         if isinstance(v, dict) and v.get("source"):
             src_to_tr.setdefault(normalize(v["source"]), v.get(args.lang))
+            src_to_tr_ci.setdefault(normalize(v["source"]).casefold(), v.get(args.lang))
 
     orig = own_texts(args.original)
     done = set(own_texts(args.translated))
@@ -62,6 +64,10 @@ def main():
     applied, skipped, missing = 0, [], []
     for t in orig:
         available = src_to_tr.get(t)
+        if available is None:
+            # stesso fallback case-insensitive della build: il publish puo'
+            # differire dal DB solo per maiuscole/minuscole
+            available = src_to_tr_ci.get(t.casefold())
         if t not in done:
             applied += 1
         elif available and normalize(available) != t:

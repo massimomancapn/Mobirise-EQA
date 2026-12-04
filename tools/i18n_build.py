@@ -57,6 +57,27 @@ def _has_text(el):
     return bool(el.get_text(strip=True))
 
 
+def _leaf_with_text(el):
+    """Vero solo per gli elementi che portano testo e non contengono
+    a loro volta discendenti con testo (le vere 'foglie' di testo)."""
+    if not _has_text(el):
+        return False
+    return not any(_has_text(d) for d in el.find_all(True))
+
+
+def _ci_index(by_source):
+    """Indice case-insensitive del fallback, costruito una sola volta e
+    memoizzato dentro il dict stesso (chiave non-stringa)."""
+    idx = by_source.get(("__ci__",))
+    if idx is None:
+        idx = {}
+        for s, v in by_source.items():
+            if isinstance(s, str):
+                idx.setdefault(s.casefold(), v)
+        by_source[("__ci__",)] = idx
+    return idx
+
+
 def replace_element_text(el, translation):
     if el.name == "img":
         return
@@ -64,8 +85,11 @@ def replace_element_text(el, translation):
     for child in list(el.children):
         if isinstance(child, str):
             child.extract()
-    # 2) elementi figli che contengono ancora testo
-    text_elems = [c for c in el.find_all(True) if _has_text(c)]
+    # 2) elementi figli che contengono ancora testo: contano solo le
+    #    FOGLIE (un <h3><strong>Titolo</strong></h3> e' una struttura
+    #    semplice, non complessa: antenati e discendenti condividono
+    #    lo stesso testo e non vanno contati due volte)
+    text_elems = [c for c in el.find_all(True) if _leaf_with_text(c)]
     if len(text_elems) > 1:
         # struttura complessa (piu' frammenti): pulizia totale per evitare
         # duplicati del testo originale accanto alla traduzione
@@ -127,8 +151,23 @@ def translate_by_source(soup, by_source, lang, strings=None):
         if k and k in strings:
             continue
         t = text_of(el)
-        if t and t in by_source:
-            tr = by_source[t].get(lang)
+        if not t:
+            continue
+        entry = by_source.get(t)
+        if entry is None:
+            # corrispondenza case-insensitive: il testo pubblicato puo'
+            # differire dal DB solo per maiuscole/minuscole (es. una
+            # correzione fatta in Mobirise dopo il tag, 'Kick-Off' vs
+            # 'Kick-off')
+            entry = _ci_index(by_source).get(t.casefold())
+        if entry:
+            # se un discendente ha lo STESSO testo, l'elemento giusto
+            # e' quello piu' interno: qui non si tocca nulla, altrimenti
+            # la pulizia del contenitore distruggerebbe i tag interni
+            # (<h3>, <strong>, markup dei plugin come i countdown)
+            if any(text_of(d) == t for d in el.find_all(True)):
+                continue
+            tr = entry.get(lang)
             if tr and el.name != "img":
                 replace_element_text(el, tr)
                 hits += 1
