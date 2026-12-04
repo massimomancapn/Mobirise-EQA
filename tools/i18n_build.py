@@ -151,17 +151,21 @@ def rewrite_images(soup, images_by_src, lang, published_root):
 
 def relink_shared_assets(soup):
     """Point asset and internal-page references to the parent folder."""
+    n = 0
     for el in soup.find_all(True):
         for attr in ("href", "src", "srcset", "data-bg"):
             val = el.get(attr)
             if not val or val.startswith(("http", "data:", "//", "mailto:", "tel:")):
                 continue
-            if val.startswith("assets/"):
-                el[attr] = "../" + val
+            if val.startswith(("assets/", "./assets/")):
+                el[attr] = "../" + val.lstrip("./")
+                n += 1
             else:
                 first = val.split("#")[0].split("?")[0]
                 if first.endswith(".html"):
                     el[attr] = "../" + val
+                    n += 1
+    return n
 
 
 def inject_hreflang(soup, base_url, default_lang, languages, page_rel):
@@ -386,8 +390,9 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
                                languages or [], path.relative_to(src_dir),
                                strings, seo or {})
             injected = lang_select and inject_lang_select(soup)
+            n5 = 0
             if shared_assets:
-                relink_shared_assets(soup)
+                n5 = relink_shared_assets(soup)
             n4 = 0
             if file_variants:
                 dest_root = out_root if (shared_assets and out_root) else out_dir
@@ -396,7 +401,8 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             set_lang(soup, lang)
             target.write_text(str(soup), encoding="utf-8")
             print(f"  {lang}/{rel}: {n1} key replacements, {n2} fallback replacements, "
-                  f"{n3} attribute replacements, {n4} file variants"
+                  f"{n3} attribute replacements, {n4} file variants, "
+                  f"{n5} asset refs relinked"
                   f"{', lang-select injected' if injected else ''}")
         elif shared_assets and rel.parts[:1] == ("assets",):
             continue  # shared, not duplicated
