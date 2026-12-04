@@ -86,8 +86,15 @@ def main():
     refs = collect_refs(html)
     missing = {}
     ok = 0
+    external = 0
+    other = 0
     for attr, ref in refs:
+        r = ref.strip()
+        if r.startswith(("http://", "https://", "//")):
+            external += 1
+            continue
         if not is_asset_ref(ref):
+            other += 1
             continue
         path = unquote(urlparse(ref).path)
         rel = path
@@ -113,6 +120,13 @@ def main():
             missing[key] += 1
 
     print(f"[asset_check] Riferimenti asset: {ok} OK, {len(missing)} ROTTI")
+    print(f"[asset_check] (ignorati: {external} esterni http[s], {other} non-asset)")
+    if external:
+        print("[asset_check] NOTA: i riferimenti esterni puntano a un dominio:")
+        exts = sorted({r for _, r in refs if r.strip().startswith(("http://", "https://", "//"))
+                       if "assets" in r})
+        for e in exts[:5]:
+            print(f"  esterno: {e}")
     if missing:
         print("[asset_check] Riferimenti non risolti (prima occorrenza):")
         for key in list(missing)[:25]:

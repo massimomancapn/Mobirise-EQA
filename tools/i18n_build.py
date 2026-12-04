@@ -172,13 +172,46 @@ def rewrite_images(soup, images_by_src, lang, published_root):
             img["alt"] = alts[lang]
 
 
-def relink_shared_assets(soup):
-    """Point asset and internal-page references to the parent folder."""
+def relink_shared_assets(soup, base_url=""):
+    """Point asset and internal-page references to the parent folder.
+
+    Gestisce anche i riferimenti assoluti al dominio del sito
+    (es. publish FTP di Mobirise: https://dominio.eu/assets/...).
+    """
     n = 0
+    base = base_url.rstrip("/") if base_url else ""
     for el in soup.find_all(True):
         for attr in ("href", "src", "srcset", "data-bg"):
             val = el.get(attr)
-            if not val or val.startswith(("http", "data:", "//", "mailto:", "tel:")):
+            if not val or val.startswith(("data:", "//", "mailto:", "tel:")):
+                continue
+            if attr == "srcset":
+                # srcset: riscrivi ogni URL della lista
+                parts = val.split(",")
+                out = []
+                changed = False
+                for part in parts:
+                    bits = part.strip().split()
+                    if bits and base and bits[0].startswith(
+                            (base + "/assets/", base + "/./assets/")):
+                        bits[0] = "../" + bits[0][len(base) + 1:].lstrip("./")
+                        changed = True
+                    out.append(" ".join(bits))
+                if changed:
+                    el[attr] = ", ".join(out)
+                    n += 1
+                continue
+            if base and val.startswith((base + "/assets/", base + "/./assets/")):
+                # assoluto verso il dominio -> relativo alla root del sito
+                el[attr] = "../" + val[len(base) + 1:].lstrip("./")
+                n += 1
+                continue
+            if base and val.startswith(base + "/") \
+                    and val.split("#")[0].split("?")[0].endswith(".html"):
+                el[attr] = "../" + val[len(base) + 1:]
+                n += 1
+                continue
+            if val.startswith(("http", "//")):
                 continue
             if val.startswith(("assets/", "./assets/")):
                 el[attr] = "../" + val.lstrip("./")
@@ -415,7 +448,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             injected = lang_select and inject_lang_select(soup)
             n5 = 0
             if shared_assets:
-                n5 = relink_shared_assets(soup)
+                n5 = relink_shared_assets(soup, base_url)
             n4 = 0
             if file_variants:
                 dest_root = out_root if (shared_assets and out_root) else out_dir
