@@ -120,12 +120,18 @@
     return (navCls + " dropdown-item").replace(/\s+/g, " ");
   }
 
+  function menuVisible(menu) {
+    // visibilita' reale: copre anche l'apertura via :hover del tema Mobirise
+    return menu.classList.contains("show") ||
+           (menu.offsetParent !== null && menu.offsetHeight > 0);
+  }
+
   function closeLangMenu(li) {
     if (!li) return;
     var menu = li.querySelector(".dropdown-menu");
     if (menu) {
       menu.classList.remove("show");
-      if (menu.style.display) menu.style.display = "none";
+      if (li.getAttribute("data-mulan-manual")) menu.style.display = "none";
     }
     var toggle = li.querySelector("[aria-expanded]");
     if (toggle) toggle.setAttribute("aria-expanded", "false");
@@ -172,6 +178,7 @@
     var manualMenu = !bootstrapDropdown;
     if (manualMenu) dropdown.style.display = "none"; // siti senza Bootstrap
 
+
     codes.forEach(function (l) {
       var item = document.createElement("a");
       item.className = itemCls;
@@ -186,25 +193,19 @@
       dropdown.appendChild(item);
     });
 
+    if (manualMenu) li.setAttribute("data-mulan-manual", "1");
+
     a.addEventListener("click", function (ev) {
       ev.preventDefault();
-      var isOpen = dropdown.classList.contains("show") ||
-                   li.classList.contains("open");
-      if (isOpen) {
+      ev.stopPropagation(); // niente handler delegati di Bootstrap/documento
+      if (menuVisible(dropdown)) {
         closeLangMenu(li);
-        return;
-      }
-      if (bootstrapDropdown) {
-        // Bootstrap 4/5 apre da solo via data-toggle/data-bs-toggle (delegato)
       } else {
         dropdown.classList.add("show");
         dropdown.style.display = "";
         a.setAttribute("aria-expanded", "true");
       }
     });
-
-    // chiusura quando Bootstrap chiude il dropdown: azzera l'altezza del menu
-    li.addEventListener("hidden.bs.dropdown", function () { closeLangMenu(li); });
 
     // click fuori dal selettore: chiudi
     document.addEventListener("click", function (ev) {
@@ -213,10 +214,6 @@
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") closeLangMenu(li);
     });
-
-    // compatibilita' Bootstrap 4 (data-toggle) e 5 (data-bs-toggle)
-    a.setAttribute("data-toggle", "dropdown");
-    a.setAttribute("data-bs-toggle", "dropdown");
 
     li.appendChild(a);
     li.appendChild(dropdown);
