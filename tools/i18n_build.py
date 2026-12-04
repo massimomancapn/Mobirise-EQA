@@ -172,6 +172,33 @@ def rewrite_images(soup, images_by_src, lang, published_root):
             img["alt"] = alts[lang]
 
 
+def promote_deferred_assets(soup):
+    """Promuove gli attributi differiti di Mobirise a attributi reali.
+
+    Il publish di Mobirise scrive i CSS come <link data-href="..."> e gli
+    script come <script type="text/plain" data-src="..."> (caricamento
+    differito), contando su uno script attivatore che puo' mancare. Per
+    pagine statiche autosufficienti promuoviamo tutto a href/src reali:
+    gli attributi data-* spariscono e niente dipende piu' da JS.
+    Gli script inline volutamente disabilitati (type="text/plain" senza
+    src) restano disabilitati.
+    """
+    n = 0
+    for el in soup.find_all(True):
+        for dattr, attr in (("data-href", "href"), ("data-src", "src")):
+            val = el.get(dattr)
+            if not val or el.get(attr):
+                continue
+            el[attr] = val
+            del el[dattr]
+            n += 1
+        if el.name == "script" and el.get("type") == "text/plain" \
+                and el.get("src"):
+            del el["type"]
+            n += 1
+    return n
+
+
 def relink_shared_assets(soup, base_url=""):
     """Point asset and internal-page references to the parent folder.
 
@@ -436,6 +463,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
         target.parent.mkdir(parents=True, exist_ok=True)
         if path.suffix == ".html":
             soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
+            n0 = promote_deferred_assets(soup)
             n1 = translate_page(soup, strings, lang)
             n2 = translate_by_source(soup, by_source, lang, strings=strings)
             translate_page_meta(soup, strings, lang, path.stem)
@@ -460,6 +488,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             print(f"  {lang}/{rel}: {n1} key replacements, {n2} fallback replacements, "
                   f"{n3} attribute replacements, {n4} file variants, "
                   f"{n5} asset refs relinked"
+                  f"{f', {n0} deferred refs promoted' if n0 else ''}"
                   f"{', lang-select injected' if injected else ''}")
         elif shared_assets and rel.parts[:1] == ("assets",):
             continue  # shared, not duplicated
@@ -602,6 +631,7 @@ def main():
     for path in site.rglob("*.html"):
         rel = path.relative_to(site)
         soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
+        n_def = promote_deferred_assets(soup)
         if not args.no_seo and args.base_url:
             apply_seo_head(soup, args.base_url, default_lang, default_lang,
                            languages, rel, strings, seo)
