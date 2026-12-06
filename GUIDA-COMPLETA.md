@@ -153,26 +153,38 @@ usa Ollama locale, l'endpoint gratuito Google e il motore `mock` (test).
 
 ## 3. Struttura dei file: dove sta tutto
 
-Tutti i comandi si eseguono **dalla cartella radice del repo** (quella che
-contiene `project.mobirise`). Esempio:
+Ci sono **due mondi separati**: il **repo del tool** (programmi e default,
+mai dati del sito) e la **cartella del progetto** (il tuo sito: progetto
+Mobirise, traduzioni, configurazione). Tutti i comandi si eseguono
+**dalla cartella del progetto** (quella che contiene `project.mobirise`):
 
 ```
-Mobirise-EQA/                      ← cartella di lavoro (repo)
+C:\Dati\WebProjects\<sito>\        ← CARTELLA DEL PROGETTO (da qui lanci tutto)
 ├── project.mobirise               ← il tuo progetto Mobirise (LINGUA DI PARTENZA)
-├── mulan_translation_cache.json   ← cache traduzioni (non cancellare!)
+├── translations.json              ← database traduzioni del sito (generato)
 ├── i18n-images.json               ← inventario immagini + varianti per lingua
 ├── mulan-config.json              ← CONFIGURAZIONE DEL PROGETTO (lingue, motori)
 ├── no-translate-config.json       ← termini da non tradurre (brand, partner)
 ├── seo-config.json                ← SEO del progetto (canonical, sitemap, ...)
+├── output/                        ← Publish di Mobirise (solo lettura per la build)
+└── output-multilingua/            ← risultato della build (da caricare online)
+
+C:\Users\<tuonome>\.mulan\         ← CACHE GLOBALE (condivisa tra i progetti)
+└── mulan_translation_cache.json   ← "frase X = traduzione Y" per ogni lingua
+
+Mobirise-EQA\                      ← REPO DEL TOOL (solo programmi + default)
 ├── tools/
 │   ├── mulan.py                   ← [1]+[2] tag + traduzione
-│   ├── mulan-config.json          ← configurazione di default (fallback)
+│   ├── mulan_auto.py              ← flusso completo + self-update + snapshot
+│   ├── mulan_gui.py               ← interfaccia grafica a 6 passi
 │   ├── i18n_build.py              ← [4] build statica multilingua
-│   ├── i18n_scan.py               ← (opzionale) inventario read-only
+│   ├── i18n_check.py / asset_check.py  ← verifiche post-build
+│   ├── mulan-config.json          ← configurazione di default (fallback)
+│   ├── publish-strings.json       ← testi GDPR/cookie di Mobirise (comune)
+│   ├── no-translate-config.json / seo-config.json  ← default (fallback)
 │   ├── README-i18n.md             ← documentazione sintetica del pacchetto
 │   └── web/
 │       └── lang-select.js         ← selettore lingua (iniettato dalla build)
-├── timeline-images-en/            ← es. immagini in inglese (varianti)
 └── GUIDA-COMPLETA.md              ← questa guida
 ```
 
@@ -202,17 +214,23 @@ File **generati** (non modificarli a mano, tranne dove indicato):
 
 ### Passo 0 — Prepara la cartella di lavoro
 
-1. Clona o scarica il repo e apri un terminale nella sua cartella radice:
+1. Clona o scarica il repo del tool e apri un terminale **nella cartella
+   del tuo progetto** (quella con `project.mobirise`):
 
    ```bash
-   cd percorso/del/repo/Mobirise-EQA
+   cd C:\Dati\WebProjects\levocidiastarte\equal-arts.eu
    ```
 
-2. Verifica che ci siano `project.mobirise`, `mulan_translation_cache.json`
-   e `tools/mulan-config.json`.
+2. Se è un progetto nuovo, crea la configurazione per progetto (una
+   tantum, non sovrascrive ciò che esiste):
 
-3. Se il tuo progetto Mobirise aggiornato è altrove, copialo qui
-   sovrascrivendo `project.mobirise`.
+   ```bash
+   python C:\...\Mobirise-EQA\tools\mulan.py init-config
+   ```
+
+3. La cache delle traduzioni è globale (par. 9): alla prima esecuzione
+   viene creata in `~\.mulan\` e, se esiste una cache vecchia (repo o
+   progetto), ne viene migrato il contenuto automaticamente.
 
 4. Installa la dipendenza:
 
@@ -725,9 +743,13 @@ Note:
 
 ---
 
-## 9. Cache delle traduzioni
+## 9. Cache delle traduzioni (GLOBALE)
 
-`mulan_translation_cache.json`:
+La cache è **globale e condivisa tra tutti i progetti**: vive fuori dai
+repo e dalle cartelle progetto, in `~\.mulan\mulan_translation_cache.json`
+(es. `C:\Users\<tuonome>\.mulan\...`). Così la stessa frase si traduce
+**una volta sola** e la memoria serve a ogni sito; e il repo del tool non
+si sporca mai (i `git pull` non confliggono più).
 
 ```json
 {
@@ -736,17 +758,27 @@ Note:
 }
 ```
 
-- la chiave è il **testo sorgente** (non la chiave i18n): quindi lo stesso
-  testo riusato in 10 punti si traduce una volta sola;
+- la chiave è il **testo sorgente** (non la chiave i18n): lo stesso testo
+  riusato in 10 punti si traduce una volta sola;
 - `translate` la legge prima di chiamare qualunque motore e la aggiorna in
   modo atomico (mai cache corrotte a metà scrittura);
-- **correggere una traduzione**: modifica la voce in cache **e** in
-  `assets/i18n/<lang>.json`, poi rilancia la build (il build legge da
-  `translations.json`, quindi ricrea con `mulan.py translate`);
+- **le correzioni del singolo sito non si toccano**: vanno in
+  `translations.json` del progetto, che **vince sempre** sulla cache;
+  la cache viene consultata solo per i testi nuovi;
+- **correggere un testo in tutti i progetti** (refusi, nomi):
+  `python tools/fix-string.py "vecchio" "nuovo" --work <cartella>` —
+  corregge cache globale + progetto + i file i18n;
+- **migrazione automatica**: al primo avvio della versione nuova, se la
+  cache globale manca (o è più vecchia) viene copiata da quella
+  preesistente (progetto o repo): nessuna traduzione accumulata si perde;
+- **cache privata per un progetto** (es. cliente che chiede isolamento):
+  nel `mulan-config.json` del progetto metti `"CACHE_GLOBAL": false`
+  (cache nella cartella progetto) oppure
+  `"CACHE_FILE": "C:\percorso\cache.json"`;
 - **reset parziale**: cancella da cache solo le voci sbagliate e rilancia
   `translate` (le voci mancanti vengono ritradotte);
 - **reset totale**: rinomina il file (non cancellarlo: è il tuo asset più
-  prezioso dopo il progetto).
+  prezioso dopo i progetti).
 
 ---
 
@@ -1082,6 +1114,8 @@ lingua**: la cartella condivisa `output-multilingua\assets` basta.
 | Build: ricorsione infinita percorsi | `--out` dentro o uguale a `--site` | scegli `--out` fuori dalla cartella `--site` |
 | `Select-String` conta corrispondenze "sbagliate" | PowerShell cerca senza distinzione maiuscole/minuscole | aggiungi `-CaseSensitive` quando cerchi parole con maiuscole significative |
 | Cerco `rel="stylesheet"` e trovo 0 | BeautifulSoup riodina gli attributi (`rel` può venire prima di `href`) | cerca il valore (`stylesheet`), non la sequenza esatta degli attributi |
+| `git pull` bloccato da file modificati | vecchie versioni: i dati del sito stavano nel repo del tool | risolto: i dati vivono nella cartella progetto e la cache è globale (par. 9); per pull di sicurezza: `mulan_auto.py --self-update` |
+| Voglio tornare alla versione di prima della traduzione | le fasi modificano `translations.json` e i file i18n | snapshot automatici (par. 16): `git diff` / `git checkout -- <file>` / `git log --oneline` nella cartella progetto |
 | Modifiche a `project.mobirise` perse dopo `git pull` | Mobirise possiede la sua copia interna: il `.mobirise` è solo un esport | salva/chiudi Mobirise prima di fare pull; conflitti: backup → `git checkout -- <file>` → pull → riapplica |
 
 ---
@@ -1208,6 +1242,8 @@ Si apre una finestra (tkinter, incluso in Python: **zero dipendenze**):
    server e apre il sito), "Apri cartella risultato", "Termina processo".
 7. **? Aiuto**: riepilogo essenziale dei 6 passi in una finestra, più
    l'elenco dei file JSON che puoi correggere a mano.
+8. **⬆ Aggiorna il tool** (bottone giallo, appare solo se su GitHub ci
+   sono versioni più nuove): pull sicuro, senza toccare i progetti.
 
 Le impostazioni (cartella progetto, lingue, percorsi) vengono salvate in
 `~/.mulan_gui.json` e riproposte alla riapertura: la seconda volta la GUI
@@ -1228,6 +1264,16 @@ comandi**, un solo comando esegue tutte le fasi automatizzabili:
 # dalla cartella del progetto (accanto a project.mobirise e output/)
 python C:\...\Mobirise-EQA\tools\mulan_auto.py --base-url https://equal-arts.eu
 ```
+
+In più, automaticamente:
+
+- **snapshot di sicurezza** (git locale, nessun server): prima delle fasi
+  che modificano dati viene fatto un commit nella cartella del progetto
+  (`snapshot: pre-traduzione ...`). Per verificare che nulla si sia
+  rotto: `git diff`; per tornare indietro: `git checkout -- <file>`;
+  storico: `git log --oneline`. Disattivabili con `--no-snapshots`;
+- **controllo aggiornamenti del tool**: se su GitHub ci sono versioni
+  più nuove stampa un avviso (ma NON aggiorna mai da solo: tu decidi).
 
 Cosa fa, in ordine:
 
@@ -1254,7 +1300,22 @@ Opzioni utili:
 --skip-tag --skip-translate  # solo build + verifiche (dopo un Publish)
 --check-only               # solo verifiche
 --stop-after translate     # pausa per revisionare i .po (ti dice cosa fare)
+--no-snapshots             # niente commit locali di sicurezza
+--self-update              # aggiorna il tool (pull sicuro) e termina
 ```
+
+### 16.1 Aggiornare il tool (`--self-update`)
+
+```bash
+python C:\...\Mobirise-EQA\tools\mulan_auto.py --self-update
+```
+
+Pull **sicuro**: se nel repo del tool ci sono file modificati localmente,
+li mette in stash e ne fa una copia di sicurezza in `~\.mulan\tool-backup-...`,
+poi `git pull --ff-only` e infine ripristina le modifiche locali sopra la
+versione nuova (se non ci riesce, ti dice dove recuperarle). Non tocca mai
+le cartelle dei progetti. Nella GUI c'è il bottone giallo "⬆ Aggiorna il
+tool" che fa la stessa cosa.
 
 Codici di uscita (utili in script/CI): `0` = tutto ok; `1` = errore in
 una fase (es. manca la cartella `output/`); `2` = verifiche completate
@@ -1284,7 +1345,7 @@ comando); dopo ogni modifica rilancia la build (o `mulan_auto.py
 | `no-translate-config.json` | cartella progetto (fallback: repo) | termini mai tradotti (brand) | aggiungi il termine alla lista; la build blocca le traduzioni che lo perdono |
 | `seo-config.json` | cartella progetto (fallback: repo) | canonical, Open Graph, sitemap, JSON-LD | `site_name`, `og_image`, `locales`, `jsonld` |
 | `mulan-config.json` | cartella progetto (fallback: repo) | lingue, motori, cartelle immagini | `DEFAULT_LANG`, `LANGUAGES`, chiavi API; crealo con `mulan.py init-config` |
-| `mulan_translation_cache.json` | repo | cache delle traduzioni dei motori | di norma non si tocca; per correggere un testo usa `translations.json` (vince sempre) |
+| cache globale `~\.mulan\mulan_translation_cache.json` | profilo utente (TUTTI i progetti) | memoria dei motori: stessa frase tradotta una volta sola | di norma non si tocca; correzioni per progetto → `translations.json` (vince sempre); correzione per tutti i siti → `fix-string.py` (par. 9) |
 
 Per sostituire una parola in **tutti** i file (progetto, database, cache)
 esiste l'utilità pronta:

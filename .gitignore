@@ -4,3 +4,11 @@ project-mulan-working.mobirise
 translations.json
 i18n-report.txt
 assets/i18n/
+
+# DATI DEL SITO: appartengono alla cartella del progetto, non al tool.
+# Nel repo restano solo i default/example (tools/*.json) e le immagini
+# condivise. La cache delle traduzioni e' globale: ~/.mulan/
+project.mobirise
+*.mobirise
+mulan_translation_cache.json
+i18n-images.json

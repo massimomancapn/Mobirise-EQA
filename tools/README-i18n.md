@@ -35,16 +35,16 @@ File del pacchetto:
 | `tools/mulan.py` | processore unico: tag + traduzione (v10, unifica le versioni 7-9.5) + `init-config` per la config per progetto |
 | `mulan-config.json` | configurazione **del progetto** (lingue, motori, percorsi); fallback su `tools/mulan-config.json` — creala con `mulan.py init-config` |
 | `no-translate-config.json` | termini da NON tradurre (brand, partner) — per progetto, fallback in `tools/`; la build blocca le traduzioni che li perdono |
-| `mulan_translation_cache.json` | cache globale delle traduzioni (formato invariato) |
+| `~/.mulan/mulan_translation_cache.json` | cache GLOBALE delle traduzioni (formato invariato): condivisa tra tutti i progetti; migrazione automatica dalla vecchia posizione; cache privata per sito: `"CACHE_GLOBAL": false` nel mulan-config.json del progetto |
 | `tools/i18n_build.py` | post-produzione: HTML pubblicato → cartelle per lingua |
 | `tools/i18n_check.py` | verifica post-build: blocchi tradotti applicati/saltati/mancanti (guardia termini protetti inclusa) |
 | `tools/asset_check.py` | verifica post-build: CSS/JS/immagini risolti, `data-href` promossi, riferimenti esterni |
 | `tools/i18n_scan.py` | (opzionale) inventario read-only del project file |
 | `tools/i18n-images.json` | manifesto immagini con slot per lingua |
 | `tools/publish-strings.json` | testi GDPR/cookie generati da Mobirise al publish (banner, ACCEPT/REJECT, Terms/Privacy) — caricato in automatico da build e check |
-| `tools/mulan_auto.py` | automazione completa in un comando: tag → translate → build → verifiche (unico passo manuale: Publish da Mobirise) |
+| `tools/mulan_auto.py` | automazione completa in un comando: tag → translate → build → verifiche (unico passo manuale: Publish da Mobirise); snapshot git locali di sicurezza; avviso aggiornamenti tool + `--self-update` (pull sicuro) |
 | `tools/mulan_gui.py` | interfaccia grafica a 6 passi numerati, guida contestuale, Aiuto integrato, impostazioni salvate, anteprima nel browser |
-| `tools/fix-string.py` | sostituzione sicura di una parola in tutti i file (.mobirise, translations.json, cache, assets/i18n) a livello di byte |
+| `tools/fix-string.py` | sostituzione sicura di una parola in tutti i file (.mobirise, translations.json, cache GLOBALE, assets/i18n) a livello di byte |
 | `tools/web/lang-select.js` | selettore lingua + redirect prima visita + spunta sulla lingua corrente con colore adattivo (sostituisce i18n-hndl.js e lang-menu.js) |
 | `seo-config.json` | opzioni SEO della build (canonical, open graph, sitemap multilingua, robots.txt, JSON-LD) — per progetto, fallback in `tools/` |
 
@@ -59,7 +59,13 @@ python C:\...\Mobirise-EQA\tools\mulan_auto.py --base-url https://equal-arts.eu
 
 Esegue tag → translate → build → verifiche. L'unico passo manuale è il
 Publish di Mobirise, e serve solo se hai cambiato i contenuti nell'app
-(dettagli: `GUIDA-COMPLETA.md`, par. 16).
+(dettagli: `GUIDA-COMPLETA.md`, par. 16). In più, da solo:
+
+- **snapshot git locali** di sicurezza prima delle fasi che modificano
+  dati (verifica con `git diff`, rollback con `git checkout -- <file>`;
+  disattiva con `--no-snapshots`);
+- **controllo aggiornamenti del tool**: avviso se ci sono versioni nuove
+  (pull sicuro con `mulan_auto.py --self-update`, mai automatico).
 
 **Oppure con la GUI** (senza manuale: 6 passi numerati, guida contestuale,
 Aiuto integrato):
@@ -96,7 +102,7 @@ python tools/mulan.py tag
 python tools/mulan.py translate          # oppure: python tools/mulan.py all
 ```
 
-- **riusa `mulan_translation_cache.json`** (formato invariato:
+- **riusa la cache GLOBALE `~/.mulan/mulan_translation_cache.json`** (formato invariato:
   `{lingua: {testo_sorgente: traduzione}}`) → non si paga due volte lo
   stesso testo
 - output conservativo: le traduzioni già presenti in

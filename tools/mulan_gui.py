@@ -26,6 +26,7 @@ from tkinter import filedialog, messagebox, ttk
 TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
 MULAN = os.path.join(TOOL_DIR, "mulan.py")
 BUILDER = os.path.join(TOOL_DIR, "i18n_build.py")
+AUTO = os.path.join(TOOL_DIR, "mulan_auto.py")
 SETTINGS_FILE = os.path.join(os.path.expanduser("~"), ".mulan_gui.json")
 
 HELP_TEXT = """COME SI USA MULAN - I 6 PASSI (in ordine)
@@ -68,11 +69,26 @@ PASSO 6 - Anteprima
   tutto prima di caricarlo online (FTP).
 
 FILE CHE PUOI CORREGGERE A MANO (con qualsiasi editor):
-  - translations.json     il database delle traduzioni (source -> lingua)
-  - tools/publish-strings.json  i testi che Mobirise genera da solo
-                          (banner cookie, GDPR, bottoni)
-  - tools/no-translate-config.json  i termini da NON tradurre (brand)
-  - tools/seo-config.json le impostazioni SEO della build
+  - translations.json     il database delle traduzioni DEL PROGETTO
+                          (source -> lingua): qui le correzioni vincono
+                          sempre sulle traduzioni automatiche
+  - publish-strings.json  i testi che Mobirise genera da solo (banner
+                          cookie, GDPR, bottoni); per progetto oppure
+                          in tools/ (vale per tutti i siti)
+  - no-translate-config.json  i termini da NON tradurre (brand);
+                          per progetto, fallback su tools/
+  - seo-config.json       le impostazioni SEO della build
+  - mulan-config.json     lingue, motori, percorsi del progetto
+
+CACHE DELLE TRADUZIONI (automatica, non si tocca):
+  e' GLOBALE: ~/.mulan/mulan_translation_cache.json - la stessa frase
+  si traduce una volta sola e la memoria serve a tutti i progetti.
+  Le correzioni del singolo sito stanno in translations.json (vincono).
+
+AGGIORNAMENTI DEL TOOL:
+  se su GitHub ci sono versioni piu' nuove, appare un bottone giallo:
+  'Aggiorna il tool'. Fa un pull sicuro (backup + stash), senza toccare
+  i progetti. Da riga di comando: mulan_auto.py --self-update
 
 GUIDA COMPLETA: GUIDA-COMPLETA.md nella cartella del repository.
 """
@@ -107,7 +123,9 @@ class App:
         top.columnconfigure(0, weight=1)
         ttk.Label(top, text="1) Cartella del progetto (dove sta project.mobirise):"
                   ).grid(row=0, column=0, sticky="w")
-        ttk.Button(top, text="? Aiuto", command=self.show_help).grid(row=0, column=1, sticky="e")
+        self.btn_update = ttk.Button(top, text="", command=lambda: self.run_step("self-update"))
+        # appare solo se il tool ha aggiornamenti su GitHub
+        ttk.Button(top, text="? Aiuto", command=self.show_help).grid(row=0, column=2, sticky="e")
 
         row = 1
         self.v("cwd", os.getcwd())
@@ -193,6 +211,25 @@ class App:
         self.set_next_hint("start")
         root.after(150, self.pump)
         root.protocol("WM_DELETE_WINDOW", self.on_close)
+        # controllo aggiornamenti in background (mai bloccante, mai automatico)
+        threading.Thread(target=self._check_updates, daemon=True).start()
+
+    def _check_updates(self):
+        try:
+            from mulan_auto import check_tool_updates
+            behind = check_tool_updates()
+        except Exception:
+            return
+        if behind and behind > 0:
+            self.root.after(0, lambda: self._show_update_button(behind))
+
+    def _show_update_button(self, behind):
+        self.btn_update.config(
+            text=f"\u2b06 Aggiorna il tool ({behind})",
+            state="normal")
+        self.btn_update.grid(row=0, column=1, sticky="e", padx=(0, 6))
+        self.log(f"\n[info] il tool ha {behind} aggiornamento(i) su GitHub: "
+                 "premi 'Aggiorna il tool' per il pull sicuro.\n")
 
     # ---------------- campi / variabili ---------------------------------
     def v(self, key, default=None):
@@ -262,6 +299,9 @@ class App:
         if action == "import-po":
             files = self.v("po_files").get().split()
             return [py, mulan, "import-po"] + (files or ["po/it.po"]), cwd
+
+        if action == "self-update":
+            return [py, AUTO, "--self-update"], TOOL_DIR
 
         cmd = [py, mulan, action]
         if action == "translate":

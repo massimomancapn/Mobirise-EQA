@@ -10,9 +10,11 @@ non vengono toccate):
   1. tutti i *.mobirise nella cartella del repo e in --work (testo visibile);
   2. translations.json in --work (source + valori lingua; le chiavi sono
      minuscole e non vengono sfiorate);
-  3. mulan_translation_cache.json nel repo (chiavi e valori: cosi' le
-     traduzioni esistenti restano utilizzabili senza ritradurre a pagamento);
-  4. assets/i18n/*.json (solo i valori, le chiavi sono identificativi).
+  3. la cache GLOBALE ~/.mulan/mulan_translation_cache.json (chiavi e
+     valori: cosi' la correzione vale per TUTTI i progetti e non si
+     ritraduce a pagamento la stringa corretta);
+  4. eventuali cache locali (repo/progetto, se esistono ancora);
+  5. assets/i18n/*.json (solo i valori, le chiavi sono identificativi).
 
 La sostituzione avviene sul testo grezzo (formatting invariato, diff
 minimi) e dopo ogni scrittura il JSON viene ricaricato per verificarne
@@ -78,13 +80,24 @@ def main():
             print(f"  {p}: {n} sostituzioni (source + valori)")
         total += n
 
-    # 3) cache delle traduzioni (repo): chiavi e valori, cosi' non si
-    #    ritraduce a pagamento la stringa corretta
-    p = REPO / "mulan_translation_cache.json"
-    n = fix_text(p, args.old, args.new)
+    # 3) cache GLOBALE (~/.mulan): una correzione qui vale per tutti i progetti
+    global_cache = Path.home() / ".mulan" / "mulan_translation_cache.json"
+    n = fix_text(global_cache, args.old, args.new)
     if n:
-        print(f"  {p}: {n} sostituzioni (cache)")
+        print(f"  {global_cache}: {n} sostituzioni (cache globale)")
     total += n
+
+    # 3b) cache locali residue (repo o progetto), se esistono ancora
+    for d in (REPO, work):
+        if d is None or not d.is_dir():
+            continue
+        p = d / "mulan_translation_cache.json"
+        if p == global_cache:
+            continue
+        n = fix_text(p, args.old, args.new)
+        if n:
+            print(f"  {p}: {n} sostituzioni (cache locale)")
+        total += n
 
     # 4) file i18n di runtime (solo valori; chiavi minuscole intoccate)
     for d in (REPO, work):

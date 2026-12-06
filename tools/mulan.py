@@ -58,6 +58,7 @@ CONFIG = {
     'LANGUAGES': ['it', 'es', 'fr', 'de'],
     'ENABLE_TRANSLATIONS': True,
     'CACHE_FILE': 'mulan_translation_cache.json',
+    'CACHE_GLOBAL': True,
     'NO_TRANSLATE_CONFIG_FILE': 'no-translate-config.json',
     'ENGINE_ORDER': ['gemini', 'llama3', 'deepl', 'google', 'mock'],
     'ENGINE_ATTEMPTS': 2,
@@ -85,6 +86,52 @@ def find_config_file(name):
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
 
 
+def _resolve_global_cache(script_dir):
+    """Cache GLOBALE delle traduzioni (una sola, condivisa da tutti i
+    progetti: stessa frase = una sola voce, beneficio per ogni sito).
+
+    Se CACHE_GLOBAL e' true e CACHE_FILE non ha un percorso esplicito,
+    la cache vive in ~/.mulan/ (fuori da repo e progetti: cosi' il repo
+    del tool non si sporca mai e i pull non confliggono piu').
+
+    Migrazione automatica una tantum: se la cache globale manca (o e'
+    piu' vecchia) e esiste una copia nella cartella progetto, nel repo
+    o in tools/, viene copiata lì: nessuna traduzione accumulata si perde.
+
+    Per una cache PRIVATA di un singolo progetto: nel mulan-config.json
+    del progetto imposta "CACHE_GLOBAL": false (cache nella cartella
+    progetto) oppure "CACHE_FILE": "percorso/completo/cache.json"."""
+    if not CONFIG.get('CACHE_GLOBAL', True):
+        return
+    cf = CONFIG['CACHE_FILE']
+    if os.path.isabs(cf) or os.path.dirname(cf) not in ('', '.'):
+        return  # percorso esplicito: rispettato com'e'
+    global_dir = os.path.join(os.path.expanduser('~'), '.mulan')
+    try:
+        os.makedirs(global_dir, exist_ok=True)
+    except Exception:
+        return
+    global_path = os.path.join(global_dir, os.path.basename(cf))
+    if os.path.abspath(cf) == os.path.abspath(global_path):
+        return
+    gp_t = os.path.getmtime(global_path) if os.path.exists(global_path) else 0
+    candidates = (
+        os.path.join(os.getcwd(), os.path.basename(cf)),      # progetto
+        os.path.join(os.path.dirname(script_dir), os.path.basename(cf)),  # root repo
+        os.path.join(script_dir, os.path.basename(cf)),       # tools/
+    )
+    for cand in candidates:
+        if os.path.exists(cand) and os.path.getmtime(cand) > gp_t:
+            try:
+                shutil.copyfile(cand, global_path)
+                gp_t = os.path.getmtime(global_path)
+                print(f"[Mulan] Cache traduzioni migrata in {global_path}")
+                print(f"        (da {cand} - copia piu' recente; l'originale resta al suo posto)")
+            except Exception as e:
+                print(f"[Warning] migrazione cache verso {global_path} fallita: {e}")
+    CONFIG['CACHE_FILE'] = global_path
+
+
 def load_config(path='mulan-config.json'):
     script_cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), path)
     local_cfg = os.path.join(os.getcwd(), path)
@@ -105,6 +152,7 @@ def load_config(path='mulan-config.json'):
         print(f"[Warning] {path} non trovato: uso i valori predefiniti")
     CONFIG['GEMINI_API_KEY'] = os.environ.get('MULAN_GEMINI_API_KEY', CONFIG['GEMINI_API_KEY'])
     CONFIG['DEEPL_API_KEY'] = os.environ.get('MULAN_DEEPL_API_KEY', CONFIG['DEEPL_API_KEY'])
+    _resolve_global_cache(os.path.dirname(os.path.abspath(__file__)))
 
 
 def print_progress_bar(iteration, total, prefix='', suffix='', length=40):
@@ -824,6 +872,7 @@ def cmd_translate(extractor=None):
         extractor.execute_double_pass(data)
 
     languages = [l for l in CONFIG['LANGUAGES'] if l != CONFIG['DEFAULT_LANG']]
+    print(f"[Mulan] Cache traduzioni: {CONFIG['CACHE_FILE']}")
     cache = TranslationCache(CONFIG['CACHE_FILE'])
     translator = UniversalFailoverTranslationService(cache)
     total = len(extractor.translations_db)
@@ -915,6 +964,7 @@ def cmd_init_config():
         "IMAGE_VARIANTS_DIRS": CONFIG['IMAGE_VARIANTS_DIRS'],
         "FILE_VARIANTS_DIRS": CONFIG['FILE_VARIANTS_DIRS'],
         "AUTO_REDIRECT": CONFIG['AUTO_REDIRECT'],
+        "CACHE_GLOBAL": CONFIG.get('CACHE_GLOBAL', True),
     }
     local_cfg = os.path.join(os.getcwd(), 'mulan-config.json')
     if os.path.exists(local_cfg):

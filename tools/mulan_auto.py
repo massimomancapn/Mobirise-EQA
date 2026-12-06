@@ -46,6 +46,139 @@ ASSET_CHECK = os.path.join(TOOL_DIR, "asset_check.py")
 I18N_CHECK = os.path.join(TOOL_DIR, "i18n_check.py")
 
 BAR = "=" * 70
+DEVNULL = subprocess.DEVNULL
+
+
+# ---------------------------------------------------------------- git ----
+def repo_root():
+    """Root del repository del tool (risale da tools/), None se non c'e'."""
+    d = TOOL_DIR
+    for _ in range(4):
+        if os.path.isdir(os.path.join(d, ".git")):
+            return d
+        d = os.path.dirname(d)
+    return None
+
+
+def check_tool_updates(timeout=10):
+    """Quanti commit il tool e' in ritardo rispetto a origin/main.
+    Ritorna -1 se non determinabile (es. offline, git assente)."""
+    root = repo_root()
+    if not root:
+        return -1
+    try:
+        subprocess.run(["git", "-C", root, "fetch", "--quiet"],
+                       timeout=timeout, stdout=DEVNULL, stderr=DEVNULL)
+        r = subprocess.run(
+            ["git", "-C", root, "rev-list", "--count", "HEAD..origin/main"],
+            capture_output=True, text=True, timeout=timeout)
+        if r.returncode == 0:
+            return int((r.stdout or "0").strip() or 0)
+    except Exception:
+        pass
+    return -1
+
+
+def self_update():
+    """Aggiorna il tool con pull sicuro: backup dei file sporchi,
+    stash, pull --ff-only, ripristino. Non tocca MAI i progetti."""
+    root = repo_root()
+    if not root:
+        print("[ERRORE] non trovo il repository del tool (cartella .git)")
+        return 1
+    print(f"Aggiornamento del tool in {root}")
+
+    behind = check_tool_updates()
+    if behind == 0:
+        print("Già aggiornato: nessun commit nuovo su origin/main.")
+        return 0
+
+    dirty = []
+    r = subprocess.run(["git", "-C", root, "status", "--porcelain"],
+                       capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        dirty = [l[3:].strip() for l in r.stdout.splitlines() if l.strip()]
+
+    stashed = False
+    if dirty:
+        bdir = os.path.join(os.path.expanduser("~"), ".mulan",
+                            "tool-backup-" + time.strftime("%Y%m%d-%H%M%S"))
+        for rel in dirty:
+            src = os.path.join(root, rel)
+            dst = os.path.join(bdir, rel)
+            if os.path.isfile(src):
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(src, dst)
+        print(f"File locali modificati ({len(dirty)}): messi in stash + "
+              f"copia di sicurezza in {bdir}")
+        for rel in dirty:
+            print(f"  {rel}")
+        if subprocess.call(["git", "-C", root, "stash", "push", "-u", "-m",
+                            "mulan_auto self-update"],
+                           stdout=DEVNULL, stderr=DEVNULL) == 0:
+            stashed = True
+    else:
+        print("Repository pulito: nessun file locale da proteggere.")
+
+    rc = subprocess.call(["git", "-C", root, "pull", "--ff-only"])
+    if rc != 0:
+        print("[ERRORE] pull non riuscito: ripristino lo stato precedente.")
+        if stashed:
+            subprocess.call(["git", "-C", root, "stash", "pop"],
+                            stdout=DEVNULL, stderr=DEVNULL)
+        return rc
+
+    if stashed:
+        pop = subprocess.call(["git", "-C", root, "stash", "pop"],
+                              stdout=DEVNULL, stderr=DEVNULL)
+        if pop == 0:
+            print("Modifiche locali ripristinate sopra la nuova versione.")
+        else:
+            print("[AVVISO] le tue modifiche locali sono nello stash e nella")
+            print("copia di sicurezza: recupera/concata a mano con")
+            print(f"  git -C {root} stash list")
+            print(f"  git -C {root} stash show -p stash@{{0}}")
+    print("Aggiornamento completato.")
+    return 0
+
+
+def project_snapshot(work, label, quiet=False):
+    """Commit LOCALE nella cartella del progetto (nessun push, nessun
+    server): punto di ripristino prima delle fasi che modificano dati
+    (project-mulan.mobirise, translations.json, assets/i18n).
+    Non blocca mai il flusso se git non e' disponibile."""
+    try:
+        if not os.path.isdir(os.path.join(work, ".git")):
+            if subprocess.call(["git", "-C", work, "init", "-q"],
+                               stdout=DEVNULL, stderr=DEVNULL) != 0:
+                return False
+            gi = os.path.join(work, ".gitignore")
+            if not os.path.exists(gi):
+                with open(gi, "w", encoding="utf-8") as f:
+                    f.write("output/\noutput-multilingua/\n")
+        if subprocess.call(["git", "-C", work, "add", "-A"],
+                           stdout=DEVNULL, stderr=DEVNULL) != 0:
+            return False
+        r = subprocess.run(["git", "-C", work, "diff", "--cached", "--quiet"],
+                           stdout=DEVNULL, stderr=DEVNULL)
+        if r.returncode == 0:
+            if not quiet:
+                print(f"[snapshot] niente di nuovo da salvare ({label})")
+            return True
+        idargs = ["-c", "user.name=Mulan snapshot",
+                  "-c", "user.email=mulan@localhost",
+                  "-c", "commit.gpgsign=false"]
+        msg = f"snapshot: {label} ({time.strftime('%Y-%m-%d %H:%M')})"
+        if subprocess.call(["git", "-C", work] + idargs + ["commit", "-q", "-m", msg],
+                           stdout=DEVNULL, stderr=DEVNULL) != 0:
+            return False
+        if not quiet:
+            print(f"[snapshot] salvato: {msg}")
+            print("           (verifica diff: git diff; rollback: git checkout -- <file>; "
+                  "storico: git log --oneline)")
+        return True
+    except Exception:
+        return False
 
 
 def run(cmd, cwd, step):
@@ -61,16 +194,22 @@ def run(cmd, cwd, step):
 
 
 def languages_from_seo(work, explicit):
-    """Lingue per le verifiche: --langs vince, altrimenti seo-config.json."""
+    """Lingue per le verifiche: --langs vince, altrimenti seo-config.json
+    (prima quello del PROGETTO, poi tools/ come fallback)."""
     if explicit:
         return [l.strip() for l in explicit.split(",") if l.strip()]
-    seo = os.path.join(TOOL_DIR, "seo-config.json")
-    try:
-        with open(seo, encoding="utf-8") as f:
-            locales = json.load(f).get("locales", {})
-        return [l for l in locales if l != "en"]
-    except Exception:
-        return ["it", "es", "fr", "de"]
+    for cand in (os.path.join(work, "seo-config.json"),
+                 os.path.join(TOOL_DIR, "seo-config.json")):
+        if os.path.exists(cand):
+            try:
+                with open(cand, encoding="utf-8") as f:
+                    locales = json.load(f).get("locales", {})
+                langs = [l for l in locales if l != "en"]
+                if langs:
+                    return langs
+            except Exception:
+                pass
+    return ["it", "es", "fr", "de"]
 
 
 def pages_in(site_dir):
@@ -139,9 +278,16 @@ def main():
     ap.add_argument("--skip-checks", action="store_true", help="salta le verifiche finali")
     ap.add_argument("--check-only", action="store_true",
                     help="esegue solo le verifiche (equivale a tutti gli --skip-*)")
+    ap.add_argument("--no-snapshots", action="store_true",
+                    help="disattiva i commit locali di sicurezza nella cartella progetto")
+    ap.add_argument("--self-update", action="store_true",
+                    help="aggiorna il tool (pull sicuro: backup file sporchi + stash) e termina")
     ap.add_argument("--stop-after", choices=["tag", "translate", "build"],
                     help="si ferma dopo la fase indicata (es. per revisionare i .po)")
     args = ap.parse_args()
+
+    if args.self_update:
+        sys.exit(self_update())
 
     if args.check_only:
         args.skip_tag = args.skip_translate = args.skip_build = True
@@ -162,6 +308,20 @@ def main():
 
     langs = languages_from_seo(work, args.langs)
     rc = 0
+
+    # ---- avviso aggiornamenti del tool (mai automatico: tu decidi) ------
+    behind = check_tool_updates()
+    if behind > 0:
+        print(f"\n[AVVISO] il tool ha {behind} aggiornamento(i) su GitHub.")
+        print("  Aggiorna quando vuoi con:")
+        print(f"  python {sys.argv[0]} --self-update\n")
+
+    # ---- snapshot di sicurezza prima della prima fase che modifica dati -
+    if not args.no_snapshots:
+        snap_label = "pre-flusso"
+        if args.skip_tag:
+            snap_label = "pre-traduzione" if not args.skip_translate else "pre-build"
+        project_snapshot(work, snap_label)
 
     # ---- 1. tag --------------------------------------------------------
     if not args.skip_tag:
