@@ -605,31 +605,48 @@ etichette, screenshot).
    }
    ```
 
-2. Per ogni lingua serve un file con lo **stesso nome** dell'originale.
-   Due modi per dirglielo:
+2. Per ogni lingua serve un file con lo **stesso nome** dell'originale
+   (la lingua di partenza NON va configurata: usa l'immagine originale).
+   Il modo giusto per dirglielo è la **convenzione cartelle**:
 
-   **Automatico** — in `tools/mulan-config.json`:
+   **Automatico (consigliato)** — nel `mulan-config.json` della cartella
+   del progetto (fallback: `tools/mulan-config.json`):
 
    ```json
    "IMAGE_VARIANTS_DIRS": {
-     "en": "timeline-images-en",
-     "it": "timeline-images-it"
+     "it": "timeline-images-it",
+     "es": "timeline-images-es",
+     "fr": "timeline-images-fr"
    }
    ```
 
-   poi rilanci `mulan.py tag`: ogni `variants` si riempie da solo se il
-   file esiste in quella cartella.
+   poi metti la versione tradotta dell'immagine nella cartella della
+   lingua, **con lo stesso identico nome file** e rilanci `mulan.py tag`:
+   ogni `variants` si riempie da solo (nel log: `Inventario immagini
+   ... (N con varianti)`). Aggiungere un'immagine tradotta in futuro =
+   solo salvare il file nella cartella e rilanciare il flusso: **mai
+   editing manuale del JSON**.
 
-   **Manuale** — compila direttamente `variants` in `i18n-images.json`:
+   **Manuale (solo casi particolari)** — compila direttamente `variants`
+   in `i18n-images.json`:
 
    ```json
-   "variants": { "en": "timeline-images-en/eqarts-timeline-01-kickoff-1128x633.png" }
+   "variants": { "it": "timeline-images-it/eqarts-timeline-01-kickoff-1128x633.png" }
    ```
 
+   ⚠️ Attenzione: `i18n-images.json` viene **rigenerato** a ogni `tag` e
+   le modifiche manuali vengono perse: usalo solo per casi che la
+   convenzione cartelle non copre (es. file tradotto con nome diverso).
+
 3. Rilancia `mulan.py translate` (rigenera `translations.json`) e poi la
-   build: per ogni pagina di lingua, la variante viene **copiata** accanto
-   all'originale come `<nome>-<lingua>.<estensione>` e il tag `<img src>`
-   riscritto. Le lingue senza variante mostrano l'immagine di default.
+   build: per ogni pagina di lingua, la variante viene **copiata** nel
+   sito e il tag `<img src>` riscritto. Le lingue senza variante
+   mostrano l'immagine di default. Lo "scambio" al cambio lingua è
+   automatico: ogni pagina statica contiene già l'immagine della sua
+   lingua (nessun JavaScript).
+
+   Verifica: `Select-String -Path output-multilingua\it\index.html -Pattern "<nome-immagine>"`
+   — la pagina EN punta all'originale, quella IT alla variante.
 
 ### Convenzione per i nomi
 

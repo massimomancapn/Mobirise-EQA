@@ -123,17 +123,19 @@ python tools/mulan.py test-engines
 
 ## 3. Immagini localizzate
 
-In `mulan-config.json`:
+Nel `mulan-config.json` della cartella del progetto (fallback: `tools/`) —
+solo le lingue tradotte, NON la lingua di partenza:
 
 ```json
-"IMAGE_VARIANTS_DIRS": { "en": "timeline-images-en", "es": "timeline-images-es" }
+"IMAGE_VARIANTS_DIRS": { "it": "timeline-images-it", "es": "timeline-images-es" }
 ```
 
 Se in quella cartella esiste un file con lo **stesso nome** dell'immagine
 default, la variante viene precompilata automaticamente in
-`i18n-images.json`. Altrimenti compila a mano `variants` nel manifest.
-Il tuo generatore di immagini per lingua legge `i18n-images.json` (elenco
-nomi + lingue) e scrive i file dove serve.
+`i18n-images.json`: aggiungere una traduzione = salvare il file nella
+cartella della lingua e rilanciare il flusso, **senza editing manuale**.
+L'editing manuale di `variants` nel manifest è solo per casi particolari
+e viene perso al prossimo `tag`. Dettagli: `GUIDA-COMPLETA.md`, par. 7.
 
 ## 4. Build statica multilingua (dopo ogni Publish di Mobirise)
 
