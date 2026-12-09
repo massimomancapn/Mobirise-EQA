@@ -808,8 +808,12 @@ BRANDING_VER_RE = re.compile(r"\s*v\d+(\.\d+)+\s*,?\s*")
 # qualunque link verso i domini Mobirise (mobirise.com, mobiri.se)
 MOBIRISE_HREF_RE = re.compile(r"(?:https?://)?(?:www\.)?(?:mobirise\.com|mobiri\.se)\b", re.I)
 # testi promozionali dei link Mobirise nel footer ('Free AI Website Builder',
-# 'Drag and Drop Website Builder', 'No Code Website Builder', ...)
-PROMO_TEXT_RE = re.compile(r"\bweb\s*site\s+builder\b|\bsite\s+builder\b", re.I)
+# 'Drag and Drop Website Builder', 'No Code Website Builder',
+# 'AI Website Generator', ...): la regola e' generica, copre le varianti
+# che Mobirise puo' introdurre nelle versioni future
+PROMO_TEXT_RE = re.compile(
+    r"\bweb\s*site\s+(?:builder|generator|maker|creator)\b"
+    r"|\bsite\s+(?:builder|generator|maker|creator)\b", re.I)
 
 
 def strip_branding(soup):
