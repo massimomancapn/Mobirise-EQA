@@ -1131,7 +1131,7 @@ lingua**: la cartella condivisa `output-multilingua\assets` basta.
 | Un testo resta in inglese (es. "Equal Arts") | guardia dei termini protetti: la traduzione lo avrebbe alterato | comportamento corretto; per cambiare la lista: `tools/no-translate-config.json` (par. 17) |
 | Titoli senza la dimensione H1/H3 nelle pagine di lingua | versione vecchia della build (tag distrutti) | risolto: la sostituzione avviene dentro l'elemento foglia, i tag titolo sono preservati; `git pull` e rebuild |
 | Testo della timeline non tradotto | differenza di maiuscola tra pagina e database (es. "Kick-Off" vs "Kick-off") | risolto: il fallback è case-insensitive; se persiste, correggi `translations.json` (par. 17) |
-| Banner cookie / GDPR / ACCEPT non tradotti | testi generati da Mobirise al publish | gestiti da `tools/publish-strings.json`; se ne appare uno nuovo, aggiungilo lì (par. 17) |
+| Banner cookie / GDPR / ACCEPT non tradotti | testi generati da Mobirise al publish | gestiti dalla build in modo indipendente dalla versione: il popup viene individuato per STRUTTURA (id/classi/attributi con "cookie") e il testo cercato con corrispondenza esatta, normalizzata o pattern `re:`; se un testo resta senza traduzione la build lo SEGNALA nel log (`! testo popup cookie senza traduzione: ...`) e basta aggiungere la voce a `tools/publish-strings.json` (par. 17) |
 | Un nome proprio è scritto male ovunque (es. "Harriett") | refuso nel progetto Mobirise e nel database | `python tools/fix-string.py "Harriett" "Harriet" --work <cartella>`, poi Publish + rebuild |
 | La spunta sulla lingua scelta non si vede | colore simile allo sfondo | risolto in `lang-select.js` v1.3: colore calcolato dalla luminanza dello sfondo effettivo |
 | Build: `WinError 32` / `WinError 145` / "cartella occupata" | `http.server`, Esplora risorse o il client FTP tiene aperta `--out` | chiudi il processo (o ferma l'anteprima con Ctrl+C), poi rilancia; la build riprova da sola per 30s |
@@ -1366,7 +1366,7 @@ comando); dopo ogni modifica rilancia la build (o `mulan_auto.py
 | File | Dove | A cosa serve | Come intervenire |
 |---|---|---|---|
 | `translations.json` | cartella progetto | il database delle traduzioni (`source` → testo per lingua) | correggi il valore della lingua; le chiavi restano in inglese; mantieni il JSON valido |
-| `tools/publish-strings.json` | repo (override: cartella progetto) | testi GDPR/cookie che Mobirise genera al publish | aggiungi una voce con `source` esatto (o `"attr": "textfragment"` per i pezzi tra i link) e le 4 lingue |
+| `tools/publish-strings.json` | repo (override: cartella progetto) | testi GDPR/cookie che Mobirise genera al publish | aggiungi una voce con `source` esatto (o `"attr": "textfragment"` per i pezzi tra i link) e le 4 lingue; per una frase che cambia tra versioni di Mobirise usa un pattern: `"source": "re:This web\\s*(site|page) does not use any cookies?\\.?"` (espressione regolare, fullmatch sul testo) |
 | `no-translate-config.json` | cartella progetto (fallback: repo) | termini mai tradotti (brand) | aggiungi il termine alla lista; la build blocca le traduzioni che lo perdono |
 | `seo-config.json` | cartella progetto (fallback: repo) | canonical, Open Graph, sitemap, JSON-LD | `site_name`, `og_image`, `locales`, `jsonld` |
 | `mulan-config.json` | cartella progetto (fallback: repo) | lingue, motori, cartelle immagini | `DEFAULT_LANG`, `LANGUAGES`, chiavi API; crealo con `mulan.py init-config` |

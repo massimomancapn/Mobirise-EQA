@@ -270,6 +270,119 @@ def translate_text_fragments(soup, by_source, lang):
     return hits
 
 
+def _ci_norm(s):
+    """chiave di confronto permissiva: spazi collassati + casefold."""
+    return re.sub(r"\s+", " ", (s or "")).strip().casefold()
+
+
+def translate_cookie_dialog(soup, by_source, lang):
+    """Popup cookie di Mobirise, indipendente dalla versione dell'app.
+
+    Il rilevamento e' STRUTTURALE (id/classi/attributi contenenti
+    'cookie', stabili tra le versioni), non sul testo: la frase
+    inglese puo' cambiare tra una versione e l'altra (es. 'This web
+    site' -> 'This website'). Dopo la corrispondenza ESATTA si prova:
+      1. corrispondenza normalizzata (maiuscole/minuscole e spazi);
+      2. voci 'pattern' in publish-strings.json: source che inizia
+         con 're:' seguito da un'espressione regolare (fullmatch).
+    I testi del popup rimasti senza traduzione vengono SEGNALATI in
+    output (con suggerimento) invece di passare in silenzio.
+    Ritorna (sostituzioni, testi senza traduzione).
+    """
+    ci_index = {}
+    patterns = []
+    for e in by_source.values():
+        if not (isinstance(e, dict) and isinstance(e.get("source"), str)):
+            continue
+        if e.get("attr") not in ("text", "textfragment", None):
+            continue
+        if e["source"].startswith("re:"):
+            try:
+                patterns.append((re.compile(e["source"][3:]), e))
+            except re.error:
+                pass
+        else:
+            ci_index[_ci_norm(e["source"])] = e
+
+    def _match(text):
+        e = by_source.get(text) or ci_index.get(_ci_norm(text))
+        if isinstance(e, dict):
+            tr = e.get(lang)
+            if tr and translation_ok(e.get("source", text), tr):
+                return tr
+        for pat, e in patterns:
+            if pat.fullmatch(text.strip()):
+                tr = e.get(lang)
+                if tr and translation_ok(text, tr):
+                    return tr
+        return None
+
+    containers = []
+    seen = set()
+    for found in (soup.find_all(id=re.compile("cookie", re.I)),
+                  soup.find_all(class_=re.compile("cookie", re.I)),
+                  soup.find_all(attrs={"data-cookie-text": True})):
+        for el in found:
+            if id(el) not in seen:
+                seen.add(id(el))
+                containers.append(el)
+    if not containers:
+        return 0, []
+
+    hits = 0
+    unmatched = []
+    # i contenitori possono essere annidati (#cookie-dialog contiene
+    # .cookie-wrapper): si raccolgono i nodi di testo UNA volta sola,
+    # altrimenti i nodi gia' tradotti verrebbero riveriti e segnalati
+    # per errore come "senza traduzione"
+    nodes = []
+    seen_nodes = set()
+    for el in containers:
+        for node in el.find_all(string=True):
+            if id(node) not in seen_nodes:
+                seen_nodes.add(id(node))
+                nodes.append(node)
+    for node in nodes:
+        parent = node.parent
+        if parent is None or parent.name in ("script", "style"):
+            continue
+        txt = str(node)
+        if not txt.strip():
+            continue
+        tr = _match(txt)
+        if tr is not None:
+            node.replace_with(tr)
+            hits += 1
+        elif re.search(r"[A-Za-z]{3}", txt):
+            unmatched.append(txt.strip())
+
+    # attributi del cookie-alert (valori con HTML escapato): oltre alle
+    # sostituzioni esatte fatte da translate_text_fragments, qui valgono
+    # anche i pattern 're:' (re.sub) e il match normalizzato
+    for el in soup.find_all(attrs={"data-cookie-text": True}):
+        for attr in ("data-cookie-text", "data-cookie-textbutton",
+                     "data-cookie-rejecttext"):
+            val = el.get(attr)
+            if not val:
+                continue
+            new = val
+            for pat, e in patterns:
+                tr = e.get(lang)
+                if tr and translation_ok(val, tr):
+                    new = pat.sub(lambda _m: tr, new)
+            for s, e in by_source.items():
+                if (isinstance(s, str) and isinstance(e, dict)
+                        and e.get("attr") in ("text", "textfragment")
+                        and s in new):
+                    tr = e.get(lang)
+                    if tr and translation_ok(e.get("source", s), tr):
+                        new = new.replace(s, tr)
+            if new != val:
+                el[attr] = new
+                hits += 1
+    return hits, unmatched
+
+
 def translate_page_meta(soup, strings, lang, page_stem):
     tr = strings.get(f"pagetitle_{page_stem}", {}).get(lang)
     if tr and soup.title:
@@ -661,6 +774,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
             n0 = promote_deferred_assets(soup)
             nb = strip_branding(soup)
+            ncd, cookie_left = translate_cookie_dialog(soup, by_source, lang)
             n1 = translate_page(soup, strings, lang)
             n2 = translate_by_source(soup, by_source, lang, strings=strings)
             n2f = translate_text_fragments(soup, by_source, lang)
@@ -683,11 +797,16 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
                                        shared_assets)
             set_lang(soup, lang)
             target.write_text(str(soup), encoding="utf-8")
+            for t in cookie_left:
+                print(f"    ! testo popup cookie senza traduzione: {t!r}")
+                print("      -> aggiungi una voce a publish-strings.json "
+                      "(testo esatto o 're:' + espressione regolare)")
             print(f"  {lang}/{rel}: {n1} key replacements, {n2} fallback replacements, "
                   f"{n3} attribute replacements, {n4} file variants, "
                   f"{n5} asset refs relinked"
                   f"{f', {n0} deferred refs promoted' if n0 else ''}"
                   f"{f', {n2f} publish-strings' if n2f else ''}"
+                  f"{f', {ncd} cookie-dialog' if ncd else ''}"
                   f"{f', branding stripped' if nb else ''}"
                   f"{', lang-select injected' if injected else ''}")
         elif shared_assets and rel.parts[:1] == ("assets",):
