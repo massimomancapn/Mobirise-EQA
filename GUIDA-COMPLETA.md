@@ -79,15 +79,23 @@ Al Publish, Mobirise scrive nella cartella `output/`:
   automaticamente da `tools/publish-strings.json`, caricato dalla build:
   se Mobirise aggiunge un testo nuovo di questo tipo, aggiungi lì la
   voce con le 4 traduzioni (par. 17);
-- il footer "Site made with Mobirise ..." (resta in inglese: è la firma
-  dell'app).
+- il footer "Site made with Mobirise Website Builder v6.1.16,
+  https://mobirise.com" (la firma dell'app): **la build lo elimina
+  automaticamente da ogni pagina generata** — nel log compare
+  `branding stripped` per ogni pagina dove è stato rimosso. Non c'è
+  nulla da configurare: la frase non esiste nel `project.mobirise`, la
+  genera l'app al Publish, quindi viene tolta in uscita.
 
 ### 0.3 Cosa NON tocca la pipeline
 
 - il tuo `project.mobirise` (la taggatura produce una **copia**,
   `project-mulan.mobirise`: è quella da aprire in Mobirise);
 - la cartella `output/` pubblicata (viene solo letta);
-- gli script JS di Mobirise (countdown, formoid, ...) e le loro logiche.
+- gli script JS di Mobirise (countdown, formoid, ...) e le loro logiche;
+- la cartella `output/` nel senso della firma Mobirise: i file lì restano
+  come li ha scritti l'app (la build non li modifica), la firma viene
+  tolta solo dalle copie generate in `output-multilingua/`, che sono
+  quelle da mettere online.
 
 ---
 

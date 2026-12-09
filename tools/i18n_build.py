@@ -595,6 +595,58 @@ def inject_lang_select(soup):
     return True
 
 
+BRANDING_PHRASE = "Site made with Mobirise"
+BRANDING_RE = re.compile(r"Site made with\s+Mobirise")
+BRANDING_URL_RE = re.compile(r"https?://\S*mobirise\.com\S*")
+BRANDING_VER_RE = re.compile(r"\s*v\d+(\.\d+)+\s*,?\s*")
+
+
+def strip_branding(soup):
+    """Rimuove la firma 'Site made with Mobirise ... https://mobirise.com'
+    che Mobirise inietta al Publish (non esiste nel project.mobirise:
+    la genera l'app). La frase e' SPEZZATA su piu' nodi di testo
+    ("Site made with " + <a>Mobirise...</a> + " v6.1.16"), quindi si
+    lavora sul testo dell'elemento che la contiene:
+      - se l'elemento piu' interno non ha altri contenuti -> rimosso intero
+      - altrimenti si tolgono solo frase, link mobirise.com e url
+    Ritorna 1 se qualcosa e' stato rimosso."""
+    matches = [el for el in soup.find_all(True)
+               if BRANDING_RE.search(el.get_text())]
+    if not matches:
+        return 0
+    idset = {id(m) for m in matches}
+    # elementi piu' interni (nessun discendente che contiene la frase)
+    innermost_list = [el for el in matches
+                      if not any(id(d) in idset for d in el.find_all(True))]
+    for innermost in innermost_list:
+        own = innermost.get_text()
+        # residuo: tolgo i componenti della firma SENZA sovrapposizioni
+        # (prima l'URL, poi il testo del link, poi il prefisso, poi la versione)
+        residual = BRANDING_URL_RE.sub(" ", own)
+        for a in innermost.find_all("a", href=re.compile(r"mobirise\.com")):
+            residual = residual.replace(a.get_text(strip=True), "")
+        residual = re.sub(r"Site made with\s*", "", residual)
+        residual = BRANDING_VER_RE.sub(" ", residual)
+        residual = residual.strip(" ,.-")
+        if not residual:
+            innermost.decompose()
+        else:
+            # altri contenuti nell'elemento: si toglie solo la firma
+            for n2 in innermost.find_all(string=True):
+                txt = n2.string or ""
+                new = BRANDING_URL_RE.sub(" ", txt)
+                new = re.sub(r"\s*Site made with\s*$", "", new)
+                new = BRANDING_VER_RE.sub(" ", new)
+                if new != txt:
+                    if new.strip():
+                        n2.replace_with(new)
+                    else:
+                        n2.extract()
+            for a in innermost.find_all("a", href=re.compile(r"mobirise\.com")):
+                a.decompose()
+    return 1
+
+
 def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
                  shared_assets, lang_select=True, base_url="", default_lang="en",
                  languages=None, seo=None, file_variants=None, out_root=None):
@@ -608,6 +660,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
         if path.suffix == ".html":
             soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
             n0 = promote_deferred_assets(soup)
+            nb = strip_branding(soup)
             n1 = translate_page(soup, strings, lang)
             n2 = translate_by_source(soup, by_source, lang, strings=strings)
             n2f = translate_text_fragments(soup, by_source, lang)
@@ -635,6 +688,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
                   f"{n5} asset refs relinked"
                   f"{f', {n0} deferred refs promoted' if n0 else ''}"
                   f"{f', {n2f} publish-strings' if n2f else ''}"
+                  f"{f', branding stripped' if nb else ''}"
                   f"{', lang-select injected' if injected else ''}")
         elif shared_assets and rel.parts[:1] == ("assets",):
             continue  # shared, not duplicated
