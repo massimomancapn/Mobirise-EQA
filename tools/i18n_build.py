@@ -241,15 +241,21 @@ def translate_page(soup, strings, lang):
 
 
 def translate_attrs(soup, strings, lang):
+    """Traduce gli attributi marcati con data-i18n-<attributo>="<key>".
+    VALE PER QUALSIASI attributo (placeholder, alt, title, aria-label,
+    ma anche data-cookie-text e simili assegnati da tag_publish_strings):
+    un solo meccanismo uniforme."""
     hits = 0
     for el in soup.find_all(True):
-        for attr in I18N_ATTRS:
-            key = el.get(f"data-i18n-{attr}")
-            if not key:
+        for attr, key in list(el.attrs.items()):
+            if not isinstance(key, str) or not attr.startswith("data-i18n-"):
+                continue
+            target = attr[len("data-i18n-"):]
+            if not target:
                 continue
             tr = strings.get(key, {}).get(lang)
             if tr and translation_ok(strings.get(key, {}).get("source", ""), tr):
-                el[attr] = tr
+                el[target] = tr
                 hits += 1
     return hits
 
@@ -357,32 +363,36 @@ def translate_text_fragments(soup, by_source, lang):
     return hits
 
 
-def translate_cookie_dialog(soup, by_source, lang):
-    """Popup cookie di Mobirise, indipendente dalla versione dell'app.
+def tag_publish_strings(soup, by_source):
+    """UNIFICAZIONE VIA data-i18n: i testi generati da Mobirise al
+    publish (popup cookie, GDPR) non esistono nel project.mobirise,
+    quindi 'mulan.py tag' non puo' assegnargli una chiave. Questa fase
+    li TAGGA a build-time: assegna data-i18n="<key>" agli elementi e
+    data-i18n-<attributo>="<key>" agli attributi riconosciuti, con le
+    stesse regole di match usate ovunque (esatto -> normalizzato ->
+    pattern 're:' con fullmatch). La traduzione poi avviene con lo
+    STESSO meccanismo a chiavi di translate_page/translate_attrs:
+    nell'HTML finale ogni testo tradotto porta la sua chiave, quindi
+    si vede sempre 'quale chiave' ha prodotto quel testo.
 
-    Il rilevamento e' STRUTTURALE (id/classi/attributi contenenti
-    'cookie', stabili tra le versioni), non sul testo: la frase
-    inglese puo' cambiare tra una versione e l'altra (es. 'This web
-    site' -> 'This website'). Dopo la corrispondenza ESATTA si prova:
-      1. corrispondenza normalizzata (maiuscole, spazi e caratteri
-         tipografici: apostrofi curvi, nbsp, ...);
-      2. voci 'pattern' in publish-strings.json: source che inizia
-         con 're:' seguito da un'espressione regolare (fullmatch).
-    I testi del popup rimasti senza traduzione vengono SEGNALATI in
-    output (con suggerimento) invece di passare in silenzio.
-    Ritorna (sostituzioni, testi senza traduzione).
+    Le chiavi arrivano dal campo "key" delle voci di
+    publish-strings.json; le voci SENZA "key" restano sui fallback
+    precedenti (translate_by_source / translate_text_fragments).
+
+    Il popup cookie viene individuato per STRUTTURA (id/classi/
+    attributi contenenti 'cookie', stabili tra le versioni) e i suoi
+    testi rimasti senza corrispondenza vengono SEGNALATI in output.
+
+    Ritorna (chiavi assegnate, testi cookie senza corrispondenza).
     """
-    def _match(text):
+    def _match_raw(text):
+        """Voce corrispondente (con o senza key), o None."""
         e = by_source.get(text) or _norm_index(by_source).get(_norm_key(text))
         if isinstance(e, dict):
-            tr = e.get(lang)
-            if tr and translation_ok(e.get("source", text), tr):
-                return tr
+            return e
         for pat, e in _pattern_index(by_source):
             if pat.fullmatch(text.strip()):
-                tr = e.get(lang)
-                if tr and translation_ok(text, tr):
-                    return tr
+                return e
         return None
 
     containers = []
@@ -394,15 +404,13 @@ def translate_cookie_dialog(soup, by_source, lang):
             if id(el) not in seen:
                 seen.add(id(el))
                 containers.append(el)
-    if not containers:
-        return 0, []
 
-    hits = 0
+    ntag = 0
     unmatched = []
+
+    # --- 1) popup cookie: tag dei testi visibili (rilevamento strutturale)
     # i contenitori possono essere annidati (#cookie-dialog contiene
-    # .cookie-wrapper): si raccolgono i nodi di testo UNA volta sola,
-    # altrimenti i nodi gia' tradotti verrebbero riveriti e segnalati
-    # per errore come "senza traduzione"
+    # .cookie-wrapper): si raccolgono i nodi di testo UNA volta sola
     nodes = []
     seen_nodes = set()
     for el in containers:
@@ -417,38 +425,49 @@ def translate_cookie_dialog(soup, by_source, lang):
         txt = str(node)
         if not txt.strip():
             continue
-        tr = _match(txt)
-        if tr is not None:
-            node.replace_with(tr)
-            hits += 1
-        elif re.search(r"[A-Za-z]{3}", txt):
+        e = _match_raw(txt)
+        if e is not None and e.get("key") and e.get("attr") != "textfragment":
+            if not parent.get("data-i18n"):
+                parent["data-i18n"] = e["key"]
+                ntag += 1
+        elif e is None and re.search(r"[A-Za-z]{3}", txt):
             unmatched.append(txt.strip())
 
-    # attributi del cookie-alert (valori con HTML escapato): oltre alle
-    # sostituzioni esatte fatte da translate_text_fragments, qui valgono
-    # anche i pattern 're:' (re.sub) e il match normalizzato
+    # --- 2) attributi del popup cookie: data-i18n-<attributo>
+    # solo se il valore corrisponde INTERO (il valore con HTML escapato
+    # tipo '... <a href=...>cookie policy</a>.' resta al fallback a
+    # sottostringa di translate_text_fragments, che preserva i link)
     for el in soup.find_all(attrs={"data-cookie-text": True}):
         for attr in ("data-cookie-text", "data-cookie-textbutton",
                      "data-cookie-rejecttext"):
             val = el.get(attr)
-            if not val:
+            if not val or el.get(f"data-i18n-{attr}"):
                 continue
-            new = val
-            for pat, e in _pattern_index(by_source):
-                tr = e.get(lang)
-                if tr and translation_ok(val, tr):
-                    new = pat.sub(lambda _m: tr, new)
-            for s, e in by_source.items():
-                if (isinstance(s, str) and isinstance(e, dict)
-                        and e.get("attr") in ("text", "textfragment")
-                        and s in new):
-                    tr = e.get(lang)
-                    if tr and translation_ok(e.get("source", s), tr):
-                        new = new.replace(s, tr)
-            if new != val:
-                el[attr] = new
-                hits += 1
-    return hits, unmatched
+            e = _match_raw(val)
+            if e is not None and e.get("key") and e.get("attr") != "textfragment":
+                el[f"data-i18n-{attr}"] = e["key"]
+                ntag += 1
+
+    # --- 3) voci 'text' di publish-strings su QUALSIASI elemento della
+    # pagina (GDPR newsletter, link Privacy Policy, ...): stesso tag,
+    # stessa traduzione via chiavi. Vince l'elemento piu' interno.
+    for el in soup.find_all(True):
+        if el.name in ("script", "style", "html", "head", "body",
+                       "title", "img"):
+            continue
+        if el.get("data-i18n"):
+            continue
+        t = text_of(el)
+        if not t:
+            continue
+        if any(text_of(d) == t for d in el.find_all(True)):
+            continue  # vince il discendente con lo stesso testo
+        e = _match_raw(t)
+        if e is not None and e.get("key") and e.get("attr") != "textfragment":
+            el["data-i18n"] = e["key"]
+            ntag += 1
+
+    return ntag, unmatched
 
 
 def translate_page_meta(soup, strings, lang, page_stem):
@@ -842,7 +861,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
             n0 = promote_deferred_assets(soup)
             nb = strip_branding(soup)
-            ncd, cookie_left = translate_cookie_dialog(soup, by_source, lang)
+            ntag, cookie_left = tag_publish_strings(soup, by_source)
             n1 = translate_page(soup, strings, lang)
             n2 = translate_by_source(soup, by_source, lang, strings=strings)
             n2f = translate_text_fragments(soup, by_source, lang)
@@ -868,13 +887,14 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             for t in cookie_left:
                 print(f"    ! testo popup cookie senza traduzione: {t!r}")
                 print("      -> aggiungi una voce a publish-strings.json "
-                      "(testo esatto o 're:' + espressione regolare)")
+                      "(con 'key' per il percorso a chiavi data-i18n, "
+                      "testo esatto o 're:' + espressione regolare)")
             print(f"  {lang}/{rel}: {n1} key replacements, {n2} fallback replacements, "
                   f"{n3} attribute replacements, {n4} file variants, "
                   f"{n5} asset refs relinked"
                   f"{f', {n0} deferred refs promoted' if n0 else ''}"
                   f"{f', {n2f} publish-strings' if n2f else ''}"
-                  f"{f', {ncd} cookie-dialog' if ncd else ''}"
+                  f"{f', {ntag} publish keys' if ntag else ''}"
                   f"{f', branding stripped' if nb else ''}"
                   f"{', lang-select injected' if injected else ''}")
         elif shared_assets and rel.parts[:1] == ("assets",):
@@ -958,6 +978,12 @@ def main():
             pub_strings = []
         for v in pub_strings:
             if isinstance(v, dict) and v.get("source"):
+                # unificazione data-i18n: le voci con "key" entrano ANCHE
+                # nel database delle chiavi, cosi' translate_page e
+                # translate_attrs le traducono con lo stesso meccanismo
+                # dei testi taggati nel progetto
+                if v.get("key"):
+                    strings.setdefault(v["key"], v)
                 key = v["source"] if v.get("attr") == "textfragment" \
                     else normalize(v["source"])
                 by_source[key] = v

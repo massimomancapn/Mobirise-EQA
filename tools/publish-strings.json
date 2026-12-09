@@ -7,7 +7,8 @@
       "it": "Continuando accetti i nostri ",
       "es": "Al continuar, aceptas nuestros ",
       "fr": "En continuant, vous acceptez nos ",
-      "de": "Mit der Nutzung akzeptieren Sie unsere "
+      "de": "Mit der Nutzung akzeptieren Sie unsere ",
+      "key": "mobirise_gdpr_intro"
     },
     {
       "source": " and ",
@@ -15,7 +16,8 @@
       "it": " e ",
       "es": " y ",
       "fr": " et ",
-      "de": " und "
+      "de": " und ",
+      "key": "mobirise_gdpr_and"
     },
     {
       "source": "Terms of Service",
@@ -23,7 +25,8 @@
       "it": "Termini di servizio",
       "es": "Términos del servicio",
       "fr": "Conditions d'utilisation",
-      "de": "Nutzungsbedingungen"
+      "de": "Nutzungsbedingungen",
+      "key": "mobirise_gdpr_terms"
     },
     {
       "source": "Privacy Policy",
@@ -31,7 +34,8 @@
       "it": "Informativa sulla privacy",
       "es": "Política de privacidad",
       "fr": "Politique de confidentialité",
-      "de": "Datenschutzerklärung"
+      "de": "Datenschutzerklärung",
+      "key": "mobirise_gdpr_privacy"
     },
     {
       "source": "This web site does not use any cookie as specified in the ",
@@ -39,7 +43,8 @@
       "it": "Questo sito web non utilizza cookie come specificato nella ",
       "es": "Este sitio web no utiliza cookies, como se especifica en la ",
       "fr": "Ce site web n'utilise aucun cookie, comme indiqué dans la ",
-      "de": "Diese Website verwendet keine Cookies. Details in der "
+      "de": "Diese Website verwendet keine Cookies. Details in der ",
+      "key": "mobirise_cookie_note_specified"
     },
     {
       "source": "cookie policy",
@@ -47,7 +52,8 @@
       "it": "informativa sui cookie",
       "es": "política de cookies",
       "fr": "politique relative aux cookies",
-      "de": "Cookie-Richtlinie"
+      "de": "Cookie-Richtlinie",
+      "key": "mobirise_cookie_policy"
     },
     {
       "source": "re:This web\\s*(site|page) does not use any cookies?\\.?",
@@ -55,7 +61,8 @@
       "it": "Questo sito web non utilizza cookie.",
       "es": "Este sitio web no utiliza cookies.",
       "fr": "Ce site web n'utilise aucun cookie.",
-      "de": "Diese Webseite verwendet keine Cookies."
+      "de": "Diese Webseite verwendet keine Cookies.",
+      "key": "mobirise_cookie_note"
     },
     {
       "source": "This website does not use any cookie.",
@@ -63,7 +70,8 @@
       "it": "Questo sito web non utilizza cookie.",
       "es": "Este sitio web no utiliza cookies.",
       "fr": "Ce site web n'utilise aucun cookie.",
-      "de": "Diese Webseite verwendet keine Cookies."
+      "de": "Diese Webseite verwendet keine Cookies.",
+      "key": "mobirise_cookie_note"
     },
     {
       "source": "This web page does not use any cookie.",
@@ -71,7 +79,8 @@
       "it": "Questa pagina web non utilizza cookie.",
       "es": "Esta página web no utiliza cookies.",
       "fr": "Cette page web n'utilise aucun cookie.",
-      "de": "Diese Webseite verwendet keine Cookies."
+      "de": "Diese Webseite verwendet keine Cookies.",
+      "key": "mobirise_cookie_note_page"
     },
     {
       "source": "ACCEPT",
@@ -79,7 +88,8 @@
       "it": "ACCETTO",
       "es": "ACEPTAR",
       "fr": "ACCEPTER",
-      "de": "AKZEPTIEREN"
+      "de": "AKZEPTIEREN",
+      "key": "mobirise_cookie_accept"
     },
     {
       "source": "REJECT",
@@ -87,7 +97,8 @@
       "it": "RIFIUTA",
       "es": "RECHAZAR",
       "fr": "REFUSER",
-      "de": "ABLEHNEN"
+      "de": "ABLEHNEN",
+      "key": "mobirise_cookie_reject"
     },
     {
       "source": "GOT IT",
@@ -95,7 +106,8 @@
       "it": "HO CAPITO",
       "es": "ENTENDIDO",
       "fr": "J'AI COMPRIS",
-      "de": "VERSTANDEN"
+      "de": "VERSTANDEN",
+      "key": "mobirise_cookie_gotit"
     }
   ]
 }
