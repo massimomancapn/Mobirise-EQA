@@ -112,6 +112,16 @@ def _leaf_with_text(el):
     return not any(_has_text(d) for d in el.find_all(True))
 
 
+# controlli di form: non devono MAI essere distrutti o spostati dalla
+# traduzione (un contenitore taggato/matchato per errore non puo'
+# cancellare la textbox, il bottone o il checkbox del form)
+_FORM_CONTROLS = ("input", "select", "textarea")
+
+
+def _contains_form_control(el):
+    return el.find(_FORM_CONTROLS) is not None
+
+
 def _ci_index(by_source):
     """Indice case-insensitive del fallback, costruito una sola volta e
     memoizzato dentro il dict stesso (chiave non-stringa)."""
@@ -208,14 +218,21 @@ def replace_element_text(el, translation):
     if len(text_elems) > 1:
         # struttura complessa (piu' frammenti): pulizia totale per evitare
         # duplicati del testo originale accanto alla traduzione
+        # MAI se dentro ci sono controlli di form (input/select/textarea):
+        # la pulizia totale cancellerebbe textbox/bottone/checkbox
+        if _contains_form_control(el):
+            return
         for child in list(el.children):
             child.extract()
         el.append(translation)
         return
     # 3) rimuove gli orfani senza testo (es. <br> o span vuoti rimasti
     #    all'inizio: creano una riga vuota e aumentano la distanza titolo/testo)
+    #    MAI i contenitori di controlli di form (la <div> della textbox:
+    #    rimuoverla farebbe sparire la casella di testo)
     for child in list(el.children):
-        if not isinstance(child, str) and not _has_text(child):
+        if (not isinstance(child, str) and not _has_text(child)
+                and not (hasattr(child, "find") and _contains_form_control(child))):
             child.extract()
     if text_elems:
         # unico contenitore di formattazione (es. <h4><b>Titolo</b></h4>):
@@ -271,6 +288,11 @@ def translate_by_source(soup, by_source, lang, strings=None):
         # i <link> CSS e i <meta> della pagina (bug della grafica sparita)
         k = el.get("data-i18n")
         if k and k in strings:
+            continue
+        # mai tradurre elementi che CONTENGONO controlli di form:
+        # replace_element_text e' pensato per il testo puro, un contenitore
+        # taggato/matchato per errore cancellerebbe la textbox/il bottone
+        if _contains_form_control(el):
             continue
         t = text_of(el)
         if not t:
