@@ -50,6 +50,14 @@
       "de": "Cookie-Richtlinie"
     },
     {
+      "source": "This website does not use any cookie.",
+      "attr": "text",
+      "it": "Questo sito web non utilizza cookie.",
+      "es": "Este sitio web no utiliza cookies.",
+      "fr": "Ce site web n'utilise aucun cookie.",
+      "de": "Diese Webseite verwendet keine Cookies."
+    },
+    {
       "source": "This web page does not use any cookie.",
       "attr": "text",
       "it": "Questa pagina web non utilizza cookie.",
