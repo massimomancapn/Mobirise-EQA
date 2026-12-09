@@ -1,0 +1,2390 @@
+<!-- Equal Arts - WP3 Unit 1 - LVDA VET Assessment Hub block (Mobirise custom HTML block, en-GB) -->
+<div class="ea-wp3-tool">
+<style>
+/* ==========================================================================
+       BLOCCO VARIABILI CSS (:root) — PERSONALIZZAZIONE IMMEDIATA
+       Modifica questi token per adattare font, palette colori, sfondi, bordi,
+       badge di stato e comportamento della barra sticky in tutto l'applicativo.
+       ========================================================================== */.ea-wp3-tool{
+      color-scheme: light;
+
+      /* --- Equal Arts site palette (equal-arts.eu - Mobirise theme) --- */
+      --font-headline: 'Jost', sans-serif;
+      --font-body: 'Work Sans', sans-serif;
+      --font-label: 'Work Sans', sans-serif;
+      --font-primary: var(--font-body);
+      --font-heading: var(--font-headline);
+      --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+
+      --background: #ffffff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f6f3e9;
+      --surface-container-high: #fdf3cf;
+      --on-surface: #232323;
+      --on-surface-variant: #55565a;
+
+      --primary: #9b7a07;
+      --on-primary: #fffdf8;
+      --primary-container: #fdf3cf;
+      --on-primary-container: #483903;
+
+      --secondary: #2a747e;
+      --on-secondary: #ffffff;
+      --secondary-container: #e7f4f6;
+      --tertiary: #9b7a07;
+
+      --error: #9b2c2c;
+      --on-error: #ffffff;
+      --error-container: #f9ebeb;
+      --error-bg: #faeaea;
+      --error-border: #d99b9b;
+      --positive: #2a747e;
+      --positive-bg: #e7f4f6;
+      --positive-border: #74c4cf;
+      --warning: #9b7a07;
+      --warning-bg: #fdf3cf;
+      --warning-border: #d8c68a;
+
+      --outline: #d8c68a;
+      --outline-variant: #ece7d2;
+      --focus: #6592e6;
+
+      --badge-pending-bg: var(--surface-container);
+      --badge-pending-text: var(--on-surface-variant);
+      --badge-pending-border: var(--outline-variant);
+      --badge-ready-bg: var(--warning-bg);
+      --badge-ready-text: var(--warning);
+      --badge-ready-border: var(--warning-border);
+      --badge-issued-bg: var(--positive-bg);
+      --badge-issued-text: var(--positive);
+      --badge-issued-border: var(--positive-border);
+      --badge-sandbox-bg: #313131;
+      --badge-sandbox-text: #fffdf8;
+
+      --sticky-bg: var(--surface-container-low);
+      --sticky-text: var(--on-surface);
+      --sticky-border: 2px solid var(--outline);
+      --sticky-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 12%, transparent);
+      --sticky-z-index: 50;
+
+      --data-1: #313131;
+      --data-2: #9b7a07;
+      --data-3: #2a747e;
+      --data-4: #6592e6;
+      --data-context: #ece7d2;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.125rem;
+      --brass-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      --display-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.6rem);
+      --headline-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.6rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(1rem, 0.95rem + 0.2vw, 1.1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }/* ==========================================================================
+       BASE RESET & LAYOUT STRUTTURALE
+       ========================================================================== */.ea-wp3-tool *,
+.ea-wp3-tool *::before,
+.ea-wp3-tool *::after{
+      box-sizing: border-box;
+    }.ea-wp3-tool,
+.ea-wp3-tool{
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-primary);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }.ea-wp3-tool header{
+      position: static !important;
+    }.ea-wp3-tool button,
+.ea-wp3-tool input,
+.ea-wp3-tool select,
+.ea-wp3-tool textarea{
+      font-family: inherit;
+    }.ea-wp3-tool a{
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-color: var(--outline);
+      text-underline-offset: 3px;
+      transition: text-decoration-thickness var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool a:hover{
+      text-decoration-thickness: 2px;
+    }.ea-wp3-tool :focus-visible{
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }/* ==========================================================================
+       HEADER PRINCIPALE (Charter Navy Title Band)
+       ========================================================================== */.ea-wp3-tool .title-band{
+      background: var(--primary);
+      color: var(--on-primary);
+      border-bottom: 3px solid var(--outline);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+    }.ea-wp3-tool .title-band-inner{
+      max-width: 1200px;
+      margin: 0 auto;
+    }.ea-wp3-tool .kicker{
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--outline) 78%, var(--on-primary));
+      margin: 0 0 var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .title-band h1{
+      font-family: var(--font-heading);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--on-primary);
+      margin: 0 0 var(--space-sm);
+      max-width: 34ch;
+    }.ea-wp3-tool .title-band .lede{
+      font-size: var(--subhead-size);
+      color: color-mix(in srgb, var(--on-primary) 84%, var(--primary));
+      max-width: 72ch;
+      margin: 0 0 var(--space-lg);
+      line-height: 1.5;
+    }.ea-wp3-tool .header-meta-strip{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      border-top: 1px solid color-mix(in srgb, var(--outline) 45%, transparent);
+      padding-top: var(--space-md);
+    }.ea-wp3-tool .header-meta-item{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }.ea-wp3-tool .header-meta-label{
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: color-mix(in srgb, var(--outline) 78%, var(--on-primary));
+    }.ea-wp3-tool .header-meta-value{
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--on-primary);
+    }/* ==========================================================================
+       HEADER STICKY ANCORATO (Barra di Stato Permanente nello Scroll)
+       ========================================================================== */.ea-wp3-tool .sticky-status-bar{
+      position: sticky;
+      top: 0;
+      z-index: var(--sticky-z-index);
+      background: var(--sticky-bg);
+      color: var(--sticky-text);
+      border-bottom: var(--sticky-border);
+      box-shadow: var(--sticky-shadow);
+      padding: var(--space-sm) var(--space-lg);
+    }.ea-wp3-tool .sticky-inner{
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }.ea-wp3-tool .sticky-status-group{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      min-width: 0;
+    }.ea-wp3-tool .status-metric{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }.ea-wp3-tool .status-metric-label{
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }.ea-wp3-tool .status-metric-value{
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 24ch;
+    }.ea-wp3-tool .progress-track{
+      width: 110px;
+      height: 6px;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      margin-top: 2px;
+    }.ea-wp3-tool .progress-fill{
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }.ea-wp3-tool .progress-fill.is-passed{
+      background: var(--positive);
+    }.ea-wp3-tool .progress-fill.is-failed{
+      background: var(--error);
+    }.ea-wp3-tool .status-badge{
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.3rem 0.65rem;
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }.ea-wp3-tool .status-badge.status-pending{
+      background: var(--badge-pending-bg);
+      color: var(--badge-pending-text);
+      border-color: var(--badge-pending-border);
+    }.ea-wp3-tool .status-badge.status-ready{
+      background: var(--badge-ready-bg);
+      color: var(--badge-ready-text);
+      border-color: var(--badge-ready-border);
+    }.ea-wp3-tool .status-badge.status-issued{
+      background: var(--badge-issued-bg);
+      color: var(--badge-issued-text);
+      border-color: var(--badge-issued-border);
+    }.ea-wp3-tool .sticky-nav-actions{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .quick-nav{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .quick-nav a{
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      padding: 0.35rem 0.5rem;
+      border-bottom: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool .quick-nav a:hover{
+      color: var(--primary);
+      border-bottom-color: var(--outline);
+    }/* ==========================================================================
+       CONTENITORE PRINCIPALE (.page-grid)
+       ========================================================================== */.ea-wp3-tool .page-grid{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+    }.ea-wp3-tool .page-grid *{
+      min-width: 0;
+    }/* ==========================================================================
+       PULSANTI E CONTROLLI INTERATTIVI (8 stati gestiti, target >= 44px)
+       ========================================================================== */.ea-wp3-tool .btn{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.625rem 1.15rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool .btn:active:not(:disabled){
+      transform: translateY(1px);
+    }.ea-wp3-tool .btn:disabled{
+      opacity: 0.52;
+      cursor: not-allowed;
+    }.ea-wp3-tool .btn-primary{
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }.ea-wp3-tool .btn-primary:hover:not(:disabled){
+      background: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+    }.ea-wp3-tool .btn-secondary{
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }.ea-wp3-tool .btn-secondary:hover:not(:disabled){
+      background: var(--primary-container);
+    }.ea-wp3-tool .btn-positive{
+      background: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+    }.ea-wp3-tool .btn-positive:hover:not(:disabled){
+      background: color-mix(in srgb, var(--secondary) 85%, var(--primary));
+    }.ea-wp3-tool .btn-warning{
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }.ea-wp3-tool .btn-warning:hover:not(:disabled){
+      background: color-mix(in srgb, var(--warning-bg) 80%, var(--outline));
+    }.ea-wp3-tool .btn-sandbox-toggle{
+      min-height: 38px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.78rem;
+      background: var(--badge-sandbox-bg);
+      color: var(--badge-sandbox-text);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+    }.ea-wp3-tool .btn-sandbox-toggle:hover{
+      background: var(--primary);
+    }.ea-wp3-tool .btn-sandbox-toggle[aria-expanded="true"]{
+      box-shadow: 0 0 0 2px var(--outline);
+    }/* ==========================================================================
+       MODALITÀ TEST / DEVELOPER SANDBOX PANEL
+       ========================================================================== */.ea-wp3-tool .sandbox-panel{
+      background: var(--surface-container-low);
+      border: 2px solid var(--primary);
+      border-top: 4px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--leaf-underline);
+    }.ea-wp3-tool .sandbox-panel[hidden]{
+      display: none;
+    }.ea-wp3-tool .sandbox-header{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+    }.ea-wp3-tool .sandbox-tag{
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.15rem 0.5rem;
+      background: var(--badge-sandbox-bg);
+      color: var(--badge-sandbox-text);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-xs);
+    }.ea-wp3-tool .sandbox-header h2{
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+      color: var(--primary);
+    }.ea-wp3-tool .sandbox-desc{
+      margin: var(--space-xs) 0 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      max-width: 70ch;
+    }.ea-wp3-tool .sandbox-actions{
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }.ea-wp3-tool .sandbox-telemetry{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+    }.ea-wp3-tool .telemetry-item{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }.ea-wp3-tool .telemetry-label{
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }.ea-wp3-tool .telemetry-val{
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      word-break: break-all;
+    }/* ==========================================================================
+       SEZIONI EDITORIALI & INTESTAZIONI CHARTER
+       ========================================================================== */.ea-wp3-tool .section-block{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }.ea-wp3-tool .section-head{
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }.ea-wp3-tool .section-kicker{
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs);
+    }.ea-wp3-tool .section-head h2{
+      font-family: var(--font-heading);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }.ea-wp3-tool .section-sub{
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      font-size: 0.9375rem;
+    }.ea-wp3-tool .figure-card{
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-left: var(--hairline);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }/* ==========================================================================
+       SEZIONE 1: IDENTIFICAZIONE DISCENTE & API.PHP
+       ========================================================================== */.ea-wp3-tool .identity-grid{
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }.ea-wp3-tool .form-row-grid{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }.ea-wp3-tool .field-group{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }.ea-wp3-tool .field-label{
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }.ea-wp3-tool .field-input,
+.ea-wp3-tool .field-textarea{
+      width: 100%;
+      min-height: 44px;
+      padding: 0.6rem 0.75rem;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool .field-input:focus,
+.ea-wp3-tool .field-textarea:focus{
+      border-color: var(--primary);
+      outline: 2px solid var(--primary-container);
+      outline-offset: 0;
+    }.ea-wp3-tool .field-input:disabled,
+.ea-wp3-tool .field-textarea:disabled{
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+    }.ea-wp3-tool .field-textarea{
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.5;
+    }.ea-wp3-tool .hash-box{
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }.ea-wp3-tool .hash-value{
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--primary);
+      word-break: break-all;
+    }.ea-wp3-tool .api-status-list{
+      list-style: none;
+      padding: 0;
+      margin: var(--space-md) 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .api-status-row{
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+      font-size: 0.875rem;
+    }.ea-wp3-tool .api-status-row span:first-child{
+      color: var(--on-surface-variant);
+    }.ea-wp3-tool .api-status-row code{
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--primary);
+      background: var(--background);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--rounded);
+    }.ea-wp3-tool details.payload-details{
+      margin-top: var(--space-md);
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+    }.ea-wp3-tool details.payload-details summary{
+      cursor: pointer;
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      padding: var(--space-xs) 0;
+    }.ea-wp3-tool .payload-pre{
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-sm);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0 0;
+      border-radius: var(--rounded);
+    }/* ==========================================================================
+       SEZIONE 2: QUIZ VET 10 DOMANDE
+       ========================================================================== */.ea-wp3-tool .banner-callout{
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+      border: 1px solid var(--outline-variant);
+      border-left-width: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .banner-callout[hidden]{
+      display: none;
+    }.ea-wp3-tool .banner-callout.is-positive{
+      background: var(--positive-bg);
+      border-color: var(--positive-border);
+      border-left-color: var(--positive);
+    }.ea-wp3-tool .banner-callout.is-warning{
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      border-left-color: var(--warning);
+    }.ea-wp3-tool .banner-callout.is-error{
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      border-left-color: var(--error);
+    }.ea-wp3-tool .banner-title{
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+      color: var(--on-surface);
+    }.ea-wp3-tool .quiz-list{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }.ea-wp3-tool .question-card{
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool .question-card.is-correct-card{
+      border-top-color: var(--positive);
+    }.ea-wp3-tool .question-card.is-wrong-card{
+      border-top-color: var(--error);
+    }.ea-wp3-tool .question-top{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }.ea-wp3-tool .q-num{
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-primary);
+      background: var(--primary);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+    }.ea-wp3-tool .q-pillar{
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      border: 1px solid var(--outline);
+      padding: 0.12rem 0.5rem;
+      border-radius: var(--rounded);
+    }.ea-wp3-tool .question-text{
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      line-height: 1.4;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+    }.ea-wp3-tool .options-grid{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+    }.ea-wp3-tool .option-label{
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.75rem var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool .option-label:hover:not(.is-disabled){
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }.ea-wp3-tool .option-label.is-selected{
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }.ea-wp3-tool .option-label.is-correct-choice{
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      box-shadow: inset 3px 0 0 var(--positive);
+    }.ea-wp3-tool .option-label.is-wrong-choice{
+      background: var(--error-bg);
+      border-color: var(--error);
+      box-shadow: inset 3px 0 0 var(--error);
+    }.ea-wp3-tool .option-label.is-disabled{
+      cursor: not-allowed;
+      opacity: 0.88;
+    }.ea-wp3-tool .option-label input[type="radio"]{
+      margin-top: 3px;
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }.ea-wp3-tool .option-text{
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+    }.ea-wp3-tool .question-feedback{
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }.ea-wp3-tool .question-feedback.fb-ok{
+      background: var(--positive-bg);
+      color: var(--positive);
+      border-left: 3px solid var(--positive);
+    }.ea-wp3-tool .question-feedback.fb-err{
+      background: var(--error-bg);
+      color: var(--error);
+      border-left: 3px solid var(--error);
+    }.ea-wp3-tool .quiz-submit-bar{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+    }.ea-wp3-tool .inline-error-msg{
+      color: var(--error);
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin: 0;
+    }/* ==========================================================================
+       SEZIONE 3: ATTESTATO UFFICIALE EQUAL ARTS (Sblocco >= 80%)
+       ========================================================================== */.ea-wp3-tool .locked-gate-card{
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .locked-gate-card[hidden],
+.ea-wp3-tool .certificate-frame[hidden]{
+      display: none;
+    }.ea-wp3-tool .certificate-frame{
+      background: var(--surface-container-low);
+      border: 3px solid var(--primary);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+    }.ea-wp3-tool .certificate-inner{
+      border: 2px solid var(--outline);
+      padding: var(--space-xl);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }.ea-wp3-tool .cert-header{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--brass-rule);
+      padding-bottom: var(--space-md);
+    }.ea-wp3-tool .cert-org{
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs);
+    }.ea-wp3-tool .cert-title{
+      font-family: var(--font-heading);
+      font-weight: 400;
+      font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.15rem);
+      line-height: 1.15;
+      color: var(--primary);
+      margin: 0;
+    }.ea-wp3-tool .cert-code-box{
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      text-align: right;
+    }.ea-wp3-tool .cert-code-label{
+      display: block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: color-mix(in srgb, var(--outline) 80%, var(--on-primary));
+    }.ea-wp3-tool .cert-code-value{
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }.ea-wp3-tool .cert-body-copy{
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--on-surface);
+      max-width: 70ch;
+      margin: 0;
+    }.ea-wp3-tool .cert-recipient-name{
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.65rem;
+      color: var(--primary);
+      margin: var(--space-xs) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-xs);
+      display: inline-block;
+    }.ea-wp3-tool .cert-metrics-grid{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }.ea-wp3-tool .cert-metric-label{
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+    }.ea-wp3-tool .cert-metric-val{
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      font-weight: 600;
+      word-break: break-all;
+    }.ea-wp3-tool .cert-signatures{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-lg);
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+    }.ea-wp3-tool .signature-block{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 240px;
+    }.ea-wp3-tool .signature-svg{
+      width: 210px;
+      height: 58px;
+      color: var(--primary);
+    }.ea-wp3-tool .signature-line{
+      border-top: 1px solid var(--on-surface);
+      padding-top: var(--space-xs);
+      font-size: 0.875rem;
+    }.ea-wp3-tool .signature-role{
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }.ea-wp3-tool .seal-badge{
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--secondary);
+    }.ea-wp3-tool .cert-actions-row{
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }/* ==========================================================================
+       SEZIONE 4: ACTION PLAN A 4 QUADRANTI & CRONOPROGRAMMA 30-60-90
+       ========================================================================== */.ea-wp3-tool .quadrants-grid{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }.ea-wp3-tool .quadrant-card{
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .quadrant-head{
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .quadrant-num{
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--rounded);
+    }.ea-wp3-tool .quadrant-title{
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      margin: 0;
+      color: var(--primary);
+    }.ea-wp3-tool .quadrant-hint{
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }.ea-wp3-tool .roadmap-table{
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+    }.ea-wp3-tool .roadmap-table th{
+      background: var(--surface-container-high);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--brass-rule);
+      color: var(--on-surface);
+    }.ea-wp3-tool .roadmap-table td{
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }.ea-wp3-tool .roadmap-horizon{
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+    }/* ==========================================================================
+       FOOTER & FONTI DEL PROGETTO
+       ========================================================================== */.ea-wp3-tool .page-footer{
+      border-top: var(--brass-rule);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: var(--space-lg) auto 0;
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }/* ==========================================================================
+       RESPONSIVITÀ MOBILE & STAMPA PDF
+       ========================================================================== */.ea-wp3-tool @media (max-width: 780px){
+      .identity-grid,
+      .quadrants-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {.ea-wp3-tool .page-grid{
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }.ea-wp3-tool .title-band{
+        padding: var(--space-lg) var(--space-md);
+      }.ea-wp3-tool .sticky-status-bar{
+        padding: var(--space-sm) var(--space-md);
+      }.ea-wp3-tool .quick-nav{
+        display: none;
+      }.ea-wp3-tool .certificate-inner{
+        padding: var(--space-md);
+      }.ea-wp3-tool .roadmap-table th:first-child,
+.ea-wp3-tool .roadmap-table td:first-child{
+        width: 90px;
+      }
+    }
+
+    @media print {.ea-wp3-tool .sticky-status-bar,
+.ea-wp3-tool #sandbox-panel,
+.ea-wp3-tool #quiz-vet,
+.ea-wp3-tool #identificazione,
+.ea-wp3-tool .cert-actions-row,
+.ea-wp3-tool .no-print{
+        display: none !important;
+      }.ea-wp3-tool{
+        background: var(--surface-container-low);
+      }.ea-wp3-tool .certificate-frame,
+.ea-wp3-tool .quadrant-card{
+        break-inside: avoid;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {.ea-wp3-tool *,
+.ea-wp3-tool *::before,
+.ea-wp3-tool *::after{
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+    /* ======================================================================
+       EQUAL ARTS SITE INTEGRATION OVERRIDES (equal-arts.eu)
+       ====================================================================== */
+    .ea-wp3-tool { font-family: var(--font-body); }
+
+    /* Title band -> site pale-yellow band with dark ink (site-like) */
+    .ea-wp3-tool .title-band { background: var(--primary-container); color: var(--on-surface); }
+    .ea-wp3-tool .title-band h1 { color: var(--on-surface); font-weight: 500; }
+    .ea-wp3-tool .title-band .lede { color: var(--on-surface-variant); }
+
+    /* Primary buttons -> Mobirise btn-primary look (pale yellow / gold) */
+    .ea-wp3-tool .btn-primary { background: #fbe8a6; color: #9b7a07; }
+    .ea-wp3-tool .btn-primary:hover:not(:disabled) { background: #f7d353; color: #483903; }
+
+    /* The Mobirise menu is fixed at the top: keep the progress band in flow
+       (set these two rules back to "position: sticky" if you publish a page
+        WITHOUT a fixed/sticky menu) */
+    .ea-wp3-tool .status-bar,
+    .ea-wp3-tool .sticky-status-bar { position: relative; }
+    
+</style>
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<script>
+    /* Persistence shim: on the live site there is no notebook host, so the
+       app state (answers, action plan, certificate) is kept in localStorage. */
+    (function () {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') return;
+      var KEY = 'ea-wp3-lvda-state';
+      function download(opts) {
+        try {
+          var content = opts && opts.content;
+          if (Array.isArray(content)) content = content.join('\n');
+          var blob = new Blob([content || ''], { type: (opts && opts.contentType) || 'text/plain' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = (opts && opts.filename) || 'download.txt';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+        } catch (e) {}
+      }
+      window.notebookAppApi = {
+        getAppState: async function () {
+          try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+        },
+        setAppState: async function (state) {
+          try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        },
+        notifyAppReady: async function () {},
+        triggerFileDownload: download
+      };
+    })();
+    </script>
+<!-- HEADER ISTITUZIONALE (position: static per layout accessibile) -->
+  <header class="title-band">
+    <div class="title-band-inner">
+      <p class="kicker">
+        <span>Erasmus+ KA210-VET · Project ID 2024-1-ES01-KA210-VET-000248043</span>
+        <span>·</span>
+        <span>WP3 Unit 1 — Le Voci di Astarte (LVDA)</span>
+      </p>
+      <h1>VET Self-Assessment Hub &amp; Single Certification</h1>
+      <p class="lede">
+        Unit 1: <em>Promoting Work for Women in Digital Performing Arts Creation</em>— From the Workshop to the Digital: Self-Intermediation, Living Resume, Legal Shield and Female Leadership in the Performing Arts.</p>
+      <div class="header-meta-strip">
+        <div class="header-meta-item">
+          <span class="header-meta-label">Pass Threshold</span>
+          <span class="header-meta-value">80% (at least 8/10)</span>
+        </div>
+        <div class="header-meta-item">
+          <span class="header-meta-label">Certificate Code</span>
+          <span class="header-meta-value">EA-LVDA-XXXX</span>
+        </div>
+        <div class="header-meta-item">
+          <span class="header-meta-label">Pseudonymisation</span>
+          <span class="header-meta-value">SHA-256 · EU Regulation 2016/679</span>
+        </div>
+        <div class="header-meta-item">
+          <span class="header-meta-label">Scientific Validation</span>
+          <span class="header-meta-value">Sabrina Barlini (LVDA)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HEADER STICKY ANCORATO (Visibile durante lo scroll) -->
+  <nav class="sticky-status-bar" aria-label="Status bar and quick navigation">
+    <div class="sticky-inner">
+      <div class="sticky-status-group">
+        <div class="status-metric">
+          <span class="status-metric-label">Learner</span>
+          <span class="status-metric-value" id="sticky-email">Awaiting email</span>
+        </div>
+        <div class="status-metric">
+          <span class="status-metric-label">Progress / Score</span>
+          <span class="status-metric-value" id="sticky-progress">0/10 answers</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="sticky-progress-bar"></div>
+          </div>
+        </div>
+        <div>
+          <span class="status-badge status-pending" id="sticky-badge">Pending</span>
+        </div>
+      </div>
+
+      <div class="sticky-nav-actions">
+        <div class="quick-nav">
+          <a href="#identificazione">Identification</a>
+          <a href="#quiz-vet">VET Quiz (10)</a>
+          <a href="#attestato">Certificate</a>
+          <a href="#action-plan">Action Plan</a>
+        </div>
+        <button type="button" class="btn-sandbox-toggle" id="sandbox-toggle-btn" aria-expanded="false" aria-controls="sandbox-panel" onclick="toggleSandbox()">🧪 Test Mode / Developer Sandbox</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-grid">
+    <!-- PANNELLO MODALITÀ TEST / DEVELOPER SANDBOX -->
+    <section class="sandbox-panel" id="sandbox-panel" hidden aria-label="Test Mode and Developer Sandbox panel">
+      <div class="sandbox-header">
+        <div>
+          <span class="sandbox-tag">QA &amp; Developer Tools</span>
+          <h2>🧪 Test Mode / Developer Sandbox</h2>
+          <p class="sandbox-desc">Instantly simulate the outcomes of the VET assessment without manually editing the MySQL database or switching email address. Ideal for checking the certification flow, the Action Plan unlock and the review messages.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="toggleSandbox()">Close Sandbox</button>
+      </div>
+
+      <div class="sandbox-actions">
+        <button type="button" class="btn btn-positive" id="btn-sim-pass" onclick="simulatePass()">
+          <i data-lucide="check-circle-2" aria-hidden="true"></i>Simulate PASSED Assessment (9/10)</button>
+        <button type="button" class="btn btn-warning" id="btn-sim-fail" onclick="simulateFail()">
+          <i data-lucide="alert-triangle" aria-hidden="true"></i>Simulate FAILED Assessment (5/10)</button>
+        <button type="button" class="btn btn-secondary" id="btn-sim-reset" onclick="resetSimulation()">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>Reset Simulation / Unlock Assessment</button>
+      </div>
+
+      <div class="sandbox-telemetry">
+        <div class="telemetry-item">
+          <span class="telemetry-label">Quiz Status</span>
+          <span class="telemetry-val" id="sb-lock-state">Unlocked (Ready)</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">Latest Score</span>
+          <span class="telemetry-val" id="sb-score-state">No assessment submitted</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">Certificate Code</span>
+          <span class="telemetry-val" id="sb-cert-code">Not issued</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">api.php Sync Status</span>
+          <span class="telemetry-val" id="sb-api-state">Awaiting submission</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 1: IDENTIFICAZIONE DISCENTE, HASH SHA-256 & API.PHP -->
+    <section class="section-block" id="identificazione">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">01 · GDPR Identification &amp; Backend Integration</p>
+          <h2>Learner Profile &amp; SHA-256 Pseudonymisation</h2>
+          <p class="section-sub">Enter your details before submitting the assessment. Your email address is converted locally into a SHA-256 cryptographic digest for pseudonymised submission to<code>api.php</code>in accordance with Regulation (EU) 2016/679.</p>
+        </div>
+      </div>
+
+      <div class="identity-grid">
+        <div class="figure-card">
+          <div class="form-row-grid">
+            <div class="field-group">
+              <label class="field-label" for="learner-name">Full Name (printed on the Certificate)</label>
+              <input type="text" id="learner-name" class="field-input" autocomplete="name" oninput="handleIdentityChange()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="learner-email">Learner Email (required)</label>
+              <input type="email" id="learner-email" class="field-input" autocomplete="email" oninput="handleIdentityChange()">
+            </div>
+          </div>
+
+          <div class="hash-box">
+            <span class="status-metric-label">SHA-256 Pseudonymised ID (primary key for api.php)</span>
+            <span class="hash-value" id="sha256-preview">Enter a valid email address to compute the SHA-256 digest</span>
+          </div>
+          <p class="inline-error-msg" id="identity-error-msg" hidden></p>
+        </div>
+
+        <aside class="figure-card" aria-label="PHP and MySQL integration status">
+          <p class="section-kicker">Backend PHP / MySQL</p>
+          <h3 style="font-family: var(--font-heading); margin: 0; font-size: var(--subhead-size);">Endpoint <code>api.php</code></h3>
+          <ul class="api-status-list">
+            <li class="api-status-row">
+              <span>Metodo &amp; URL</span>
+              <code>POST fetch('api.php')</code>
+            </li>
+            <li class="api-status-row">
+              <span>Connection Status</span>
+              <code id="api-status-badge">Ready</code>
+            </li>
+            <li class="api-status-row">
+              <span>Local Persistence</span>
+              <code id="shim-status-badge">Active</code>
+            </li>
+          </ul>
+          <details class="payload-details">
+            <summary>Inspect the JSON payload for api.php</summary>
+            <pre class="payload-pre" id="api-payload-preview">{ "status": "Awaiting completion" }</pre>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SEZIONE 2: QUIZ DI AUTOVALUTAZIONE VET (10 DOMANDE) -->
+    <section class="section-block" id="quiz-vet">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">02 · VET Competence Assessment · Unit 1</p>
+          <h2>Self-Assessment Quiz (10 Questions)</h2>
+          <p class="section-sub">Assessment on the four pillars of Unit 1 (LVDA): Self-Intermediation, Living Resume, Economic Sustainability (BMC) and Legal Shield towards the Public Administration. Minimum pass threshold:<strong>80% (8 correct answers out of 10)</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Banner esito positivo / blocco quiz -->
+      <div class="banner-callout is-positive" id="quiz-pass-banner" hidden>
+        <h3 class="banner-title" id="pass-banner-title">Assessment passed — Certificate issued</h3>
+        <p style="margin: 0;" id="pass-banner-desc"></p>
+      </div>
+
+      <!-- Banner esito insufficiente / avviso ripasso senza blocco -->
+      <div class="banner-callout is-warning" id="quiz-fail-banner" hidden>
+        <h3 class="banner-title" id="fail-banner-title">Score below 80% — Revision Recommended</h3>
+        <p style="margin: 0;" id="fail-banner-desc"></p>
+        <p style="margin: 0; font-size: 0.875rem;" id="fail-topics-list"></p>
+        <div style="margin-top: var(--space-xs);">
+          <button type="button" class="btn btn-primary" onclick="retryQuiz()">
+            <i data-lucide="refresh-cw" aria-hidden="true"></i>Retake the Quiz (No Lock)</button>
+        </div>
+      </div>
+
+      <!-- Contenitore delle 10 domande generate dinamicamente -->
+      <div class="quiz-list" id="quiz-questions-container"></div>
+
+      <div class="quiz-submit-bar no-print">
+        <div>
+          <strong id="quiz-answered-summary">0 of 10 questions answered</strong>
+          <p class="inline-error-msg" id="quiz-validation-msg" hidden></p>
+        </div>
+        <button type="button" class="btn btn-primary" id="submit-quiz-btn" onclick="submitQuiz()">
+          <i data-lucide="send" aria-hidden="true"></i>Submit VET Assessment &amp; Verify 80% Threshold</button>
+      </div>
+    </section>
+
+    <!-- SEZIONE 3: ATTESTATO UFFICIALE EQUAL ARTS -->
+    <section class="section-block" id="attestato">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">03 · Final VET Certification</p>
+          <h2>Equal Arts Certificate in Performing Arts Leadership</h2>
+          <p class="section-sub">The official certificate with unique code<code>EA-LVDA-XXXX</code>and Sabrina Barlini's (LVDA) signature unlocks automatically upon achieving at least 8 correct answers out of 10 (80%).</p>
+        </div>
+      </div>
+
+      <div class="locked-gate-card" id="certificate-locked-state">
+        <span class="status-badge status-ready">Certificate Locked · 80% Threshold Required</span>
+        <h3 style="font-family: var(--font-heading); margin: var(--space-xs) 0 0;">Complete the Assessment to unlock the certificate</h3>
+        <p style="margin: 0; color: var(--on-surface-variant); max-width: 62ch;">Upon passing the 80% minimum threshold (8/10), this section will instantly generate the personalised certificate with SHA-256 hash, unique verification code and LVDA validation signature. You can also verify immediate issuance via the<strong>Test Mode / Developer Sandbox</strong>.
+        </p>
+      </div>
+
+      <article class="certificate-frame" id="certificate-issued-state" hidden aria-label="Official Equal Arts Certificate">
+        <div class="certificate-inner">
+          <div class="cert-header">
+            <div>
+              <p class="cert-org">Erasmus+ KA210-VET Programme · Unit 1 Lead: Le Voci di Astarte (LVDA)</p>
+              <h3 class="cert-title">Equal Arts Certificate in Performing Arts Leadership</h3>
+            </div>
+            <div class="cert-code-box">
+              <span class="cert-code-label">Unique Verification Code</span>
+              <span class="cert-code-value" id="cert-code-display">EA-LVDA-0000</span>
+            </div>
+          </div>
+
+          <div>
+            <p class="cert-body-copy">This certifies that the learner</p>
+            <div class="cert-recipient-name" id="cert-recipient-display">Partecipante Equal Arts</div>
+            <p class="cert-body-copy">has successfully completed the VET micro-learning path and the self-assessment quiz of<strong>Unit 1: Promoting Work for Women in Digital Performing Arts Creation</strong> (<em>Self-Intermediation, Living Resume, Economic Sustainability, Legal Shield &amp; Stakeholder Mapping</em>), achieving the European certification threshold set by the project<strong>Equal Arts (2024-1-ES01-KA210-VET-000248043)</strong>.
+            </p>
+          </div>
+
+          <div class="cert-metrics-grid">
+            <div>
+              <span class="cert-metric-label">Registered Email</span>
+              <span class="cert-metric-val" id="cert-email-display">—</span>
+            </div>
+            <div>
+              <span class="cert-metric-label">Achieved Score</span>
+              <span class="cert-metric-val" id="cert-score-display">—</span>
+            </div>
+            <div>
+              <span class="cert-metric-label">Issue Date</span>
+              <span class="cert-metric-val" id="cert-date-display">—</span>
+            </div>
+            <div>
+              <span class="cert-metric-label">Digest SHA-256</span>
+              <span class="cert-metric-val" id="cert-hash-display">—</span>
+            </div>
+          </div>
+
+          <div class="cert-signatures">
+            <div class="signature-block">
+              <svg class="signature-svg" viewBox="0 0 240 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M18 44 C26 18, 44 12, 38 36 C34 50, 52 46, 62 32 C68 23, 74 36, 70 42 C76 34, 86 24, 92 38 C98 28, 108 18, 114 40 C122 28, 134 14, 130 42 C138 34, 148 30, 154 40 C162 28, 174 26, 182 38 C192 32, 204 30, 222 34" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 52 Q115 46 226 50" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>
+              </svg>
+              <div class="signature-line">
+                <strong>Sabrina Barlini</strong>
+                <div class="signature-role">Unit 1 Lead · Cultural Association Le Voci di Astarte (LVDA)</div>
+              </div>
+            </div>
+
+            <div class="seal-badge">
+              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="28" cy="28" r="25" stroke="currentColor" stroke-width="2"/>
+                <circle cx="28" cy="28" r="20" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
+                <path d="M19 28.5 L25.5 35 L38 21.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div>
+                <strong style="font-size: 0.875rem; display: block;">VET Validation Verified</strong>
+                <span style="font-size: 0.75rem; color: var(--on-surface-variant);">EqArts Curriculum · R 2.1</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cert-actions-row no-print">
+            <button type="button" class="btn btn-primary" onclick="printCertification()">
+              <i data-lucide="printer" aria-hidden="true"></i>Print / Save Certificate &amp; Action Plan PDF</button>
+            <button type="button" class="btn btn-secondary" onclick="exportDossier()">
+              <i data-lucide="download" aria-hidden="true"></i>Export Certificate Dossier (.txt)</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SEZIONE 4: ACTION PLAN A 4 QUADRANTI ("NOW IT'S YOUR TURN!") -->
+    <section class="section-block" id="action-plan">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">04 · Operational Sheet "Now It's Your Turn!"</p>
+          <h2>Strategic Four-Quadrant Action Plan &amp; Schedule</h2>
+          <p class="section-sub">An operational tool of the Living Resume and of entrepreneurial sustainability. Full editing and print validation unlock upon passing the assessment at 80%; your notes are saved automatically.</p>
+        </div>
+      </div>
+
+      <div class="banner-callout is-warning" id="action-plan-locked-banner">
+        <h3 class="banner-title">Action Plan preview (Validation locked until 80%)</h3>
+        <p style="margin: 0;">You can browse the structure of the 4 quadrants below. Pass the VET quiz with at least 8/10 correct answers (or activate<strong>Simulate PASSED Assessment (9/10)</strong>in the Sandbox) to unlock full editing and the validation block signed by Sabrina Barlini (LVDA).</p>
+      </div>
+
+      <div class="quadrants-grid">
+        <div class="quadrant-card">
+          <div class="quadrant-head">
+            <span class="quadrant-num">Q1</span>
+            <h3 class="quadrant-title">Self-Intermediation &amp; Mission-Driven Storytelling</h3>
+          </div>
+          <p class="quadrant-hint">Define your narrative autonomy with respect to traditional gatekeepers, and the civic, ecological and gender values of your production.</p>
+          <div class="field-group">
+            <label class="field-label" for="ap-q1">Quadrant 1 Action Plan</label>
+            <textarea id="ap-q1" class="field-textarea" disabled oninput="handleActionPlanInput()"></textarea>
+          </div>
+        </div>
+
+        <div class="quadrant-card">
+          <div class="quadrant-head">
+            <span class="quadrant-num">Q2</span>
+            <h3 class="quadrant-title">Living Resume &amp; Digital Well-being</h3>
+          </div>
+          <p class="quadrant-hint">Design the dynamic infrastructure of your Living Portfolio (creative process, video, networks) and set sustainable boundaries on Social Networks.</p>
+          <div class="field-group">
+            <label class="field-label" for="ap-q2">Quadrant 2 Action Plan</label>
+            <textarea id="ap-q2" class="field-textarea" disabled oninput="handleActionPlanInput()"></textarea>
+          </div>
+        </div>
+
+        <div class="quadrant-card">
+          <div class="quadrant-head">
+            <span class="quadrant-num">Q3</span>
+            <h3 class="quadrant-title">Ethical BMC &amp; Diversified Fundraising</h3>
+          </div>
+          <p class="quadrant-hint">Set up the Business Model Canvas guaranteeing, in the Cost Structure, full contractual pay for the actresses and mixed funding sources (POR FESR, Erasmus+, Crowdfunding).</p>
+          <div class="field-group">
+            <label class="field-label" for="ap-q3">Quadrant 3 Action Plan</label>
+            <textarea id="ap-q3" class="field-textarea" disabled oninput="handleActionPlanInput()"></textarea>
+          </div>
+        </div>
+
+        <div class="quadrant-card">
+          <div class="quadrant-head">
+            <span class="quadrant-num">Q4</span>
+            <h3 class="quadrant-title">Public Administration Legal Shield &amp; Stakeholder Mapping</h3>
+          </div>
+          <p class="quadrant-hint">Carry out the pre-contractual audit towards the Public Administration (expenditure-commitment resolutions, payment times) and map your priority stakeholders (MSG).</p>
+          <div class="field-group">
+            <label class="field-label" for="ap-q4">Quadrant 4 Action Plan</label>
+            <textarea id="ap-q4" class="field-textarea" disabled oninput="handleActionPlanInput()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <p class="section-kicker">Operational Schedule</p>
+        <h3 style="font-family: var(--font-heading); margin: 0 0 var(--space-md); font-size: var(--subhead-size);">30 – 60 – 90 Day Executive Plan</h3>
+        <table class="roadmap-table">
+          <thead>
+            <tr>
+              <th>Orizzonte</th>
+              <th>Priority Objective &amp; Verifiable Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="roadmap-horizon">30 Days</td>
+              <td>
+                <label class="field-label" for="ap-30" style="display: block; margin-bottom: var(--space-xs);">Actions within 30 days (Living Resume &amp; Stakeholder Audit)</label>
+                <input type="text" id="ap-30" class="field-input" disabled oninput="handleActionPlanInput()">
+              </td>
+            </tr>
+            <tr>
+              <td class="roadmap-horizon">60 Days</td>
+              <td>
+                <label class="field-label" for="ap-60" style="display: block; margin-bottom: var(--space-xs);">Actions within 60 days (Business Model Canvas &amp; Pull Marketing)</label>
+                <input type="text" id="ap-60" class="field-input" disabled oninput="handleActionPlanInput()">
+              </td>
+            </tr>
+            <tr>
+              <td class="roadmap-horizon">90 Days</td>
+              <td>
+                <label class="field-label" for="ap-90" style="display: block; margin-bottom: var(--space-xs);">Actions within 90 days (P.A. Agreements, Legal Shield &amp; Calls for Funding)</label>
+                <input type="text" id="ap-90" class="field-input" disabled oninput="handleActionPlanInput()">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div id="action-plan-validation-footer" hidden style="margin-top: var(--space-lg); border-top: var(--hairline); padding-top: var(--space-md); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+          <div>
+            <strong style="color: var(--positive);">Validated Action Plan · Code<span id="ap-cert-ref">EA-LVDA-XXXX</span></strong>
+            <div style="font-size: 0.85rem; color: var(--on-surface-variant);">Pre-applied signature: Sabrina Barlini — Cultural Association Le Voci di Astarte (LVDA)</div>
+          </div>
+          <button type="button" class="btn btn-secondary no-print" onclick="printCertification()">
+            <i data-lucide="printer" aria-hidden="true"></i>Print Validated Action Plan</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <strong>Equal Arts Curriculum Sources &amp; References (WP3 · Unit 1 LVDA)</strong>
+    <span>Based on<em>WP3 Unit-1 Handbook Equal-Arts (Deliverable R 2.1, Project ID 2024-1-ES01-KA210-VET-000248043)</em>, <em>Digital Microlearning Course IT (33 LVDA slides)</em>, Case Study<em>Janas Experience</em>(Rita Atzeri — Il Crogiuolo, Talking Heads<code>ZOOM0018_LR.mp3</code>) and Regulation (EU) 2016/679 (GDPR).</span>
+  </footer>
+<script>
+    /* ==========================================================================
+       DATI CURRICOLARI DEL QUIZ VET (10 DOMANDE · OPZIONI SENZA PATTERN FISSO)
+       Tutti i testi usano template literal (`...`) per prevenire errori di apici.
+       ========================================================================== */
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        pillar: `Communicative Autonomy`,
+        topicRef: `Ch. 1.1 · Self-Intermediation Theory`,
+        prompt: `What is meant by "Self-Intermediation" in the digital artistic communication promoted by Unit 1?`,
+        options: [
+          `Entrusting theatre promotion exclusively to an external ticketing agency`,
+          `The ability of women artists to disintermediate communication, bypassing traditional gatekeepers and taking full ownership of their own narrative`,
+          `The automatic publication of institutional press releases without editorial changes`,
+          `Reducing performative activity to short formats only on commercial social networks`
+        ],
+        correctIndex: 1,
+        explanation: `Self-Intermediation overcomes dependence on patriarchal and traditional gatekeepers, returning direct control of their public narrative to the artist.`
+      },
+      {
+        id: 2,
+        pillar: `Communicative Autonomy`,
+        topicRef: `Cap. 1.1 · Mission-Driven Storytelling`,
+        prompt: `What is the distinctive function of "Mission-Driven Storytelling" compared with simple advertising promotion of a show?`,
+        options: [
+          `Communicating only dates, ticket prices and the lighting technical sheet`,
+          `Replacing the theatrical text with sponsored advertising content`,
+          `Communicating not only the show itself but also the civic, gender, ecological and social values that constitute its founding matrix`,
+          `Limiting communication to industry-only platforms`
+        ],
+        correctIndex: 2,
+        explanation: `Mission-Driven Storytelling makes explicit the ethical, civic, gender and ecological matrix that underpins artistic work, turning communication into cultural positioning.`
+      },
+      {
+        id: 3,
+        pillar: `Communicative Autonomy`,
+        topicRef: `Ch. 1.2 · Living Resume`,
+        prompt: `Why does Unit 1 propose the "Living Resume" in place of the traditional paper CV or static PDF?`,
+        options: [
+          `Because it is a dynamic digital infrastructure documenting the creative process in its entirety, not just a static list of credits`,
+          `Because it removes the need to list collaborations and roles held`,
+          `Because European calls for proposals only accept video files without text`,
+          `Because it completely replaces employment contracts`
+        ],
+        correctIndex: 0,
+        explanation: `The static CV is inadequate to the complexity of women's performative creation: the Living Resume is a living ecosystem integrating processes, works, networks and skills.`
+      },
+      {
+        id: 4,
+        pillar: `Ethical Personal Branding`,
+        topicRef: `Ch. 1.3 · Digital Well-being`,
+        prompt: `How does "Ethical Personal Branding" integrate with the principle of "Digital Well-being"?`,
+        options: [
+          `Publishing content continuously every hour to please the algorithms`,
+          `Delegating one's digital identity to unsupervised automated systems`,
+          `Completely separating artistic activity from any online presence`,
+          `Adopting a sustainable and mindful management of Social Network Services that protects mental health, caring time and professional boundaries`
+        ],
+        correctIndex: 3,
+        explanation: `Digital Well-being prevents burnout and algorithmic over-exposure, making digital presence compatible with women leaders' workloads and caring responsibilities.`
+      },
+      {
+        id: 5,
+        pillar: `Economic Sustainability`,
+        topicRef: `Ch. 2.1 · From Portfolio to Platform`,
+        prompt: `What does the "From Portfolio to Platform" evolutionary trajectory indicate in the second part of Unit 1?`,
+        options: [
+          `The closure of independent theatre companies in favour of isolated freelance work`,
+          `The transition from individual precarity to building a structured cultural association or enterprise with a community "Pull Marketing" approach`,
+          `Turning every show into a paid mobile application`,
+          `The obligation to host shows exclusively on streaming platforms`
+        ],
+        correctIndex: 1,
+        explanation: `Moving from Portfolio to Platform means turning artistic identity into a sustainable cultural enterprise or association, able to attract communities and partners.`
+      },
+      {
+        id: 6,
+        pillar: `Economic Sustainability`,
+        topicRef: `Ch. 2.2 · Coherent Fundraising`,
+        prompt: `Which characteristic defines the architecture of the "Integrated Ethical Fundraising" proposed in the LVDA handbook?`,
+        options: [
+          `Relying only on performers' unpaid volunteering to reduce costs`,
+          `Dependence on a single private commercial sponsor without diversification`,
+          `The coherent integration of multiple sources, including European and regional funds (POR FESR, Erasmus+), community crowdfunding and territorial partnerships`,
+          `The exclusion of any form of public co-financing`
+        ],
+        correctIndex: 2,
+        explanation: `Ethical, diversified fundraising combines public calls (POR FESR, Erasmus+), crowdfunding and local networks, reducing financial vulnerability.`
+      },
+      {
+        id: 7,
+        pillar: `Economic Sustainability`,
+        topicRef: `Sub-Unit 1.2 · Business Model Canvas Simulation`,
+        prompt: `In the "Now It's Your Turn!" hands-on exercise on the Business Model Canvas for women's theatre, which unavoidable constraint applies to the Cost Structure?`,
+        options: [
+          `Zeroing rehearsal fees until break-even`,
+          `Explicitly guaranteeing full contractual pay for the actresses and professionals involved`,
+          `Allocating the entire budget exclusively to digital promotion`,
+          `Treating artistic labour costs as variable only in case of sold-out shows`
+        ],
+        correctIndex: 1,
+        explanation: `Equal Arts' ethical Business Model Canvas rejects structural precarity: full contractual pay for actresses is a non-negotiable fixed cost.`
+      },
+      {
+        id: 8,
+        pillar: `Bargaining Power`,
+        topicRef: `Ch. 2.4 · Legal Shield towards Public Authorities`,
+        prompt: `Why is administrative, accounting and legal competence defined as a "Legal Shield" in the relationship with the Public Administration?`,
+        options: [
+          `Because it allows the Public Administration's legal duties, such as expenditure-commitment resolutions and payment times, to be verified before signing`,
+          `Because it allows artists to avoid any tax or social-security obligation`,
+          `Because it removes the need to draw up written agreements with local authorities`,
+          `Because it transfers the show's artistic responsibility to the municipal accounting office`
+        ],
+        correctIndex: 0,
+        explanation: `Administrative mastery turns pre-contractual auditing (expenditure commitment, payment times, agreement clauses) into concrete bargaining power.`
+      },
+      {
+        id: 9,
+        pillar: `Stakeholders & Networks`,
+        topicRef: `Ch. 1.4 · Strategic Stakeholder Mapping`,
+        prompt: `What is the strategic purpose of Stakeholder Mapping (public bodies, VET networks, trade unions, local communities) in cultural design?`,
+        options: [
+          `Drawing up a purely formal list to attach at the end of the project with no follow-up actions`,
+          `Limiting dialogue to the institutions that grant non-repayable contributions only`,
+          `Identifying institutional allies, decision-makers and co-design channels to build lasting working ecosystems and reduce isolation`,
+          `Delegating artistic direction of productions to stakeholders`
+        ],
+        correctIndex: 2,
+        explanation: `Mapping the Main Stakeholders (MSG) steers relationships towards VET networks, local authorities, trade unions and communities to generate stable alliances and opportunities.`
+      },
+      {
+        id: 10,
+        pillar: `Case Study & VET Assessment`,
+        topicRef: `Ch. 4 · Examination Rules & "Il Crogiuolo" Case Study`,
+        prompt: `In the Unit 1 final VET certification path (enriched by the "Janas Experience" case study with Rita Atzeri of Il Crogiuolo), which result unlocks the Equal Arts Certificate and the validated Action Plan?`,
+        options: [
+          `Simply registering an email address before starting the assessment`,
+          `Achieving at least 50% of correct answers (5 out of 10)`,
+          `Submitting the assessment regardless of the number of correct answers`,
+          `Achieving at least 80% of correct answers (at least 8 out of 10 questions)`
+        ],
+        correctIndex: 3,
+        explanation: `The VET regulations set the minimum meritocratic threshold at 80% (8/10) to unlock the certificate with EA-LVDA-XXXX code and the validated Action Plan.`
+      }
+    ];
+
+    /* ==========================================================================
+       STATO APPLICATIVO GLOBALE
+       ========================================================================== */
+    const DEFAULT_STATE = {
+      learnerName: ``,
+      learnerEmail: ``,
+      learnerHash: ``,
+      answers: {},
+      submitted: false,
+      score: null,
+      percentage: 0,
+      passed: false,
+      quizLocked: false,
+      certificateCode: ``,
+      issuedDate: ``,
+      sandboxOpen: false,
+      lastApiStatus: `Awaiting submission`,
+      lastPayload: null,
+      actionPlan: {
+        q1: ``,
+        q2: ``,
+        q3: ``,
+        q4: ``,
+        d30: ``,
+        d60: ``,
+        d90: ``
+      }
+    };
+
+    let appState = cloneState(DEFAULT_STATE);
+
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    /* ==========================================================================
+       CALCOLO HASH SHA-256 PSEUDONIMIZZATO (Web Crypto + Fallback Pure JS)
+       ========================================================================== */
+    function sha256Fallback(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      const lengthProperty = `length`;
+      let i, j;
+      let result = ``;
+      const words = [];
+      const asciiBitLength = ascii[lengthProperty] * 8;
+      let hash = (sha256Fallback.h = sha256Fallback.h || []);
+      const k = (sha256Fallback.k = sha256Fallback.k || []);
+      let primeCounter = k[lengthProperty];
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += `\x80`;
+      while ((ascii[lengthProperty] % 64) - 56) ascii += `\x00`;
+      for (i = 0; i < ascii[lengthProperty]; i++) {
+        j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0;
+      words[words[lengthProperty]] = asciiBitLength;
+      for (j = 0; j < words[lengthProperty]; ) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash;
+        hash = hash.slice(0, 8);
+        for (i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 =
+            hash[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & hash[5]) ^ (~e & hash[6])) +
+            k[i] +
+            (w[i] =
+              i < 16
+                ? w[i]
+                : (w[i - 16] +
+                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                    w[i - 7] +
+                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                  0);
+          const temp2 =
+            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(temp1 + temp2) | 0].concat(hash);
+          hash[4] = (hash[4] + temp1) | 0;
+        }
+        for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (i = 0; i < 8; i++) {
+        for (j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? `0` : ``) + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function computeSha256(text) {
+      const normalized = (text || ``).trim().toLowerCase();
+      if (!normalized) return ``;
+      try {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== `undefined`) {
+          const data = new TextEncoder().encode(normalized);
+          const digest = await window.crypto.subtle.digest(`SHA-256`, data);
+          return Array.from(new Uint8Array(digest))
+            .map(function (b) { return b.toString(16).padStart(2, `0`); })
+            .join(``);
+        }
+      } catch (e) {
+        // Fallback automatico al calcolo puro JS se SubtleCrypto non è disponibile
+      }
+      return sha256Fallback(normalized);
+    }
+
+    function generateCertificateCode(hashHex) {
+      if (hashHex && hashHex.length >= 4) {
+        return `EA-LVDA-` + hashHex.slice(0, 4).toUpperCase();
+      }
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `EA-LVDA-` + String(rand);
+    }
+
+    function formatIssueDate(dateObj) {
+      try {
+        return new Intl.DateTimeFormat(`en-GB`, {
+          day: `numeric`,
+          month: `long`,
+          year: `numeric`
+        }).format(dateObj);
+      } catch (e) {
+        return dateObj.toISOString().slice(0, 10);
+      }
+    }
+
+    /* ==========================================================================
+       PERSISTENZA STATO TRAMITE GEMINI NOTEBOOK SHIM API
+       ========================================================================== */
+    async function persistState() {
+      const shimBadge = document.getElementById(`shim-status-badge`);
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+          if (shimBadge) shimBadge.textContent = `Saved`;
+        }
+      } catch (err) {
+        if (shimBadge) shimBadge.textContent = `Local session`;
+      }
+    }
+
+    /* ==========================================================================
+       RENDERING QUIZ & INTERAZIONI
+       ========================================================================== */
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-questions-container`);
+      if (!container) return;
+
+      let html = ``;
+      QUIZ_QUESTIONS.forEach(function (q, idx) {
+        const selectedIdx = appState.answers[q.id];
+        const hasSelected = typeof selectedIdx === `number`;
+        const isEvaluated = appState.submitted;
+        const isCorrect = isEvaluated && selectedIdx === q.correctIndex;
+
+        let cardClass = `question-card`;
+        if (isEvaluated) {
+          cardClass += isCorrect ? ` is-correct-card` : ` is-wrong-card`;
+        }
+
+        const numLabel = String(idx + 1).padStart(2, `0`);
+        html += `<article class="${cardClass}" id="question-card-${q.id}">`;
+        html += `  <div class="question-top">`;
+        html += `    <span class="q-num">Question ${numLabel} / 10</span>`;
+        html += `    <span class="q-pillar">${q.pillar}</span>`;
+        html += `  </div>`;
+        html += `  <p class="question-text">${q.prompt}</p>`;
+        html += `  <div class="options-grid" role="radiogroup" aria-label="Options for question ${numLabel}">`;
+
+        q.options.forEach(function (optText, optIdx) {
+          const isChecked = selectedIdx === optIdx;
+          let optClass = `option-label`;
+          if (isChecked) optClass += ` is-selected`;
+          if (appState.quizLocked) optClass += ` is-disabled`;
+          if (isEvaluated) {
+            if (optIdx === q.correctIndex) {
+              optClass += ` is-correct-choice`;
+            } else if (isChecked && optIdx !== q.correctIndex) {
+              optClass += ` is-wrong-choice`;
+            }
+          }
+
+          const inputId = `q-${q.id}-opt-${optIdx}`;
+          const checkedAttr = isChecked ? `checked` : ``;
+          const disabledAttr = appState.quizLocked ? `disabled` : ``;
+
+          html += `<label class="${optClass}" for="${inputId}">`;
+          html += `  <input type="radio" id="${inputId}" name="question-${q.id}" value="${optIdx}" ${checkedAttr} ${disabledAttr} onchange="selectAnswer(${q.id}, ${optIdx})">`;
+          html += `  <span class="option-text">${optText}</span>`;
+          html += `</label>`;
+        });
+
+        html += `  </div>`;
+
+        if (isEvaluated) {
+          if (isCorrect) {
+            html += `<div class="question-feedback fb-ok"><strong>Correct answer.</strong> ${q.explanation} <em>(${q.topicRef})</em></div>`;
+          } else {
+            html += `<div class="question-feedback fb-err"><strong>To review (${q.topicRef}).</strong> ${q.explanation}</div>`;
+          }
+        }
+
+        html += `</article>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function selectAnswer(questionId, optionIndex) {
+      if (appState.quizLocked) return;
+      appState.answers[questionId] = optionIndex;
+      const valMsg = document.getElementById(`quiz-validation-msg`);
+      if (valMsg) valMsg.hidden = true;
+      renderQuiz();
+      updateUI();
+      persistState();
+    }
+
+    async function handleIdentityChange() {
+      const nameEl = document.getElementById(`learner-name`);
+      const emailEl = document.getElementById(`learner-email`);
+      const errEl = document.getElementById(`identity-error-msg`);
+
+      appState.learnerName = nameEl ? nameEl.value : ``;
+      appState.learnerEmail = emailEl ? emailEl.value.trim() : ``;
+
+      if (appState.learnerEmail && appState.learnerEmail.includes(`@`)) {
+        appState.learnerHash = await computeSha256(appState.learnerEmail);
+        if (errEl) errEl.hidden = true;
+      } else {
+        appState.learnerHash = ``;
+      }
+
+      updateUI();
+      persistState();
+    }
+
+    function handleActionPlanInput() {
+      const ids = {
+        q1: `ap-q1`,
+        q2: `ap-q2`,
+        q3: `ap-q3`,
+        q4: `ap-q4`,
+        d30: `ap-30`,
+        d60: `ap-60`,
+        d90: `ap-90`
+      };
+      Object.keys(ids).forEach(function (key) {
+        const el = document.getElementById(ids[key]);
+        if (el) appState.actionPlan[key] = el.value;
+      });
+      persistState();
+    }
+
+    /* ==========================================================================
+       INVIO VALUTAZIONE & INTEGRAZIONE BACKEND PHP/MYSQL (fetch('api.php'))
+       ========================================================================== */
+    async function syncWithBackend(payload) {
+      appState.lastPayload = payload;
+      const apiBadge = document.getElementById(`api-status-badge`);
+      const sbApi = document.getElementById(`sb-api-state`);
+
+      try {
+        const response = await fetch(`api.php`, {
+          method: `POST`,
+          headers: {
+            'Content-Type': `application/json`,
+            'Accept': `application/json`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          let data = null;
+          try {
+            data = await response.json();
+          } catch (jsonErr) {
+            data = null;
+          }
+          appState.lastApiStatus = `Synchronised with api.php (HTTP ${response.status})`;
+          if (data && data.certificate_code) {
+            appState.certificateCode = data.certificate_code;
+          }
+          if (apiBadge) apiBadge.textContent = `Synchronised (200)`;
+          if (sbApi) sbApi.textContent = appState.lastApiStatus;
+          return;
+        }
+        throw new Error(`HTTP ` + response.status);
+      } catch (err) {
+        appState.lastApiStatus = `Local / Sandbox mode (api.php unreachable)`;
+        if (apiBadge) apiBadge.textContent = `Local / Fallback`;
+        if (sbApi) sbApi.textContent = appState.lastApiStatus;
+      }
+    }
+
+    async function submitQuiz() {
+      if (appState.quizLocked) return;
+
+      const email = (appState.learnerEmail || ``).trim();
+      const idErr = document.getElementById(`identity-error-msg`);
+      const quizErr = document.getElementById(`quiz-validation-msg`);
+
+      if (!email || !email.includes(`@`) || !email.includes(`.`)) {
+        if (idErr) {
+          idErr.textContent = `Enter a valid email address in Section 01 before submitting the assessment.`;
+          idErr.hidden = false;
+        }
+        if (quizErr) {
+          quizErr.textContent = `Learner email missing or invalid (Section 01).`;
+          quizErr.hidden = false;
+        }
+        const emailInput = document.getElementById(`learner-email`);
+        if (emailInput) emailInput.focus();
+        return;
+      }
+
+      const answeredCount = Object.keys(appState.answers).length;
+      if (answeredCount < QUIZ_QUESTIONS.length) {
+        if (quizErr) {
+          quizErr.textContent = `Answer all 10 questions before submitting (${answeredCount}/10 completed).`;
+          quizErr.hidden = false;
+        }
+        return;
+      }
+
+      if (quizErr) quizErr.hidden = true;
+      if (idErr) idErr.hidden = true;
+
+      if (!appState.learnerHash) {
+        appState.learnerHash = await computeSha256(email);
+      }
+
+      await evaluateAndFinalizeQuiz(`live_submission`);
+    }
+
+    async function evaluateAndFinalizeQuiz(sourceMode) {
+      let score = 0;
+      const missedTopics = [];
+
+      QUIZ_QUESTIONS.forEach(function (q) {
+        if (appState.answers[q.id] === q.correctIndex) {
+          score += 1;
+        } else {
+          missedTopics.push(q.topicRef);
+        }
+      });
+
+      const percentage = Math.round((score / QUIZ_QUESTIONS.length) * 100);
+      const passed = score >= 8; // Soglia minima ufficiale 80% (8/10)
+
+      appState.submitted = true;
+      appState.score = score;
+      appState.percentage = percentage;
+      appState.passed = passed;
+
+      if (passed) {
+        appState.quizLocked = true;
+        if (!appState.certificateCode) {
+          appState.certificateCode = generateCertificateCode(appState.learnerHash);
+        }
+        appState.issuedDate = formatIssueDate(new Date());
+      } else {
+        appState.quizLocked = false;
+        appState.certificateCode = ``;
+        appState.issuedDate = ``;
+      }
+
+      const payload = {
+        action: `submit_vet_assessment`,
+        unit: `WP3_UNIT_1_LVDA`,
+        mode: sourceMode,
+        learner_hash: appState.learnerHash,
+        learner_name: appState.learnerName || `Equal Arts Participant`,
+        email: appState.learnerEmail,
+        score: score,
+        total: QUIZ_QUESTIONS.length,
+        percentage: percentage,
+        passed: passed,
+        certificate_code: appState.certificateCode || null,
+        answers: appState.answers,
+        missed_topics: missedTopics,
+        submitted_at: new Date().toISOString()
+      };
+
+      await syncWithBackend(payload);
+      renderQuiz();
+      updateUI();
+      await persistState();
+    }
+
+    function retryQuiz() {
+      appState.submitted = false;
+      appState.score = null;
+      appState.percentage = 0;
+      appState.passed = false;
+      appState.quizLocked = false;
+      appState.certificateCode = ``;
+      appState.issuedDate = ``;
+
+      renderQuiz();
+      updateUI();
+      persistState();
+
+      const quizSection = document.getElementById(`quiz-vet`);
+      if (quizSection) quizSection.scrollIntoView({ behavior: `smooth` });
+    }
+
+    /* ==========================================================================
+       MODALITÀ TEST / DEVELOPER SANDBOX (Simulazioni 9/10, 5/10 e Reset)
+       ========================================================================== */
+    function toggleSandbox() {
+      const panel = document.getElementById(`sandbox-panel`);
+      const btn = document.getElementById(`sandbox-toggle-btn`);
+      if (!panel) return;
+
+      const willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      appState.sandboxOpen = willOpen;
+      if (btn) btn.setAttribute(`aria-expanded`, willOpen ? `true` : `false`);
+      persistState();
+    }
+
+    async function ensureSandboxLearner() {
+      if (!appState.learnerEmail || !appState.learnerEmail.includes(`@`)) {
+        appState.learnerEmail = `corsista.sandbox@equalarts-vet.eu`;
+      }
+      if (!appState.learnerName) {
+        appState.learnerName = `Jane Smith (Sandbox Test)`;
+      }
+      appState.learnerHash = await computeSha256(appState.learnerEmail);
+
+      const nameEl = document.getElementById(`learner-name`);
+      const emailEl = document.getElementById(`learner-email`);
+      if (nameEl) nameEl.value = appState.learnerName;
+      if (emailEl) emailEl.value = appState.learnerEmail;
+    }
+
+    async function simulatePass() {
+      await ensureSandboxLearner();
+      appState.quizLocked = false;
+      appState.answers = {};
+
+      // Compila 9 risposte esatte e 1 errata (quesito 10) per ottenere esattamente 9/10 (90%)
+      QUIZ_QUESTIONS.forEach(function (q, index) {
+        if (index < 9) {
+          appState.answers[q.id] = q.correctIndex;
+        } else {
+          appState.answers[q.id] = (q.correctIndex + 1) % q.options.length;
+        }
+      });
+
+      await evaluateAndFinalizeQuiz(`sandbox_simulate_pass_9_10`);
+      const certEl = document.getElementById(`attestato`);
+      if (certEl) certEl.scrollIntoView({ behavior: `smooth` });
+    }
+
+    async function simulateFail() {
+      await ensureSandboxLearner();
+      appState.quizLocked = false;
+      appState.answers = {};
+
+      // Compila 5 risposte esatte e 5 errate per ottenere esattamente 5/10 (50%)
+      QUIZ_QUESTIONS.forEach(function (q, index) {
+        if (index < 5) {
+          appState.answers[q.id] = q.correctIndex;
+        } else {
+          appState.answers[q.id] = (q.correctIndex + 1) % q.options.length;
+        }
+      });
+
+      await evaluateAndFinalizeQuiz(`sandbox_simulate_fail_5_10`);
+      const quizEl = document.getElementById(`quiz-vet`);
+      if (quizEl) quizEl.scrollIntoView({ behavior: `smooth` });
+    }
+
+    async function resetSimulation() {
+      const keepSandboxOpen = appState.sandboxOpen;
+      const keepName = appState.learnerName;
+      const keepEmail = appState.learnerEmail;
+      const keepHash = appState.learnerHash;
+
+      appState = cloneState(DEFAULT_STATE);
+      appState.sandboxOpen = keepSandboxOpen;
+      appState.learnerName = keepName;
+      appState.learnerEmail = keepEmail;
+      appState.learnerHash = keepHash;
+      appState.lastApiStatus = `Simulation reset (assessment unlocked)`;
+
+      const errId = document.getElementById(`identity-error-msg`);
+      const errQuiz = document.getElementById(`quiz-validation-msg`);
+      if (errId) errId.hidden = true;
+      if (errQuiz) errQuiz.hidden = true;
+
+      renderQuiz();
+      updateUI();
+      await persistState();
+    }
+
+    /* ==========================================================================
+       AGGIORNAMENTO INTERFACCIA COMPLETA (Sticky Bar, Certificato, Action Plan)
+       ========================================================================== */
+    function updateUI() {
+      // 1. Input identità & SHA-256
+      const nameEl = document.getElementById(`learner-name`);
+      const emailEl = document.getElementById(`learner-email`);
+      if (nameEl && nameEl.value !== appState.learnerName) nameEl.value = appState.learnerName;
+      if (emailEl && emailEl.value !== appState.learnerEmail) emailEl.value = appState.learnerEmail;
+
+      const shaEl = document.getElementById(`sha256-preview`);
+      if (shaEl) {
+        shaEl.textContent = appState.learnerHash
+          ? appState.learnerHash
+          : `Enter a valid email address to compute the SHA-256 digest`;
+      }
+
+      // 2. Sticky Header Ancorato
+      const stickyEmail = document.getElementById(`sticky-email`);
+      const stickyProgress = document.getElementById(`sticky-progress`);
+      const stickyBar = document.getElementById(`sticky-progress-bar`);
+      const stickyBadge = document.getElementById(`sticky-badge`);
+
+      const answeredCount = Object.keys(appState.answers).length;
+      if (stickyEmail) {
+        stickyEmail.textContent = appState.learnerEmail ? appState.learnerEmail : `Awaiting email`;
+      }
+
+      if (stickyProgress && stickyBar) {
+        stickyBar.classList.remove(`is-passed`, `is-failed`);
+        if (appState.submitted && appState.score !== null) {
+          stickyProgress.textContent = `Score: ${appState.score}/10 (${appState.percentage}%)`;
+          stickyBar.style.width = `${appState.percentage}%`;
+          stickyBar.classList.add(appState.passed ? `is-passed` : `is-failed`);
+        } else {
+          stickyProgress.textContent = `${answeredCount}/10 answers`;
+          stickyBar.style.width = `${answeredCount * 10}%`;
+        }
+      }
+
+      if (stickyBadge) {
+        stickyBadge.classList.remove(`status-pending`, `status-ready`, `status-issued`);
+        if (appState.submitted && appState.passed) {
+          stickyBadge.textContent = `✅ Certificate Issued`;
+          stickyBadge.classList.add(`status-issued`);
+        } else if (appState.learnerEmail || answeredCount > 0 || appState.submitted) {
+          stickyBadge.textContent = `Assessment to complete`;
+          stickyBadge.classList.add(`status-ready`);
+        } else {
+          stickyBadge.textContent = `Pending`;
+          stickyBadge.classList.add(`status-pending`);
+        }
+      }
+
+      // 3. Controlli Quiz & Banner Esito
+      const answeredSummary = document.getElementById(`quiz-answered-summary`);
+      if (answeredSummary) {
+        answeredSummary.textContent = `${answeredCount} of 10 questions answered`;
+      }
+
+      const submitBtn = document.getElementById(`submit-quiz-btn`);
+      if (submitBtn) {
+        submitBtn.disabled = appState.quizLocked;
+        submitBtn.innerHTML = appState.quizLocked
+          ? `Quiz Completed and Locked (Certificate Issued)`
+          : `<i data-lucide="send" aria-hidden="true"></i> Submit VET Assessment &amp; Verify 80% Threshold`;
+      }
+
+      const passBanner = document.getElementById(`quiz-pass-banner`);
+      const failBanner = document.getElementById(`quiz-fail-banner`);
+      if (passBanner && failBanner) {
+        if (appState.submitted && appState.passed) {
+          passBanner.hidden = false;
+          failBanner.hidden = true;
+          const pTitle = document.getElementById(`pass-banner-title`);
+          const pDesc = document.getElementById(`pass-banner-desc`);
+          if (pTitle) pTitle.textContent = `✅ Assessment Passed: ${appState.score}/10 (${appState.percentage}%) — Quiz Locked`;
+          if (pDesc) pDesc.textContent = `You have reached the 80% threshold. The official certificate ${appState.certificateCode} and the four-quadrant Action Plan are now unlocked below.`;
+        } else if (appState.submitted && !appState.passed) {
+          passBanner.hidden = true;
+          failBanner.hidden = false;
+          const fTitle = document.getElementById(`fail-banner-title`);
+          const fDesc = document.getElementById(`fail-banner-desc`);
+          const fTopics = document.getElementById(`fail-topics-list`);
+          const missedRefs = [];
+          QUIZ_QUESTIONS.forEach(function (q) {
+            if (appState.answers[q.id] !== q.correctIndex) missedRefs.push(q.topicRef);
+          });
+          if (fTitle) fTitle.textContent = `Insufficient score: ${appState.score}/10 (${appState.percentage}%) — Required threshold 80%`;
+          if (fDesc) fDesc.textContent = `We recommend reviewing the indicated sections of the WP3 Unit 1 Handbook (LVDA) and the Talking Heads video clips before trying again. In this mode you can retake the quiz immediately without a time lock.`;
+          if (fTopics) fTopics.textContent = `Topics to review: ` + missedRefs.join(` · `);
+        } else {
+          passBanner.hidden = true;
+          failBanner.hidden = true;
+        }
+      }
+
+      // 4. Attestato Ufficiale
+      const certLocked = document.getElementById(`certificate-locked-state`);
+      const certIssued = document.getElementById(`certificate-issued-state`);
+      if (certLocked && certIssued) {
+        const showCert = Boolean(appState.submitted && appState.passed);
+        certLocked.hidden = showCert;
+        certIssued.hidden = !showCert;
+
+        if (showCert) {
+          const codeDisp = document.getElementById(`cert-code-display`);
+          const recDisp = document.getElementById(`cert-recipient-display`);
+          const emailDisp = document.getElementById(`cert-email-display`);
+          const scoreDisp = document.getElementById(`cert-score-display`);
+          const dateDisp = document.getElementById(`cert-date-display`);
+          const hashDisp = document.getElementById(`cert-hash-display`);
+
+          if (codeDisp) codeDisp.textContent = appState.certificateCode;
+          if (recDisp) recDisp.textContent = appState.learnerName || appState.learnerEmail;
+          if (emailDisp) emailDisp.textContent = appState.learnerEmail;
+          if (scoreDisp) scoreDisp.textContent = `${appState.score}/10 (${appState.percentage}%) — PASS`;
+          if (dateDisp) dateDisp.textContent = appState.issuedDate || formatIssueDate(new Date());
+          if (hashDisp) hashDisp.textContent = appState.learnerHash || `—`;
+        }
+      }
+
+      // 5. Action Plan a 4 Quadranti & Cronoprogramma
+      const isUnlocked = Boolean(appState.submitted && appState.passed);
+      const apLockedBanner = document.getElementById(`action-plan-locked-banner`);
+      const apValFooter = document.getElementById(`action-plan-validation-footer`);
+      const apCertRef = document.getElementById(`ap-cert-ref`);
+
+      if (apLockedBanner) apLockedBanner.hidden = isUnlocked;
+      if (apValFooter) apValFooter.hidden = !isUnlocked;
+      if (apCertRef) apCertRef.textContent = appState.certificateCode || `EA-LVDA-XXXX`;
+
+      const apFields = {
+        q1: `ap-q1`,
+        q2: `ap-q2`,
+        q3: `ap-q3`,
+        q4: `ap-q4`,
+        d30: `ap-30`,
+        d60: `ap-60`,
+        d90: `ap-90`
+      };
+      Object.keys(apFields).forEach(function (k) {
+        const field = document.getElementById(apFields[k]);
+        if (field) {
+          field.disabled = !isUnlocked;
+          if (field.value !== (appState.actionPlan[k] || ``)) {
+            field.value = appState.actionPlan[k] || ``;
+          }
+        }
+      });
+
+      // 6. Telemetria Sandbox & Payload Preview
+      const sbPanel = document.getElementById(`sandbox-panel`);
+      const sbToggle = document.getElementById(`sandbox-toggle-btn`);
+      if (sbPanel) sbPanel.hidden = !appState.sandboxOpen;
+      if (sbToggle) sbToggle.setAttribute(`aria-expanded`, appState.sandboxOpen ? `true` : `false`);
+
+      const sbLock = document.getElementById(`sb-lock-state`);
+      const sbScore = document.getElementById(`sb-score-state`);
+      const sbCert = document.getElementById(`sb-cert-code`);
+      const sbApi = document.getElementById(`sb-api-state`);
+      const payloadPre = document.getElementById(`api-payload-preview`);
+
+      if (sbLock) sbLock.textContent = appState.quizLocked ? `Locked (Certificate Issued)` : `Unlocked (Ready)`;
+      if (sbScore) sbScore.textContent = appState.submitted ? `${appState.score}/10 (${appState.percentage}%)` : `No assessment submitted`;
+      if (sbCert) sbCert.textContent = appState.certificateCode || `Not issued`;
+      if (sbApi) sbApi.textContent = appState.lastApiStatus || `Awaiting submission`;
+      if (payloadPre) {
+        payloadPre.textContent = appState.lastPayload
+          ? JSON.stringify(appState.lastPayload, null, 2)
+          : JSON.stringify({
+              action: `submit_vet_assessment`,
+              endpoint: `api.php`,
+              learner_hash: appState.learnerHash || `<sha256_email>`,
+              threshold: `80% (8/10)`
+            }, null, 2);
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* ==========================================================================
+       STAMPA & ESPORTAZIONE DOSSIER
+       ========================================================================== */
+    function printCertification() {
+      window.print();
+    }
+
+    function exportDossier() {
+      if (!appState.passed) return;
+      const lines = [
+        `ERASMUS+ EQUAL ARTS — KA210-VET (2024-1-ES01-KA210-VET-000248043)`,
+        `OFFICIAL CERTIFICATE & UNIT 1 ACTION PLAN (LE VOCI DI ASTARTE - LVDA)`,
+        `======================================================================`,
+        `Unique Code: ${appState.certificateCode}`,
+        `Learner: ${appState.learnerName || appState.learnerEmail}`,
+        `Email: ${appState.learnerEmail}`,
+        `Pseudonymised SHA-256 Digest: ${appState.learnerHash}`,
+        `VET Assessment Result: ${appState.score}/10 (${appState.percentage}%) - PASSED`,
+        `Issue Date: ${appState.issuedDate}`,
+        `Validation: Sabrina Barlini — Cultural Association Le Voci di Astarte (LVDA)`,
+        ``,
+        `FOUR-QUADRANT ACTION PLAN ("NOW IT'S YOUR TURN!")`,
+        `----------------------------------------------------------------------`,
+        `Q1 - Self-Intermediation & Mission-Driven Storytelling:`,
+        appState.actionPlan.q1 || `(Not filled in)`,
+        ``,
+        `Q2 - Living Resume & Digital Well-being:`,
+        appState.actionPlan.q2 || `(Not filled in)`,
+        ``,
+        `Q3 - Ethical BMC & Diversified Fundraising:`,
+        appState.actionPlan.q3 || `(Not filled in)`,
+        ``,
+        `Q4 - Public Administration Legal Shield & Stakeholder Mapping:`,
+        appState.actionPlan.q4 || `(Not filled in)`,
+        ``,
+        `30-60-90 DAY SCHEDULE`,
+        `30 Days: ${appState.actionPlan.d30 || `(Not filled in)`}`,
+        `60 Days: ${appState.actionPlan.d60 || `(Not filled in)`}`,
+        `90 Days: ${appState.actionPlan.d90 || `(Not filled in)`}`
+      ].join(`\n`);
+
+      const filename = `EqualArts_${appState.certificateCode}_Dossier.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      }
+    }
+
+    /* ==========================================================================
+       INIZIALIZZAZIONE ALL'AVVIO
+       ========================================================================== */
+    async function initHub() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(cloneState(DEFAULT_STATE), saved);
+            if (!appState.actionPlan) {
+              appState.actionPlan = cloneState(DEFAULT_STATE.actionPlan);
+            }
+          }
+        }
+      } catch (e) {
+        // Avvio con stato predefinito se lo shim non restituisce dati
+      }
+
+      renderQuiz();
+      updateUI();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initHub();
+  </script>
+</div>
