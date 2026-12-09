@@ -125,6 +125,74 @@ def _ci_index(by_source):
     return idx
 
 
+# caratteri tipografici che Mobirise/editori variano da una versione
+# all'altra (o dall'incollamento): vanno confrontati come equivalenti
+_TYPO_MAP = str.maketrans({
+    "\u2018": "'", "\u2019": "'", "\u201b": "'", "\u2032": "'",
+    "\u201c": '"', "\u201d": '"', "\u201e": '"', "\u2033": '"',
+    "\u2013": "-", "\u2014": "-", "\u2212": "-",
+    "\u2026": "...", "\u00a0": " ",
+})
+
+
+def _norm_key(s):
+    """Chiave di confronto 'permissiva' del fallback: caratteri
+    tipografici unificati (apostrofo/virgolette curve, trattini,
+    puntini di sospensione, nbsp), spazi collassati e maiuscole/
+    minuscole ignorate. Due testi con la stessa sostanza producono
+    la stessa chiave."""
+    s = (s or "").translate(_TYPO_MAP).replace("\u200b", "")
+    return re.sub(r"\s+", " ", s).strip().casefold()
+
+
+def _norm_index(by_source):
+    """Indice normalizzato (oltre che case-insensitive) del fallback:
+    gestisce le differenze tipografiche tra il testo pubblicato e il DB
+    (es. apostrofo curvo vs dritto). Memoizzato come _ci_index."""
+    idx = by_source.get(("__norm__",))
+    if idx is None:
+        idx = {}
+        for s, v in by_source.items():
+            if isinstance(s, str) and not s.startswith("re:"):
+                idx.setdefault(_norm_key(s), v)
+        by_source[("__norm__",)] = idx
+    return idx
+
+
+def _pattern_index(by_source):
+    """Voci 'pattern' (source = 're:' + espressione regolare, fullmatch
+    sul testo): riconoscono il TIPO di frase invece del testo esatto,
+    cosi' restano valide anche se Mobirise cambia la formulazione.
+    Memoizzato come _ci_index."""
+    pats = by_source.get(("__pat__",))
+    if pats is None:
+        pats = []
+        for s, v in by_source.items():
+            if (isinstance(s, str) and s.startswith("re:")
+                    and isinstance(v, dict)):
+                try:
+                    pats.append((re.compile(s[3:]), v))
+                except re.error:
+                    pass
+        by_source[("__pat__",)] = pats
+    return pats
+
+
+def _frag_norm_index(by_source):
+    """Indice normalizzato dei SOLO frammenti (attr='textfragment').
+    Memoizzato come _ci_index."""
+    idx = by_source.get(("__fragnorm__",))
+    if idx is None:
+        idx = {}
+        for s, v in by_source.items():
+            if (isinstance(s, str) and isinstance(v, dict)
+                    and v.get("attr") == "textfragment"
+                    and not s.startswith("re:")):
+                idx.setdefault(_norm_key(s), v)
+        by_source[("__fragnorm__",)] = idx
+    return idx
+
+
 def replace_element_text(el, translation):
     if el.name == "img":
         return
@@ -208,6 +276,17 @@ def translate_by_source(soup, by_source, lang, strings=None):
             # correzione fatta in Mobirise dopo il tag, 'Kick-Off' vs
             # 'Kick-off')
             entry = _ci_index(by_source).get(t.casefold())
+        if entry is None:
+            # corrispondenza normalizzata: differenze tipografiche
+            # (apostrofo/virgolette curve, trattini, nbsp, spazi)
+            entry = _norm_index(by_source).get(_norm_key(t))
+        if entry is None:
+            # voci 're:' (pattern): riconoscono il tipo di frase,
+            # non il testo esatto
+            for pat, e in _pattern_index(by_source):
+                if pat.fullmatch(t):
+                    entry = e
+                    break
         if entry is not None and entry.get("attr") == "textfragment":
             continue  # i frammenti si traducono solo nodo di testo per nodo
         if entry:
@@ -231,18 +310,26 @@ def translate_text_fragments(soup, by_source, lang):
     GDPR/cookie che Mobirise genera al publish, dove la frase e' spezzata
     dai link (<span>By continuing you agree to our <a>Terms of Service</a>
     and <a>Privacy Policy</a>.</span>): si traduce solo il testo tra i
-    link, che restano intatti. Corrispondenza ESATTA sul nodo (spazi
-    inclusi) per evitare falsi positivi su frammenti comuni."""
+    link, che restano intatti. Corrispondenza ESATTA sul nodo; per i
+    frammenti LUNGHI (>= 10 caratteri normalizzati) si accetta anche la
+    corrispondenza normalizzata (maiuscole, apostrofi tipografici,
+    spazi): i frammenti corti e generici tipo " and " restano a
+    corrispondenza esatta per evitare falsi positivi."""
     hits = 0
     for node in soup.find_all(string=True):
         parent = node.parent
         if parent is None or parent.name in ("script", "style"):
             continue
-        entry = by_source.get(str(node))
+        txt = str(node)
+        entry = by_source.get(txt)
+        if entry is None or entry.get("attr") != "textfragment":
+            nk = _norm_key(txt)
+            entry = _frag_norm_index(by_source).get(nk) \
+                if len(nk) >= 10 else None
         if entry is None or entry.get("attr") != "textfragment":
             continue
         tr = entry.get(lang)
-        if tr and translation_ok(entry.get("source", str(node)), tr):
+        if tr and translation_ok(entry.get("source", txt), tr):
             node.replace_with(tr)
             hits += 1
     # attributi del cookie-alert di Mobirise: il testo del banner vive in
@@ -270,11 +357,6 @@ def translate_text_fragments(soup, by_source, lang):
     return hits
 
 
-def _ci_norm(s):
-    """chiave di confronto permissiva: spazi collassati + casefold."""
-    return re.sub(r"\s+", " ", (s or "")).strip().casefold()
-
-
 def translate_cookie_dialog(soup, by_source, lang):
     """Popup cookie di Mobirise, indipendente dalla versione dell'app.
 
@@ -282,35 +364,21 @@ def translate_cookie_dialog(soup, by_source, lang):
     'cookie', stabili tra le versioni), non sul testo: la frase
     inglese puo' cambiare tra una versione e l'altra (es. 'This web
     site' -> 'This website'). Dopo la corrispondenza ESATTA si prova:
-      1. corrispondenza normalizzata (maiuscole/minuscole e spazi);
+      1. corrispondenza normalizzata (maiuscole, spazi e caratteri
+         tipografici: apostrofi curvi, nbsp, ...);
       2. voci 'pattern' in publish-strings.json: source che inizia
          con 're:' seguito da un'espressione regolare (fullmatch).
     I testi del popup rimasti senza traduzione vengono SEGNALATI in
     output (con suggerimento) invece di passare in silenzio.
     Ritorna (sostituzioni, testi senza traduzione).
     """
-    ci_index = {}
-    patterns = []
-    for e in by_source.values():
-        if not (isinstance(e, dict) and isinstance(e.get("source"), str)):
-            continue
-        if e.get("attr") not in ("text", "textfragment", None):
-            continue
-        if e["source"].startswith("re:"):
-            try:
-                patterns.append((re.compile(e["source"][3:]), e))
-            except re.error:
-                pass
-        else:
-            ci_index[_ci_norm(e["source"])] = e
-
     def _match(text):
-        e = by_source.get(text) or ci_index.get(_ci_norm(text))
+        e = by_source.get(text) or _norm_index(by_source).get(_norm_key(text))
         if isinstance(e, dict):
             tr = e.get(lang)
             if tr and translation_ok(e.get("source", text), tr):
                 return tr
-        for pat, e in patterns:
+        for pat, e in _pattern_index(by_source):
             if pat.fullmatch(text.strip()):
                 tr = e.get(lang)
                 if tr and translation_ok(text, tr):
@@ -366,7 +434,7 @@ def translate_cookie_dialog(soup, by_source, lang):
             if not val:
                 continue
             new = val
-            for pat, e in patterns:
+            for pat, e in _pattern_index(by_source):
                 tr = e.get(lang)
                 if tr and translation_ok(val, tr):
                     new = pat.sub(lambda _m: tr, new)
