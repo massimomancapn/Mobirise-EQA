@@ -84,7 +84,16 @@ Al Publish, Mobirise scrive nella cartella `output/`:
   automaticamente da ogni pagina generata** — nel log compare
   `branding stripped` per ogni pagina dove è stato rimosso. Non c'è
   nulla da configurare: la frase non esiste nel `project.mobirise`, la
-  genera l'app al Publish, quindi viene tolta in uscita.
+  genera l'app al Publish, quindi viene tolta in uscita. La rimozione
+  copre TUTTE le copie che Mobirise scrive: quella visibile (anche
+  spezzata su piu' nodi con caratteri invisibili ZWNJ/ZWSP) e quelle
+  nascoste nei **commenti HTML** `<!-- ... -->`;
+- anche i link promozionali Mobirise del footer ("Free AI Website
+  Builder", "Drag and Drop Website Builder", "No Code Website
+  Builder", ...) vengono rimossi, sia come elementi sia nei commenti:
+  la regola e' generica — qualsiasi `<a>` che punta a `mobirise.com` o
+  `mobiri.se` con testo "... Website Builder". I tuoi link (Erasmus+,
+  partner, social) non vengono toccati.
 
 ### 0.3 Cosa NON tocca la pipeline
 

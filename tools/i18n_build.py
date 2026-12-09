@@ -39,7 +39,7 @@ import sys
 import time
 from pathlib import Path
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment
 
 
 def find_config(name: str) -> Path:
@@ -801,10 +801,15 @@ def inject_lang_select(soup):
 _ZW_RE = re.compile("[\u200b\u200c\u200d\u2060\ufeff\u00ad]")
 BRANDING_PHRASE = "Site made with Mobirise"
 BRANDING_RE = re.compile(r"Site\s*made\s*with\s+Mobirise", re.I)
-BRANDING_URL_RE = re.compile(r"https?://\S*mobirise\.com\S*")
+# il dominio corto 'mobiri.se' e' usato da Mobirise come alternativa a
+# mobirise.com nei link della firma e promozionali
+BRANDING_URL_RE = re.compile(r"https?://\S*(?:mobirise\.com|mobiri\.se)\S*", re.I)
 BRANDING_VER_RE = re.compile(r"\s*v\d+(\.\d+)+\s*,?\s*")
-# link promozionali di Mobirise (sezione nascosta nel footer)
-AI_BUILDER_HREF_RE = re.compile(r"mobirise\.com/builder|mobiri\.se/builder", re.I)
+# qualunque link verso i domini Mobirise (mobirise.com, mobiri.se)
+MOBIRISE_HREF_RE = re.compile(r"(?:https?://)?(?:www\.)?(?:mobirise\.com|mobiri\.se)\b", re.I)
+# testi promozionali dei link Mobirise nel footer ('Free AI Website Builder',
+# 'Drag and Drop Website Builder', 'No Code Website Builder', ...)
+PROMO_TEXT_RE = re.compile(r"\bweb\s*site\s+builder\b|\bsite\s+builder\b", re.I)
 
 
 def strip_branding(soup):
@@ -817,56 +822,76 @@ def strip_branding(soup):
       - si lavora sul testo dell'elemento che la contiene:
           * se l'elemento piu' interno non ha altri contenuti -> rimosso intero
           * altrimenti si tolgono solo frase, link mobirise.com e url
-    Rimuove anche il link promozionale 'Free AI Website Builder'.
+    Rimuove anche i link promozionali ('Free AI Website Builder',
+    'Drag and Drop Website Builder', ...) e le COPIE nei commenti HTML:
+    Mobirise lascia la firma e i promo anche in '<!-- ... -->', invisibili
+    a get_text() ma conteggiati come testo dalle verifiche.
     Ritorna 1 se qualcosa e' stato rimosso."""
     n = 0
 
-    # link promozionali 'Free AI Website Builder' (+ la <p> vuota con
-    # il carattere invisibile che la sezione nascosta contiene)
-    for a in list(soup.find_all("a", href=AI_BUILDER_HREF_RE)):
+    # 1) COMMENTI HTML: la firma e i link promozionali esistono anche come
+    #    '<!-- Site made with Mobirise ... -->' / '<!-- <a href="https://mobiri.se">
+    #    Drag and Drop Website Builder</a> -->'. get_text() li ignora, quindi
+    #    la ricerca per elemento non li vede: vanno rimossi esplicitamente,
+    #    altrimenti restano nel file e nelle verifiche.
+    for c in list(soup.find_all(string=True)):
+        if not isinstance(c, Comment):
+            continue
+        ctxt = _ZW_RE.sub("", str(c))
+        if (BRANDING_RE.search(ctxt) or PROMO_TEXT_RE.search(ctxt)
+                or MOBIRISE_HREF_RE.search(ctxt)):
+            c.extract()
+            n = 1
+
+    # 2) FIRMA negli elementi DOM (PRIMA dei promo: la frase puo' essere
+    #    spezzata su un anchor promozionale, che va quindi ancora presente
+    #    durante il match)
+    matches = [el for el in soup.find_all(True)
+               if BRANDING_RE.search(_ZW_RE.sub("", el.get_text()))]
+    if matches:
+        n = 1
+        idset = {id(m) for m in matches}
+        # elementi piu' interni (nessun discendente che contiene la frase)
+        innermost_list = [el for el in matches
+                          if not any(id(d) in idset for d in el.find_all(True))]
+        for innermost in innermost_list:
+            own = _ZW_RE.sub("", innermost.get_text())
+            # residuo: tolgo i componenti della firma SENZA sovrapposizioni
+            # (prima l'URL, poi il testo del link, poi il prefisso, poi la versione)
+            residual = BRANDING_URL_RE.sub(" ", own)
+            for a in innermost.find_all("a", href=MOBIRISE_HREF_RE):
+                residual = residual.replace(a.get_text(strip=True), "")
+            residual = re.sub(r"Site\s*made\s*with\s*", "", residual, flags=re.I)
+            residual = BRANDING_VER_RE.sub(" ", residual)
+            residual = residual.strip(" ,.-")
+            if not residual:
+                innermost.decompose()
+            else:
+                # altri contenuti nell'elemento: si toglie solo la firma
+                for n2 in innermost.find_all(string=True):
+                    txt = n2.string or ""
+                    new = BRANDING_URL_RE.sub(" ", txt)
+                    new = re.sub(r"\s*Site\s*made\s*with\s*$", "", new, flags=re.I)
+                    new = BRANDING_VER_RE.sub(" ", new)
+                    if new != txt:
+                        if new.strip():
+                            n2.replace_with(new)
+                        else:
+                            n2.extract()
+                for a in innermost.find_all("a", href=MOBIRISE_HREF_RE):
+                    a.decompose()
+
+    # 3) link promozionali DOM superstiti: anchor verso i domini Mobirise
+    #    con testo '... Website Builder' (+ la sezione nascosta che li
+    #    contiene, se resta vuota: solo caratteri invisibili)
+    for a in list(soup.find_all("a", href=MOBIRISE_HREF_RE)):
+        if not PROMO_TEXT_RE.search(_ZW_RE.sub("", a.get_text())):
+            continue
         section = a.find_parent("section")
         a.decompose()
         n = 1
-        # la sezione nascosta contiene solo caratteri invisibili:
-        # considerala vuota e rimuovila del tutto
         if section is not None and not _ZW_RE.sub("", section.get_text()).strip():
             section.decompose()
-
-    matches = [el for el in soup.find_all(True)
-               if BRANDING_RE.search(_ZW_RE.sub("", el.get_text()))]
-    if not matches:
-        return n
-    n = 1
-    idset = {id(m) for m in matches}
-    # elementi piu' interni (nessun discendente che contiene la frase)
-    innermost_list = [el for el in matches
-                      if not any(id(d) in idset for d in el.find_all(True))]
-    for innermost in innermost_list:
-        own = _ZW_RE.sub("", innermost.get_text())
-        # residuo: tolgo i componenti della firma SENZA sovrapposizioni
-        # (prima l'URL, poi il testo del link, poi il prefisso, poi la versione)
-        residual = BRANDING_URL_RE.sub(" ", own)
-        for a in innermost.find_all("a", href=re.compile(r"mobirise\.com")):
-            residual = residual.replace(a.get_text(strip=True), "")
-        residual = re.sub(r"Site\s*made\s*with\s*", "", residual, flags=re.I)
-        residual = BRANDING_VER_RE.sub(" ", residual)
-        residual = residual.strip(" ,.-")
-        if not residual:
-            innermost.decompose()
-        else:
-            # altri contenuti nell'elemento: si toglie solo la firma
-            for n2 in innermost.find_all(string=True):
-                txt = n2.string or ""
-                new = BRANDING_URL_RE.sub(" ", txt)
-                new = re.sub(r"\s*Site\s*made\s*with\s*$", "", new, flags=re.I)
-                new = BRANDING_VER_RE.sub(" ", new)
-                if new != txt:
-                    if new.strip():
-                        n2.replace_with(new)
-                    else:
-                        n2.extract()
-            for a in innermost.find_all("a", href=re.compile(r"mobirise\.com")):
-                a.decompose()
     return n
 
 
