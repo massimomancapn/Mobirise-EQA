@@ -795,37 +795,60 @@ def inject_lang_select(soup):
     return True
 
 
+# Mobirise insospetto i caratteri invisibili (zero-width space, ZWNJ
+# '&#8204;', soft hyphen...) anche DENTRO le frasi promozionali: vanno
+# rimossi prima di cercare la firma, altrimenti il match non la trova
+_ZW_RE = re.compile("[\u200b\u200c\u200d\u2060\ufeff\u00ad]")
 BRANDING_PHRASE = "Site made with Mobirise"
-BRANDING_RE = re.compile(r"Site made with\s+Mobirise")
+BRANDING_RE = re.compile(r"Site\s*made\s*with\s+Mobirise", re.I)
 BRANDING_URL_RE = re.compile(r"https?://\S*mobirise\.com\S*")
 BRANDING_VER_RE = re.compile(r"\s*v\d+(\.\d+)+\s*,?\s*")
+# link promozionali di Mobirise (sezione nascosta nel footer)
+AI_BUILDER_HREF_RE = re.compile(r"mobirise\.com/builder|mobiri\.se/builder", re.I)
 
 
 def strip_branding(soup):
     """Rimuove la firma 'Site made with Mobirise ... https://mobirise.com'
     che Mobirise inietta al Publish (non esiste nel project.mobirise:
     la genera l'app). La frase e' SPEZZATA su piu' nodi di testo
-    ("Site made with " + <a>Mobirise...</a> + " v6.1.16"), quindi si
-    lavora sul testo dell'elemento che la contiene:
-      - se l'elemento piu' interno non ha altri contenuti -> rimosso intero
-      - altrimenti si tolgono solo frase, link mobirise.com e url
+    ("Site made with " + <a>Mobirise...</a> + " v6.1.16") e Mobirise
+    vi inserisce anche caratteri invisibili (ZWNJ/ZWSP), quindi:
+      - i confronti avvengono dopo aver tolto i caratteri invisibili;
+      - si lavora sul testo dell'elemento che la contiene:
+          * se l'elemento piu' interno non ha altri contenuti -> rimosso intero
+          * altrimenti si tolgono solo frase, link mobirise.com e url
+    Rimuove anche il link promozionale 'Free AI Website Builder'.
     Ritorna 1 se qualcosa e' stato rimosso."""
+    n = 0
+
+    # link promozionali 'Free AI Website Builder' (+ la <p> vuota con
+    # il carattere invisibile che la sezione nascosta contiene)
+    for a in list(soup.find_all("a", href=AI_BUILDER_HREF_RE)):
+        section = a.find_parent("section")
+        a.decompose()
+        n = 1
+        # la sezione nascosta contiene solo caratteri invisibili:
+        # considerala vuota e rimuovila del tutto
+        if section is not None and not _ZW_RE.sub("", section.get_text()).strip():
+            section.decompose()
+
     matches = [el for el in soup.find_all(True)
-               if BRANDING_RE.search(el.get_text())]
+               if BRANDING_RE.search(_ZW_RE.sub("", el.get_text()))]
     if not matches:
-        return 0
+        return n
+    n = 1
     idset = {id(m) for m in matches}
     # elementi piu' interni (nessun discendente che contiene la frase)
     innermost_list = [el for el in matches
                       if not any(id(d) in idset for d in el.find_all(True))]
     for innermost in innermost_list:
-        own = innermost.get_text()
+        own = _ZW_RE.sub("", innermost.get_text())
         # residuo: tolgo i componenti della firma SENZA sovrapposizioni
         # (prima l'URL, poi il testo del link, poi il prefisso, poi la versione)
         residual = BRANDING_URL_RE.sub(" ", own)
         for a in innermost.find_all("a", href=re.compile(r"mobirise\.com")):
             residual = residual.replace(a.get_text(strip=True), "")
-        residual = re.sub(r"Site made with\s*", "", residual)
+        residual = re.sub(r"Site\s*made\s*with\s*", "", residual, flags=re.I)
         residual = BRANDING_VER_RE.sub(" ", residual)
         residual = residual.strip(" ,.-")
         if not residual:
@@ -835,7 +858,7 @@ def strip_branding(soup):
             for n2 in innermost.find_all(string=True):
                 txt = n2.string or ""
                 new = BRANDING_URL_RE.sub(" ", txt)
-                new = re.sub(r"\s*Site made with\s*$", "", new)
+                new = re.sub(r"\s*Site\s*made\s*with\s*$", "", new, flags=re.I)
                 new = BRANDING_VER_RE.sub(" ", new)
                 if new != txt:
                     if new.strip():
@@ -844,7 +867,7 @@ def strip_branding(soup):
                         n2.extract()
             for a in innermost.find_all("a", href=re.compile(r"mobirise\.com")):
                 a.decompose()
-    return 1
+    return n
 
 
 def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
