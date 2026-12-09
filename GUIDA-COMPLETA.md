@@ -91,9 +91,9 @@ Al Publish, Mobirise scrive nella cartella `output/`:
 - anche i link promozionali Mobirise del footer ("Free AI Website
   Builder", "Drag and Drop Website Builder", "No Code Website
   Builder", ...) vengono rimossi, sia come elementi sia nei commenti:
-  la regola e' generica — qualsiasi `<a>` che punta a `mobirise.com` o
-  `mobiri.se` con testo "... Website Builder". I tuoi link (Erasmus+,
-  partner, social) non vengono toccati.
+  la regola e' generica: viene rimosso QUALSIASI `<a>` che punta a
+  `mobirise.com` o `mobiri.se`, con o senza testo (anche solo icona o
+  logo). I tuoi link (Erasmus+, partner, social) non vengono toccati.
 
 ### 0.3 Cosa NON tocca la pipeline
 

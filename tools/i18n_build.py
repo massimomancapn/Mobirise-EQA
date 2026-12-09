@@ -885,16 +885,18 @@ def strip_branding(soup):
                 for a in innermost.find_all("a", href=MOBIRISE_HREF_RE):
                     a.decompose()
 
-    # 3) link promozionali DOM superstiti: anchor verso i domini Mobirise
-    #    con testo '... Website Builder' (+ la sezione nascosta che li
-    #    contiene, se resta vuota: solo caratteri invisibili)
+    # 3) QUALUNQUE anchor verso i domini Mobirise ancora presente:
+    #    con o senza testo (anche solo icona/immagine, es. logo 'mobiri.se'),
+    #    e' branding/template Mobirise -> rimosso. (+ la sezione contenitore
+    #    se resta senza contenuto visibile: nessun testo e nessun media)
     for a in list(soup.find_all("a", href=MOBIRISE_HREF_RE)):
-        if not PROMO_TEXT_RE.search(_ZW_RE.sub("", a.get_text())):
-            continue
         section = a.find_parent("section")
         a.decompose()
         n = 1
-        if section is not None and not _ZW_RE.sub("", section.get_text()).strip():
+        if (section is not None
+                and not _ZW_RE.sub("", section.get_text()).strip()
+                and not section.find(["img", "video", "iframe",
+                                      "picture", "source", "audio"])):
             section.decompose()
     return n
 
