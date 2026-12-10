@@ -215,6 +215,36 @@ Manifest `assets/i18n/manifest.json` (generato da `mulan.py translate`):
 }
 ```
 
+## 6. Testi nel JavaScript (inline e file .js)
+
+Dalla versione attuale mulan traduce anche i testi **embedded nel JavaScript**:
+
+- `<script>` inline nelle pagine (blocchi custom HTML di Mobirise compresi);
+- file `assets/js/*.js` standalone, **solo** in modalita' `--no-shared-assets`
+  (con gli asset condivisi il `.js` e' unico per tutte le lingue, quindi resta
+  nella lingua sorgente: se ti serve tradotto, duplica i file con
+  `--no-shared-assets` o usa varianti per lingua con `mulan.py project`).
+
+Come funziona:
+
+1. `mulan.py tag` raccoglie le stringhe traducibili dagli `<script>` inline
+   del progetto (chiavi `js_<hash>` in `translations_db`) con un piccolo
+   lexer JavaScript: commenti, regex literal e identificatori NON vengono
+   toccati; i template literal vengono spezzati nei soli chunk di testo puro
+   e le espressioni `${...}` restano intatte;
+2. `mulan.py translate` le traduce con gli stessi motori e la stessa cache
+   delle altre stringhe;
+3. `i18n_build.py` riscrive gli script inline di ogni pagina per lingua
+   (contatore `N js strings` nel log) e, in `--no-shared-assets`, anche i
+   file `.js` per-lingua.
+
+Sicurezza: le stringhe con escape non supportati non vengono mai modificate;
+le sostituzioni sono per testo esatto (dopo normalizzazione degli spazi alle
+estremita'); se una stringa non e' nel database resta com'e'.
+
+Disattivazione: `'JS_I18N': false` in mulan-config.json (niente harvest) o
+`--no-js` su i18n_build (niente sostituzione a build time).
+
 ## Note e compatibilità
 
 - le chiavi `data-i18n` esistenti sono **invariate**: il tuo JS e le tue

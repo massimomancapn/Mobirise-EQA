@@ -40,6 +40,14 @@ from typing import Dict, Any, List
 
 try:
     from bs4 import BeautifulSoup, NavigableString
+    try:
+        from js_strings import harvest_strings as _js_harvest
+    except ImportError:  # esecuzione da altra cwd: prova la dir dello script
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        try:
+            from js_strings import harvest_strings as _js_harvest
+        except ImportError:
+            _js_harvest = None
 except ImportError:
     print("Error: BeautifulSoup4 is required. Install it with: pip install beautifulsoup4")
     sys.exit(1)
@@ -72,6 +80,9 @@ CONFIG = {
     'AUTO_REDIRECT': True,
     'FILE_VARIANTS_DIRS': {},
     'FILE_VARIANT_EXTS': ['.js', '.php', '.css', '.json', '.txt', '.md'],
+    # traduzione anche dei testi embedded nel JavaScript (inline e file .js)
+    'JS_I18N': True,
+    'JS_MAX_STRINGS': 2000,
 }
 
 
@@ -379,6 +390,21 @@ class EnhancedMobiriseExtractor:
                             val = str(el.get(attr, '')).strip()
                             if val and not self.should_skip(val):
                                 self.translations_db[el[f'data-i18n-{attr}']] = val
+                    if _js_harvest and CONFIG.get('JS_I18N', True):
+                        for sc in soup.find_all('script'):
+                            if sc.get('src'):
+                                continue
+                            code = sc.string if sc.string is not None else sc.get_text()
+                            if not code:
+                                continue
+                            if len(self.translations_db) >= CONFIG.get('JS_MAX_STRINGS', 2000):
+                                break
+                            for js_str in _js_harvest(str(code)):
+                                if self.should_skip(js_str):
+                                    continue
+                                key = 'js_' + hashlib.md5(
+                                    js_str.encode('utf-8')).hexdigest()[:10]
+                                self.translations_db[key] = js_str
                 elif k in ('title', 'meta_descr') and isinstance(v, str) and v.strip():
                     key = f"{'pagetitle' if k == 'title' else 'metadescr'}_{page.replace('.html', '')}"
                     self.translations_db[key] = v.strip()

@@ -527,6 +527,19 @@ Chiavi API (variabili d'ambiente, consigliate):
 | `--no-seo` | off | disattiva tutto il SEO extra |
 | `--no-shared-assets` | off | duplica `assets/` in ogni cartella lingua (normale sito statico condivide tutto: lasciare off) |
 
+#### Testi embedded nel JavaScript
+
+`i18n_build.py` sostituisce anche i testi dentro gli `<script>` inline di
+ogni pagina (contatore `N js strings` nel log). Le stringhe entrano nel
+database con `mulan.py tag` (chiavi `js_<hash>`, flag `'JS_I18N': true` in
+mulan-config.json) e vengono tradotte dal normale `mulan.py translate`.
+Le espressioni `${...}` dei template literal non vengono mai toccate.
+
+Attenzione: i file `assets/js/*.js` standalone restano nella lingua sorgente
+perche' gli asset sono condivisi tra le lingue; per averli tradotti usa
+`--no-shared-assets` (il `.js` viene duplicato e riscritto per lingua) oppure
+`--no-js` per disattivare del tutto la sostituzione JS.
+
 ### `python3 tools/i18n_scan.py [project.mobirise] [opzioni]`
 
 Inventario **read-only**, utile per ispezionare senza toccare nulla:

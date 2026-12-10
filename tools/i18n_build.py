@@ -41,6 +41,15 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup, Comment
 
+try:
+    import js_strings
+except ImportError:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import js_strings
+    except ImportError:
+        js_strings = None
+
 
 def find_config(name: str) -> Path:
     """File di configurazione: prima la cartella del PROGETTO (cwd),
@@ -274,6 +283,38 @@ def translate_attrs(soup, strings, lang):
             if tr and translation_ok(strings.get(key, {}).get("source", ""), tr):
                 el[target] = tr
                 hits += 1
+    return hits
+
+
+def build_js_map(strings, lang):
+    """Mappa testo-sorgente -> traduzione per le stringhe JS
+    (chiavi 'js_<hash>' create da mulan tag)."""
+    js_map = {}
+    for v in (strings or {}).values():
+        if not isinstance(v, dict):
+            continue
+        src, tr = v.get("source"), v.get(lang)
+        if src and tr and translation_ok(src, tr):
+            js_map.setdefault(src.strip(), tr)
+    return js_map
+
+
+def translate_js_inline(soup, js_map):
+    """Sostituisce i testi traducibili negli <script> inline della pagina.
+    I template literal ${...} non vengono toccati."""
+    if not js_map or js_strings is None:
+        return 0
+    hits = 0
+    for sc in soup.find_all("script"):
+        if sc.get("src"):
+            continue
+        code = sc.string
+        if not code:
+            continue
+        new_code, k = js_strings.replace_strings(str(code), js_map)
+        if k:
+            sc.string.replace_with(new_code)
+            hits += k
     return hits
 
 
@@ -925,7 +966,7 @@ def strip_branding(soup):
 
 def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
                  shared_assets, lang_select=True, base_url="", default_lang="en",
-                 languages=None, seo=None, file_variants=None, out_root=None):
+                 languages=None, seo=None, file_variants=None, out_root=None, js_map=None):
     for path in src_dir.rglob("*"):
         rel = path.relative_to(src_dir)
         target = out_dir / rel
@@ -945,6 +986,7 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
             if images_by_src:
                 rewrite_images(soup, images_by_src, lang, src_dir)
             n3 = translate_attrs(soup, strings, lang)
+            njs = translate_js_inline(soup, js_map)
             if base_url:
                 apply_seo_head(soup, base_url, lang, default_lang,
                                languages or [], path.relative_to(src_dir),
@@ -971,10 +1013,20 @@ def process_tree(src_dir, out_dir, lang, strings, by_source, images_by_src,
                   f"{f', {n0} deferred refs promoted' if n0 else ''}"
                   f"{f', {n2f} publish-strings' if n2f else ''}"
                   f"{f', {ntag} publish keys' if ntag else ''}"
+                  f"{f', {njs} js strings' if njs else ''}"
                   f"{f', branding stripped' if nb else ''}"
                   f"{', lang-select injected' if injected else ''}")
         elif shared_assets and rel.parts[:1] == ("assets",):
             continue  # shared, not duplicated
+        elif (path.suffix == ".js" and js_map and js_strings is not None
+              and not shared_assets):
+            # asset .js per-lingua (solo in modalita' --no-shared-assets):
+            # i testi vengono sostituiti con la traduzione della lingua
+            code = path.read_text(encoding="utf-8")
+            new_code, k = js_strings.replace_strings(code, js_map)
+            target.write_text(new_code, encoding="utf-8")
+            if k:
+                print(f"  {lang}/{rel}: {k} js strings")
         else:
             shutil.copy2(path, target)
 
@@ -988,6 +1040,8 @@ def main():
     ap.add_argument("--sources", default="i18n-sources.json",
                     help="i18n-sources.json from i18n_scan (fallback matching)")
     ap.add_argument("--base-url", default="", help="e.g. https://equal-arts.eu")
+    ap.add_argument("--no-js", action="store_true",
+                    help="disattiva la sostituzione dei testi nel JavaScript")
     ap.add_argument("--no-shared-assets", action="store_true",
                     help="duplicate assets into each language folder")
     ap.add_argument("--i18n-dir", default="assets/i18n",
@@ -1127,10 +1181,13 @@ def main():
         print(f"Building {lang}/ ...")
         lang_out = out / lang
         lang_out.mkdir()
+        js_map = {} if (args.no_js or js_strings is None) else build_js_map(strings, lang)
+        if js_map:
+            print(f"  js i18n: {len(js_map)} stringhe JS nel database")
         process_tree(site, lang_out, lang, strings, by_source, images_by_src,
                      not args.no_shared_assets, base_url=args.base_url,
                      default_lang=default_lang, languages=languages, seo=seo,
-                     file_variants=file_variants, out_root=out)
+                     file_variants=file_variants, out_root=out, js_map=js_map)
 
     print("Updating default language pages (hreflang) ...")
     for path in site.rglob("*.html"):
