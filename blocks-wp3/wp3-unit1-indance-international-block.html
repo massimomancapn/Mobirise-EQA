@@ -1,0 +1,2530 @@
+<!-- Equal Arts - WP3 Unit 1 - InDance International tool block (Mobirise custom HTML block, en-GB) -->
+<div class="ea-wp3-tool">
+<style>
+/* ==========================================================================
+       EQUAL ARTS WP3 UNIT 1 — CUSTOMISABLE DESIGN TOKENS (:root)
+       Edit colours, typography, radii, and spacing variables below to
+       customise the hub for consortium partners or institutional branding.
+       ========================================================================== */.ea-wp3-tool{
+      color-scheme: light;
+
+      /* --- Equal Arts site palette (equal-arts.eu - Mobirise theme) --- */
+      --font-headline: 'Jost', sans-serif;
+      --font-body: 'Work Sans', sans-serif;
+      --font-label: 'Work Sans', sans-serif;
+      --font-primary: var(--font-body);
+      --font-heading: var(--font-headline);
+      --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+
+      --background: #ffffff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f6f3e9;
+      --surface-container-high: #fdf3cf;
+      --on-surface: #232323;
+      --on-surface-variant: #55565a;
+
+      --primary: #9b7a07;
+      --on-primary: #fffdf8;
+      --primary-container: #fdf3cf;
+      --on-primary-container: #483903;
+
+      --secondary: #2a747e;
+      --on-secondary: #ffffff;
+      --secondary-container: #e7f4f6;
+      --tertiary: #9b7a07;
+
+      --error: #9b2c2c;
+      --on-error: #ffffff;
+      --error-container: #f9ebeb;
+      --error-bg: #faeaea;
+      --error-border: #d99b9b;
+      --positive: #2a747e;
+      --positive-bg: #e7f4f6;
+      --positive-border: #74c4cf;
+      --warning: #9b7a07;
+      --warning-bg: #fdf3cf;
+      --warning-border: #d8c68a;
+
+      --outline: #d8c68a;
+      --outline-variant: #ece7d2;
+      --focus: #6592e6;
+
+      --badge-pending-bg: var(--surface-container);
+      --badge-pending-text: var(--on-surface-variant);
+      --badge-pending-border: var(--outline-variant);
+      --badge-ready-bg: var(--warning-bg);
+      --badge-ready-text: var(--warning);
+      --badge-ready-border: var(--warning-border);
+      --badge-issued-bg: var(--positive-bg);
+      --badge-issued-text: var(--positive);
+      --badge-issued-border: var(--positive-border);
+      --badge-sandbox-bg: #313131;
+      --badge-sandbox-text: #fffdf8;
+
+      --sticky-bg: var(--surface-container-low);
+      --sticky-text: var(--on-surface);
+      --sticky-border: 2px solid var(--outline);
+      --sticky-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 12%, transparent);
+      --sticky-z-index: 50;
+
+      --data-1: #313131;
+      --data-2: #9b7a07;
+      --data-3: #2a747e;
+      --data-4: #6592e6;
+      --data-context: #ece7d2;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.125rem;
+      --brass-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      --display-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.6rem);
+      --headline-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.6rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(1rem, 0.95rem + 0.2vw, 1.1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }/* ==========================================================================
+       BASE RESET & LAYOUT GRID
+       ========================================================================== */.ea-wp3-tool *,
+.ea-wp3-tool *::before,
+.ea-wp3-tool *::after{ box-sizing: border-box; }.ea-wp3-tool,
+.ea-wp3-tool{
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }.ea-wp3-tool header{ position: static !important; }.ea-wp3-tool .page-grid{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+    }.ea-wp3-tool .page-grid *{ min-width: 0; }/* Focus Accessibility */.ea-wp3-tool :focus-visible{
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }/* Typography Helpers */.ea-wp3-tool h1,
+.ea-wp3-tool h2,
+.ea-wp3-tool h3{
+      font-family: var(--font-headline);
+      margin: 0;
+      color: var(--on-surface);
+    }.ea-wp3-tool h1{
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }.ea-wp3-tool h2{
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+    }.ea-wp3-tool h3{
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+    }.ea-wp3-tool p{ margin: 0 0 var(--space-sm) 0; max-width: 68ch; }.ea-wp3-tool .mono{
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }.ea-wp3-tool .kicker{
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+    }/* ==========================================================================
+       1. TOP STICKY STATUS BAR (<nav>, keeping <header> static)
+       ========================================================================== */.ea-wp3-tool .status-bar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface-container-low);
+      border-bottom: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-sm) var(--space-lg);
+    }.ea-wp3-tool .status-bar-inner{
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }.ea-wp3-tool .status-metrics{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-lg);
+    }.ea-wp3-tool .status-item{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }.ea-wp3-tool .status-item-label{
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+    }.ea-wp3-tool .status-item-value{
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .progress-mini-track{
+      width: 84px;
+      height: 6px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }.ea-wp3-tool .progress-mini-fill{
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }/* Squared Stamp Badges */.ea-wp3-tool .stamp-badge{
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.2rem 0.55rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      color: var(--tertiary);
+      background: transparent;
+      white-space: nowrap;
+    }.ea-wp3-tool .stamp-badge.is-pass{
+      border-color: var(--secondary);
+      background: var(--secondary-container);
+      color: var(--secondary);
+    }.ea-wp3-tool .stamp-badge.is-lockout{
+      border-color: var(--error);
+      background: var(--error-container);
+      color: var(--error);
+    }.ea-wp3-tool .stamp-badge.is-sandbox{
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--primary);
+    }.ea-wp3-tool .quick-nav{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .quick-nav-link{
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      color: var(--primary);
+      border-bottom: 2px solid transparent;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool .quick-nav-link:hover{
+      background-color: var(--surface-container);
+      border-bottom-color: var(--outline);
+    }/* ==========================================================================
+       2. NAVY TITLE BAND (Charter Defining Treatment #1 & #2)
+       ========================================================================== */.ea-wp3-tool .title-band{
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xl) var(--space-lg);
+      border-bottom: 3px solid var(--outline);
+    }.ea-wp3-tool .title-band-inner{
+      max-width: 1200px;
+      margin: 0 auto;
+    }.ea-wp3-tool .title-band .kicker{
+      color: color-mix(in srgb, var(--outline) 75%, var(--on-primary));
+      margin-bottom: var(--space-sm);
+      display: block;
+    }.ea-wp3-tool .title-band h1{
+      color: var(--on-primary);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid color-mix(in srgb, var(--outline) 65%, var(--primary));
+      margin-bottom: var(--space-md);
+    }.ea-wp3-tool .title-band .lede{
+      color: color-mix(in srgb, var(--on-primary) 84%, var(--primary));
+      font-size: var(--subhead-size);
+      max-width: 72ch;
+      margin-bottom: var(--space-md);
+    }.ea-wp3-tool .title-meta-row{
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: color-mix(in srgb, var(--on-primary) 78%, var(--primary));
+    }.ea-wp3-tool .title-meta-row span strong{
+      color: var(--on-primary);
+      font-weight: 500;
+    }/* ==========================================================================
+       3. SUMMARY KPI FIGURE CARDS (Charter Defining Treatment #3 & #4)
+       ========================================================================== */.ea-wp3-tool .kpi-grid{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-md);
+    }.ea-wp3-tool .figure-card{
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }.ea-wp3-tool .figure-label{
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }.ea-wp3-tool .figure-value{
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }.ea-wp3-tool .figure-delta{
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }.ea-wp3-tool .figure-delta.is-positive{ color: var(--secondary); }.ea-wp3-tool .figure-delta.is-error{ color: var(--error); }/* ==========================================================================
+       4. SECTION HEADINGS & SHARED FORM CONTROLS
+       ========================================================================== */.ea-wp3-tool .section-block{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      scroll-margin-top: 88px;
+    }.ea-wp3-tool .section-head{
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .section-sub{
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      margin: var(--space-xs) 0 0 0;
+    }.ea-wp3-tool .leaf-panel{
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--leaf-underline);
+    }.ea-wp3-tool .cream-panel{
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }/* Buttons */.ea-wp3-tool .btn{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.625rem 1.125rem;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool .btn:disabled{
+      opacity: 0.48;
+      cursor: not-allowed;
+    }.ea-wp3-tool .btn-primary{
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }.ea-wp3-tool .btn-primary:hover:not(:disabled){
+      background: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+    }.ea-wp3-tool .btn-secondary{
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }.ea-wp3-tool .btn-secondary:hover:not(:disabled){
+      background: var(--primary-container);
+    }.ea-wp3-tool .btn-success{
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }.ea-wp3-tool .btn-success:hover:not(:disabled){
+      background: color-mix(in srgb, var(--secondary) 85%, var(--on-surface));
+    }.ea-wp3-tool .btn-danger{
+      background: transparent;
+      color: var(--error);
+      border-color: var(--error);
+    }.ea-wp3-tool .btn-danger:hover:not(:disabled){
+      background: var(--error-container);
+    }.ea-wp3-tool .btn-danger.is-armed{
+      background: var(--error);
+      color: var(--on-error);
+    }/* Inputs & Labels */.ea-wp3-tool .field-group{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }.ea-wp3-tool .field-label{
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }.ea-wp3-tool .field-input,
+.ea-wp3-tool .field-textarea{
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool .field-textarea{
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.5;
+    }.ea-wp3-tool .field-input:focus,
+.ea-wp3-tool .field-textarea:focus{
+      border-color: var(--primary);
+    }.ea-wp3-tool .field-help{
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }.ea-wp3-tool .inline-notice{
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 4px solid var(--outline);
+      background: var(--surface-container);
+      font-size: 0.9rem;
+    }.ea-wp3-tool .inline-notice.is-pass{
+      border-left-color: var(--secondary);
+      background: var(--secondary-container);
+      color: var(--on-surface);
+    }.ea-wp3-tool .inline-notice.is-error{
+      border-left-color: var(--error);
+      background: var(--error-container);
+      color: var(--error);
+    }/* ==========================================================================
+       5. LEARNER IDENTIFICATION & HASH PSEUDONYMISATION
+       ========================================================================== */.ea-wp3-tool .learner-split{
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }.ea-wp3-tool .form-row-2{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }.ea-wp3-tool .btn-row{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }.ea-wp3-tool .hash-readout{
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      word-break: break-all;
+      color: var(--primary);
+      margin: var(--space-sm) 0;
+    }/* ==========================================================================
+       6. UNIT 1 SELF-ASSESSMENT QUIZ
+       ========================================================================== */.ea-wp3-tool .quiz-grid{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }.ea-wp3-tool .question-card{
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: 2px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      transition: border-top-color var(--dur-short) var(--ease-out);
+    }.ea-wp3-tool .question-card.is-answered{
+      border-top-color: var(--primary);
+    }.ea-wp3-tool .question-card.is-correct-review{
+      border-top-color: var(--secondary);
+    }.ea-wp3-tool .question-card.is-wrong-review{
+      border-top-color: var(--error);
+    }.ea-wp3-tool .question-header{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }.ea-wp3-tool .question-num{
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }.ea-wp3-tool .question-stem{
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 400;
+      color: var(--on-surface);
+      margin-bottom: var(--space-md);
+      line-height: 1.4;
+    }.ea-wp3-tool .options-list{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs);
+    }.ea-wp3-tool .option-label{
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      background: var(--surface-container-low);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }.ea-wp3-tool .option-label:hover:not(.is-disabled){
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }.ea-wp3-tool .option-label.is-selected{
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }.ea-wp3-tool .option-label.is-disabled{
+      cursor: default;
+      opacity: 0.85;
+    }.ea-wp3-tool .option-label.is-correct-opt{
+      background: var(--secondary-container);
+      border-color: var(--secondary);
+    }.ea-wp3-tool .option-label.is-wrong-opt{
+      background: var(--error-container);
+      border-color: var(--error);
+    }.ea-wp3-tool .option-label input[type="radio"]{
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }.ea-wp3-tool .option-key{
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      color: var(--primary);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }.ea-wp3-tool .question-rationale{
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      border-left: 3px solid var(--outline);
+      background: var(--surface-container);
+    }.ea-wp3-tool .question-rationale.is-correct{ border-left-color: var(--secondary); }.ea-wp3-tool .question-rationale.is-wrong{ border-left-color: var(--error); }.ea-wp3-tool .quiz-submit-bar{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--brass-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+    }.ea-wp3-tool .lockout-timer-box{
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--error);
+      font-family: var(--font-mono);
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--error);
+      margin-top: var(--space-sm);
+    }/* ==========================================================================
+       7. SINGLE UNIQUE CERTIFICATE GENERATOR
+       ========================================================================== */.ea-wp3-tool .certificate-frame{
+      background: var(--surface-container-low);
+      border: 3px solid var(--primary);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+    }.ea-wp3-tool .certificate-inner{
+      border: 2px solid var(--outline);
+      padding: var(--space-xl) var(--space-xl);
+      background: var(--surface-container-low);
+      position: relative;
+    }.ea-wp3-tool .cert-top-bar{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }.ea-wp3-tool .cert-eu-tag{
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+    }.ea-wp3-tool .cert-code-box{
+      text-align: right;
+    }.ea-wp3-tool .cert-code-val{
+      font-family: var(--font-mono);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--primary);
+      border: 1px solid var(--outline);
+      padding: 0.25rem 0.65rem;
+      background: var(--background);
+      display: inline-block;
+    }.ea-wp3-tool .cert-title{
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.1rem);
+      font-weight: 400;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }.ea-wp3-tool .cert-unit-subtitle{
+      font-family: var(--font-body);
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-bottom: var(--space-lg);
+    }.ea-wp3-tool .cert-recipient-label{
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }.ea-wp3-tool .cert-recipient-name{
+      font-family: var(--font-headline);
+      font-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      font-weight: 400;
+      color: var(--on-surface);
+      padding: var(--space-xs) 0 var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline);
+      margin-bottom: var(--space-md);
+    }.ea-wp3-tool .cert-meta-table{
+      width: 100%;
+      border-collapse: collapse;
+      margin: var(--space-lg) 0;
+      font-size: 0.875rem;
+    }.ea-wp3-tool .cert-meta-table th{
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+    }.ea-wp3-tool .cert-meta-table td{
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      font-variant-numeric: tabular-nums;
+    }.ea-wp3-tool .cert-signatures{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-lg);
+      margin-top: var(--space-xl);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }.ea-wp3-tool .signature-block{
+      min-width: 240px;
+    }.ea-wp3-tool .signature-svg{
+      width: 190px;
+      height: 54px;
+      color: var(--primary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }.ea-wp3-tool .signature-line{
+      border-top: 1px solid var(--on-surface);
+      padding-top: var(--space-xs);
+      font-size: 0.875rem;
+    }.ea-wp3-tool .cert-seal-svg{
+      width: 96px;
+      height: 96px;
+      color: var(--outline);
+      flex-shrink: 0;
+    }/* ==========================================================================
+       8. FOUR-QUADRANT VET ACTION PLAN & KPI TRACKER
+       ========================================================================== */.ea-wp3-tool .action-summary-panel{
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }.ea-wp3-tool .quadrant-bars{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }.ea-wp3-tool .q-bar-row{
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 48px;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+    }.ea-wp3-tool .q-bar-track{
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }.ea-wp3-tool .q-bar-fill{
+      height: 100%;
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }.ea-wp3-tool .q-bar-fill.q1{ background: var(--data-1); }.ea-wp3-tool .q-bar-fill.q2{ background: var(--data-2); }.ea-wp3-tool .q-bar-fill.q3{ background: var(--data-3); }.ea-wp3-tool .q-bar-fill.q4{ background: var(--data-4); }.ea-wp3-tool .quadrant-grid{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }.ea-wp3-tool .quadrant-card{
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: 3px solid var(--data-1);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      box-shadow: var(--leaf-underline);
+    }.ea-wp3-tool .quadrant-card.q2{ border-top-color: var(--data-2); }.ea-wp3-tool .quadrant-card.q3{ border-top-color: var(--data-3); }.ea-wp3-tool .quadrant-card.q4{ border-top-color: var(--data-4); }.ea-wp3-tool .quadrant-top{
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }.ea-wp3-tool .milestone-list{
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }.ea-wp3-tool .milestone-item{
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 44px;
+    }.ea-wp3-tool .milestone-item:hover{
+      background: var(--background);
+    }.ea-wp3-tool .milestone-item input[type="checkbox"]{
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }.ea-wp3-tool .milestone-horizon{
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 0.1rem 0.35rem;
+      background: var(--surface-container);
+      color: var(--primary);
+      border-radius: var(--rounded);
+      margin-left: auto;
+      flex-shrink: 0;
+    }.ea-wp3-tool .kpi-pair{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+    }/* ==========================================================================
+       9. DEVELOPER SANDBOX & API PAYLOAD INSPECTOR
+       ========================================================================== */.ea-wp3-tool .sandbox-header-row{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }.ea-wp3-tool .switch-btn{
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--primary);
+      background: var(--surface-container-low);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }.ea-wp3-tool .switch-btn.is-active{
+      background: var(--primary);
+      color: var(--on-primary);
+    }.ea-wp3-tool .payload-pre{
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      padding: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: var(--space-md) 0 0 0;
+    }/* Footer */.ea-wp3-tool .site-footer{
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      margin-top: var(--space-lg);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }.ea-wp3-tool .is-hidden{ display: none !important; }/* ==========================================================================
+       10. RESPONSIVE BREAKPOINTS & PRINT STYLESHEET
+       ========================================================================== */.ea-wp3-tool @media (max-width: 860px){
+      .learner-split,
+      .action-summary-panel,
+      .quadrant-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {.ea-wp3-tool .page-grid{ padding: var(--space-md); gap: var(--space-lg); }.ea-wp3-tool .status-bar{ padding: var(--space-sm) var(--space-md); }.ea-wp3-tool .form-row-2{ grid-template-columns: 1fr; }.ea-wp3-tool .q-bar-row{ grid-template-columns: 110px minmax(0, 1fr) 44px; }.ea-wp3-tool .certificate-inner{ padding: var(--space-md); }.ea-wp3-tool .cert-code-box{ text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {.ea-wp3-tool *,
+.ea-wp3-tool *::before,
+.ea-wp3-tool *::after{
+        animation-duration:  0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior:     auto !important;
+      }
+    }
+
+    @media print {.ea-wp3-tool{ background: var(--surface-container-low); }.ea-wp3-tool .status-bar,
+.ea-wp3-tool .title-band,
+.ea-wp3-tool .kpi-grid,
+.ea-wp3-tool #learner-section,
+.ea-wp3-tool #quiz-section,
+.ea-wp3-tool #action-plan-section,
+.ea-wp3-tool #sandbox-section,
+.ea-wp3-tool .no-print,
+.ea-wp3-tool .site-footer{
+        display: none !important;
+      }.ea-wp3-tool .page-grid{ max-width: 100%; padding: 0; }.ea-wp3-tool .section-head{ display: none; }.ea-wp3-tool .certificate-frame{ border: 3px solid var(--primary); break-inside: avoid; }
+    }
+  
+    /* ======================================================================
+       EQUAL ARTS SITE INTEGRATION OVERRIDES (equal-arts.eu)
+       ====================================================================== */
+    .ea-wp3-tool { font-family: var(--font-body); }
+
+    /* Title band -> site pale-yellow band with dark ink (site-like) */
+    .ea-wp3-tool .title-band { background: var(--primary-container); color: var(--on-surface); }
+    .ea-wp3-tool .title-band h1 { color: var(--on-surface); font-weight: 500; }
+    .ea-wp3-tool .title-band .lede { color: var(--on-surface-variant); }
+
+    /* Primary buttons -> Mobirise btn-primary look (pale yellow / gold) */
+    .ea-wp3-tool .btn-primary { background: #fbe8a6; color: #9b7a07; }
+    .ea-wp3-tool .btn-primary:hover:not(:disabled) { background: #f7d353; color: #483903; }
+
+    /* The Mobirise menu is fixed at the top: keep the progress band in flow
+       (set these two rules back to "position: sticky" if you publish a page
+        WITHOUT a fixed/sticky menu) */
+    .ea-wp3-tool .status-bar,
+    .ea-wp3-tool .sticky-status-bar { position: relative; }
+    
+</style>
+
+<script>
+    /* Persistence shim: on the live site there is no notebook host, so the
+       app state (answers, action plan, certificate) is kept in localStorage. */
+    (function () {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') return;
+      var KEY = 'ea-wp3-indance-state';
+      function download(opts) {
+        try {
+          var content = opts && opts.content;
+          if (Array.isArray(content)) content = content.join('\n');
+          var blob = new Blob([content || ''], { type: (opts && opts.contentType) || 'text/plain' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = (opts && opts.filename) || 'download.txt';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+        } catch (e) {}
+      }
+      window.notebookAppApi = {
+        getAppState: async function () {
+          try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+        },
+        setAppState: async function (state) {
+          try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        },
+        notifyAppReady: async function () {},
+        triggerFileDownload: download
+      };
+    })();
+    </script>
+<!-- 1. TOP STICKY STATUS BAR -->
+  <nav class="status-bar" aria-label="Assessment status and quick navigation">
+    <div class="status-bar-inner">
+      <div class="status-metrics">
+        <div class="status-item">
+          <span class="status-item-label">Active Learner</span>
+          <span class="status-item-value">
+            <span id="nav-learner-email">Guest Session</span>
+            <span id="nav-hash-chip" class="stamp-badge mono">SHA-256: —</span>
+          </span>
+        </div>
+
+        <div class="status-item">
+          <span class="status-item-label">Quiz Progress</span>
+          <span class="status-item-value">
+            <span id="nav-quiz-progress" class="mono">0 / 10</span>
+            <span class="progress-mini-track" aria-hidden="true">
+              <span id="nav-quiz-bar" class="progress-mini-fill"></span>
+            </span>
+          </span>
+        </div>
+
+        <div class="status-item">
+          <span class="status-item-label">Certificate Status</span>
+          <span class="status-item-value">
+            <span id="nav-cert-badge" class="stamp-badge">Not Assessed</span>
+            <span id="nav-sandbox-badge" class="stamp-badge is-sandbox is-hidden">Sandbox Active</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="quick-nav">
+        <a class="quick-nav-link" href="#learner-section">Learner ID</a>
+        <a class="quick-nav-link" href="#quiz-section">Assessment</a>
+        <a class="quick-nav-link" href="#certificate-section">Certificate</a>
+        <a class="quick-nav-link" href="#action-plan-section">Action Plan</a>
+        <a class="quick-nav-link" href="#sandbox-section">Sandbox</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 2. NAVY TITLE BAND -->
+  <header class="title-band">
+    <div class="title-band-inner">
+      <span class="kicker">Erasmus+ KA210-VET · Equal Arts Curriculum · Work Package 3, Unit 1</span>
+      <h1>Promoting Work for Women in Digital Performing Arts Creation</h1>
+      <p class="lede">
+        Self-Assessment Hub, Pseudonymised Single-Certificate Generator, and Four-Quadrant VET Action Plan for performing arts practitioners, leaders, and educators — developed within the Equal Arts curriculum framework (InDance International &amp; Le Voci di Astarte).
+      </p>
+      <div class="title-meta-row">
+        <span><strong>Project Ref:</strong> 2024-1-ES01-KA210-VET-000248043</span>
+        <span><strong>Unit 1 Lead:</strong> Le Voci di Astarte (LVDA)</span>
+        <span><strong>Pass Threshold:</strong> 80% (8 / 10)</span>
+        <span><strong>Review Lockout:</strong> 24 Hours Below 80%</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- 3. EXECUTIVE KEY-FIGURE STRIP -->
+    <section class="kpi-grid" aria-label="Assessment overview metrics">
+      <article class="figure-card">
+        <span class="figure-label">Assessment Status</span>
+        <div id="kpi-status-val" class="figure-value">Ready</div>
+        <span id="kpi-status-sub" class="figure-delta">Enter learner details &amp; complete 10 items</span>
+      </article>
+
+      <article class="figure-card">
+        <span class="figure-label">Latest Verified Score</span>
+        <div id="kpi-score-val" class="figure-value">— / 10</div>
+        <span id="kpi-score-sub" class="figure-delta">Minimum 8 / 10 (80%) required</span>
+      </article>
+
+      <article class="figure-card">
+        <span class="figure-label">Certificate Serial</span>
+        <div id="kpi-cert-val" class="figure-value mono">Unissued</div>
+        <span id="kpi-cert-sub" class="figure-delta">Single unique code per SHA-256 hash</span>
+      </article>
+
+      <article class="figure-card">
+        <span class="figure-label">Action Plan Progress</span>
+        <div id="kpi-plan-val" class="figure-value">0%</div>
+        <span id="kpi-plan-sub" class="figure-delta">0 / 12 milestones completed</span>
+      </article>
+    </section>
+
+    <!-- 4. LEARNER IDENTIFICATION & GDPR PSEUDONYMISATION -->
+    <section id="learner-section" class="section-block" aria-labelledby="learner-heading">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Step 01 · Pseudonymised Identity</span>
+          <h2 id="learner-heading">Learner Identification &amp; Single-Certificate Ledger</h2>
+          <p class="section-sub">Your email address is converted locally into a SHA-256 cryptographic hash before communicating with <span class="mono">api.php</span>, ensuring GDPR pseudonymisation and preventing duplicate certificate issuance.</p>
+        </div>
+      </div>
+
+      <div class="learner-split">
+        <div class="leaf-panel">
+          <div class="form-row-2">
+            <div class="field-group">
+              <label class="field-label" for="learner-name">Full Name (Printed on Certificate)</label>
+              <input id="learner-name" class="field-input" type="text" placeholder="e.g., Clara Beaumont" autocomplete="name">
+              <span class="field-help">Used locally to render your certificate; not transmitted as plain-text identity when hashed.</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="learner-email">Learner Email Address</label>
+              <input id="learner-email" class="field-input" type="email" placeholder="e.g., practitioner@example.com" autocomplete="email">
+              <span class="field-help">Normalised to lowercase and hashed with SHA-256 in your browser.</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="verifyLearnerSession()">Verify &amp; Bind Learner Hash</button>
+            <button type="button" class="btn btn-secondary" onclick="clearLearnerSession(this)">Clear Active Learner</button>
+          </div>
+
+          <div id="learner-msg" class="inline-notice is-hidden" role="status" style="margin-top: var(--space-md);"></div>
+        </div>
+
+        <aside class="cream-panel" aria-label="Cryptographic pseudonymisation status">
+          <span class="kicker">Client-Side Web Crypto API</span>
+          <h3 style="margin-top: var(--space-xs);">Active Pseudonymised Digest</h3>
+          <div id="hash-full-readout" class="hash-readout">Awaiting valid email address to compute SHA-256 digest…</div>
+          <p class="field-help">
+            <strong>Ledger Transport:</strong> <span id="api-transport-status" class="mono">Checking api.php availability…</span>
+          </p>
+          <p class="field-help" style="margin-bottom: 0;">
+            Once a learner hash achieves <strong>≥ 80%</strong>, the assessment locks permanently for that hash and returns the same unique <span class="mono">EA-LVDA-XXXX</span> serial upon every return visit.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5. UNIT 1 VET SELF-ASSESSMENT QUIZ -->
+    <section id="quiz-section" class="section-block" aria-labelledby="quiz-heading">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Step 02 · Merit-Based VET Examination</span>
+          <h2 id="quiz-heading">Unit 1 Self-Assessment Quiz (10 Questions)</h2>
+          <p class="section-sub">Covers Self-Intermediation, the Dynamic Living Resume, Ethical Personal Branding, Administrative Legal Shield, Business Model Canvas, and Relational Capital.</p>
+        </div>
+        <span id="quiz-header-badge" class="stamp-badge">Pass Mark: 80% (8/10)</span>
+      </div>
+
+      <!-- Passed & Permanently Locked Banner -->
+      <div id="passed-lock-banner" class="inline-notice is-pass is-hidden" role="status">
+        <strong>Assessment Permanently Locked — Certificate Issued.</strong>
+        <span id="passed-lock-text"></span>
+      </div>
+
+      <!-- 24-Hour Temporal Lockout Banner -->
+      <div id="lockout-banner" class="inline-notice is-error is-hidden" role="alert">
+        <strong>24-Hour Review Lockout Active (&lt; 80%).</strong>
+        <p id="lockout-explanation" style="margin-top: var(--space-xs);">
+          In accordance with Unit 1 VET examination regulations, scores below 80% trigger a 24-hour reflection period so learners may revisit the Unit 1 Handbook and case studies before re-sitting the assessment.
+        </p>
+        <div class="lockout-timer-box">
+          <span>Remaining Lockout:</span>
+          <span id="lockout-countdown">23:59:59</span>
+        </div>
+      </div>
+
+      <!-- Questions Rendered Dynamically -->
+      <div id="quiz-questions-container" class="quiz-grid"></div>
+
+      <!-- Submit & Live Tally Bar -->
+      <div class="quiz-submit-bar no-print">
+        <div>
+          <strong id="quiz-tally-text">0 of 10 questions answered</strong>
+          <div id="quiz-submit-msg" class="field-help" role="status">All 10 items must be answered before submitting for certification.</div>
+        </div>
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btn-submit-quiz" class="btn btn-primary" onclick="submitAssessment()">Submit Assessment for Certification</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SINGLE UNIQUE CERTIFICATE GENERATOR -->
+    <section id="certificate-section" class="section-block" aria-labelledby="certificate-heading">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Step 03 · Single Unique Issuance</span>
+          <h2 id="certificate-heading">Equal Arts Unit 1 Certificate &amp; Verification</h2>
+          <p class="section-sub">Generated exclusively upon achieving 80% or above and permanently bound to your SHA-256 pseudonymised learner hash.</p>
+        </div>
+      </div>
+
+      <!-- Empty / Locked Placeholder State -->
+      <div id="certificate-placeholder" class="leaf-panel">
+        <h3>Certificate Locked Pending Assessment</h3>
+        <p style="margin-top: var(--space-xs); color: var(--on-surface-variant);">
+          Complete the 10-question Unit 1 VET assessment above with at least <strong>8 correct answers (80%)</strong> to unlock your single unique certificate (<span class="mono">EA-LVDA-XXXX</span>) pre-signed by Sabrina Barlini (Le Voci di Astarte).
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-secondary" href="#quiz-section">Go to Assessment</a>
+        </div>
+      </div>
+
+      <!-- Issued Certificate View -->
+      <div id="certificate-issued-wrap" class="is-hidden">
+        <div class="certificate-frame">
+          <div class="certificate-inner">
+            <div class="cert-top-bar">
+              <div>
+                <div class="cert-eu-tag">Erasmus+ Programme · Key Action 2 · KA210-VET</div>
+                <div class="field-help mono" style="margin-top: 2px;">Project ID: 2024-1-ES01-KA210-VET-000248043 · Equal Arts</div>
+              </div>
+              <div class="cert-code-box">
+                <div class="kicker" style="margin-bottom: 4px;">Unique Certificate Code</div>
+                <div id="cert-unique-code" class="cert-code-val">EA-LVDA-0000</div>
+              </div>
+            </div>
+
+            <div class="cert-title">Certificate of Achievement in Performing Arts Leadership</div>
+            <div class="cert-unit-subtitle">WP3 — Unit 1: Promoting Work for Women in Digital Performing Arts Creation</div>
+
+            <div class="cert-recipient-label">Awarded To</div>
+            <div id="cert-recipient-name" class="cert-recipient-name">Learner Name</div>
+
+            <p>
+              This certifies that the named practitioner has successfully completed the Equal Arts WP3 Unit 1 micro-learning curriculum and passed the VET self-assessment covering Self-Intermediation Theory, Dynamic Living Resume Architecture, Ethical Personal Branding &amp; Digital Well-being, Administrative Legal Shield Mastery, and Cultural Business Model Canvas Design.
+            </p>
+
+            <table class="cert-meta-table" aria-label="Certificate verification details">
+              <thead>
+                <tr>
+                  <th>Assessment Score</th>
+                  <th>Issue Date (UK)</th>
+                  <th>Curriculum Lead</th>
+                  <th>SHA-256 Learner Hash</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td id="cert-score-cell" class="mono">9 / 10 (90%)</td>
+                  <td id="cert-date-cell">6 December 2026</td>
+                  <td>Le Voci di Astarte (LVDA) · Italy</td>
+                  <td id="cert-hash-cell" class="mono">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="cert-signatures">
+              <div class="signature-block">
+                <svg class="signature-svg" viewBox="0 0 220 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M14 44 C24 14, 42 12, 36 38 C32 52, 52 24, 62 34 C68 40, 74 28, 82 32 C92 36, 98 16, 112 22 C120 25, 110 45, 126 36 C138 29, 148 14, 154 34 C158 44, 174 22, 186 30 C196 36, 204 28, 212 31" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M22 49 C78 46, 134 45, 198 48" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.65"/>
+                </svg>
+                <div class="signature-line">
+                  <strong>Sabrina Barlini</strong><br>
+                  <span class="field-help">Legal Representative &amp; Unit 1 Scientific Lead · Le Voci di Astarte (LVDA)</span>
+                </div>
+              </div>
+
+              <svg class="cert-seal-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="2"/>
+                <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+                <text x="50" y="38" text-anchor="middle" font-size="8" font-family="Inter, sans-serif" font-weight="700" fill="currentColor" letter-spacing="1.2">EQUAL ARTS</text>
+                <text x="50" y="53" text-anchor="middle" font-size="9" font-family="Libre Caslon Text, serif" font-weight="700" fill="currentColor">WP3 · UNIT 1</text>
+                <text x="50" y="67" text-anchor="middle" font-size="7" font-family="IBM Plex Mono, monospace" font-weight="600" fill="currentColor">VET VERIFIED</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-primary" onclick="printCertificate()">Print / Save PDF Certificate</button>
+          <button type="button" class="btn btn-secondary" onclick="downloadVerificationRecord()">Download Verification Record (.txt)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FOUR-QUADRANT VET ACTION PLAN & KPI TRACKER -->
+    <section id="action-plan-section" class="section-block" aria-labelledby="action-plan-heading">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Step 04 · Operational Toolbox ("Now It’s Your Turn!")</span>
+          <h2 id="action-plan-heading">Four-Quadrant VET Action Plan &amp; KPI Tracker</h2>
+          <p class="section-sub">Translate Unit 1 competencies into a 30–60–90 day operational roadmap with measurable Key Performance Indicators (KPIs).</p>
+        </div>
+        <span id="plan-seal-badge" class="stamp-badge">Draft Mode · Unsealed</span>
+      </div>
+
+      <div class="action-summary-panel">
+        <div>
+          <span class="kicker">Operational Readiness Overview</span>
+          <div style="display: flex; align-items: baseline; gap: var(--space-md); margin: var(--space-xs) 0;">
+            <span id="plan-overall-pct" class="figure-value">0%</span>
+            <span id="plan-kpi-ratio" class="field-help mono">KPI Attainment: 0 / 12 targets</span>
+          </div>
+          <p id="plan-seal-note" class="field-help" style="margin-bottom: 0;">
+            Pass the Unit 1 assessment (≥ 80%) to seal this Action Plan with Sabrina Barlini’s LVDA validation block.
+          </p>
+        </div>
+
+        <div class="quadrant-bars" aria-label="Progress breakdown by quadrant">
+          <div class="q-bar-row">
+            <span>I. Self-Intermediation</span>
+            <div class="q-bar-track"><div id="bar-q1" class="q-bar-fill q1"></div></div>
+            <span id="pct-q1" class="mono">0%</span>
+          </div>
+          <div class="q-bar-row">
+            <span>II. Living Resume</span>
+            <div class="q-bar-track"><div id="bar-q2" class="q-bar-fill q2"></div></div>
+            <span id="pct-q2" class="mono">0%</span>
+          </div>
+          <div class="q-bar-row">
+            <span>III. Legal Shield &amp; BMC</span>
+            <div class="q-bar-track"><div id="bar-q3" class="q-bar-fill q3"></div></div>
+            <span id="pct-q3" class="mono">0%</span>
+          </div>
+          <div class="q-bar-row">
+            <span>IV. Relational Capital</span>
+            <div class="q-bar-track"><div id="bar-q4" class="q-bar-fill q4"></div></div>
+            <span id="pct-q4" class="mono">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="quadrants-container" class="quadrant-grid"></div>
+
+      <div class="btn-row no-print">
+        <button type="button" class="btn btn-primary" onclick="exportActionPlanCsv()">Export Action Plan &amp; KPIs (.csv)</button>
+        <button type="button" class="btn btn-secondary" onclick="exportActionPlanTxt()">Export Printable Summary (.txt)</button>
+        <button type="button" class="btn btn-danger" onclick="resetActionPlan(this)">Reset Action Plan</button>
+      </div>
+    </section>
+
+    <!-- 8. DEVELOPER TEST & QA SANDBOX -->
+    <section id="sandbox-section" class="section-block no-print" aria-labelledby="sandbox-heading">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Quality Assurance &amp; Integration Testing</span>
+          <h2 id="sandbox-heading">Developer Test &amp; Sandbox Mode</h2>
+          <p class="section-sub">Toggle Sandbox Mode to simulate Pass (9/10), Fail with 24-hour lockout (5/10), or reset state without affecting live <span class="mono">api.php</span> records.</p>
+        </div>
+      </div>
+
+      <div class="cream-panel">
+        <div class="sandbox-header-row">
+          <div>
+            <strong>Sandbox Environment Control</strong>
+            <div class="field-help">When enabled, simulations bypass permanent server writes and operate inside an isolated test ledger.</div>
+          </div>
+          <button type="button" id="sandbox-toggle-btn" class="switch-btn" aria-pressed="false" onclick="toggleSandboxMode()">
+            <span id="sandbox-toggle-label">Enable Sandbox Mode</span>
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-success" onclick="simulatePassScenario()">Simulate Pass (9 / 10)</button>
+          <button type="button" class="btn btn-danger" onclick="simulateFailScenario()">Simulate Fail (5 / 10 · 24h Lockout)</button>
+          <button type="button" class="btn btn-secondary" onclick="resetSandboxState(this)">Reset Sandbox State</button>
+        </div>
+
+        <div id="sandbox-feedback" class="inline-notice is-hidden" role="status" style="margin-top: var(--space-md);"></div>
+
+        <div style="margin-top: var(--space-lg);">
+          <span class="kicker">api.php Pseudonymised Request &amp; Ledger Inspector</span>
+          <pre id="api-payload-inspector" class="payload-pre">{
+  "endpoint": "api.php",
+  "mode": "awaiting_action",
+  "privacy": "Raw learner email is never transmitted; SHA-256 digest only."
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>
+        <strong>Sources &amp; Curriculum Attribution:</strong> Grounded in <em>EqArts-Curriculum — WP3 Unit 1 Handbook: Promoting Work for Women in Digital Performing Arts Creation</em> (Le Voci di Astarte, Erasmus+ Project 2024-1-ES01-KA210-VET-000248043), <em>D.V.04 Learning Guidelines</em> (Association InDance International), <em>Unit 1 Microlearning Course &amp; Evaluation Test</em>, and the <em>Janas Experience / Il Crogiuolo</em> (Rita Atzeri) case study.
+      </p>
+    </footer>
+
+  </main>
+<script>
+    /* ========================================================================
+       1. CURRICULUM DATA (BRITISH ENGLISH) — UNIT 1 QUIZ & 4-QUADRANT PLAN
+       ======================================================================== */
+    const QUIZ_QUESTIONS = [
+      {
+        id: 'q1',
+        domain: `Self-Intermediation`,
+        stem: `What does the theory of 'Self-Intermediation' enable women practitioners in the digital performing arts to achieve?`,
+        options: [
+          `Delegating all artistic bookings and social accounts exclusively to commercial talent agencies`,
+          `Disintermediating communication to bypass traditional gatekeepers and retain direct narrative autonomy`,
+          `Automating performance publicity entirely through unmonitored scheduling bots`,
+          `Withdrawing from all digital channels in favour of printed press dossiers alone`
+        ],
+        correctIndex: 1,
+        rationale: `Self-Intermediation empowers women artists to bypass traditional patriarchal gatekeepers, communicate directly with audiences and commissioners, and maintain full control over their artistic narrative.`
+      },
+      {
+        id: 'q2',
+        domain: `Dynamic Living Resume`,
+        stem: `How is a 'Living Resume' defined within the Equal Arts Unit 1 methodology?`,
+        options: [
+          `A static PDF document listing chronological academic qualifications only`,
+          `A private personal profile hidden from public commissioners and funding bodies`,
+          `A dynamic, multimedia digital archive documenting creative processes, measurable impact, and evolving leadership skills`,
+          `A printed theatre programme distributed solely at live premieres`
+        ],
+        correctIndex: 2,
+        rationale: `Unlike a static CV, the Living Resume evolves from portfolio to platform—showcasing rehearsal processes, social impact, multimedia evidence, and transferable management competencies.`
+      },
+      {
+        id: 'q3',
+        domain: `Ethical Personal Branding`,
+        stem: `What is the primary purpose of Ethical Personal Branding for a performing arts leader?`,
+        options: [
+          `Building authentic visibility anchored in artistic values and community trust without sacrificing mental well-being`,
+          `Maximising viral click-through rates regardless of alignment with one's creative mission`,
+          `Replicating commercial influencer templates to attract short-term sponsorships`,
+          `Separating all personal values and social commitments from professional theatre work`
+        ],
+        correctIndex: 0,
+        rationale: `Ethical Personal Branding aligns digital visibility with mission-driven storytelling and sustainable digital well-being, prioritising depth and trust over algorithmic burnout.`
+      },
+      {
+        id: 'q4',
+        domain: `Community Marketing`,
+        stem: `How does Unit 1 distinguish community-centred 'Pull' marketing from aggressive 'Push' promotion?`,
+        options: [
+          `Pull marketing relies on purchasing mass paid advertisements across search engines`,
+          `Pull marketing restricts artistic updates exclusively to paid VIP subscribers`,
+          `Pull marketing avoids explaining the creative process behind a production`,
+          `Pull marketing draws engaged audiences and partners organically through value-based dialogue and shared cultural meaning`
+        ],
+        correctIndex: 3,
+        rationale: `A 'Pull' strategy fosters enduring relational capital by inviting audiences, peers, and stakeholders into genuine dialogue around shared values rather than broadcasting intrusive sales messages.`
+      },
+      {
+        id: 'q5',
+        domain: `Administrative Legal Shield`,
+        stem: `Why does the Unit 1 Handbook describe administrative, accounting, and legal literacy as a 'Legal Shield' when negotiating with Public Administrations (P.A.)?`,
+        options: [
+          `It allows cultural organisations to avoid submitting statutory project reports`,
+          `It protects artistic leadership against contractual vulnerabilities and strengthens bargaining power in public tenders`,
+          `It replaces the need for any written partnership agreements or consortium charters`,
+          `It restricts an ensemble to accepting private cash donations only`
+        ],
+        correctIndex: 1,
+        rationale: `Command of administrative, accounting, and legal procedures acts as protective armour and bargaining leverage, enabling women-led cultural bodies to negotiate equitably with public institutions.`
+      },
+      {
+        id: 'q6',
+        domain: `Business Model Canvas`,
+        stem: `In adapting the Business Model Canvas (BMC) for women-led performing arts enterprises, what transition does 'From Portfolio to Platform' represent?`,
+        options: [
+          `Closing physical rehearsal venues to operate solely as a ticketing reseller`,
+          `Replacing collaborative artistic ensembles with freelance competition`,
+          `Moving from precarious, isolated gig work towards a structured, sustainable cultural enterprise or association`,
+          `Standardising every creative production to follow a single commercial formula`
+        ],
+        correctIndex: 2,
+        rationale: `'From Portfolio to Platform' marks the structural shift from individual precarity to an organised cultural enterprise capable of managing multi-project portfolios and enduring partnerships.`
+      },
+      {
+        id: 'q7',
+        domain: `Ethical Fundraising`,
+        stem: `Which approach best reflects Unit 1's 'Coherent and Diversified Fundraising Architecture'?`,
+        options: [
+          `Combining complementary streams—such as Erasmus+, regional POR FESR grants, earned revenue, and ethical crowdfunding—aligned with the organisation's mission`,
+          `Depending entirely on a single annual municipal subsidy for all operational costs`,
+          `Accepting any corporate sponsorship regardless of ethical incompatibility with the ensemble's values`,
+          `Funding productions exclusively through personal short-term bank overdrafts`
+        ],
+        correctIndex: 0,
+        rationale: `Financial resilience in the performing arts requires a diversified mix of European/regional public grants, ethical crowdfunding, and earned income that remains coherent with core artistic values.`
+      },
+      {
+        id: 'q8',
+        domain: `Relational Capital`,
+        stem: `What is the core objective of Strategic Stakeholder Mapping in digital performing arts leadership?`,
+        options: [
+          `Collecting unsegmented mailing lists without consent or partnership strategy`,
+          `Limiting professional networks strictly to local theatre technicians`,
+          `Identifying, prioritising, and cultivating reciprocal relationships across public institutions, VET educators, peers, and audiences`,
+          `Delegating all external institutional dialogue to junior interns`
+        ],
+        correctIndex: 2,
+        rationale: `Strategic stakeholder mapping classifies institutions, community partners, funders, and peers by influence and alignment, transforming isolated contacts into durable relational capital.`
+      },
+      {
+        id: 'q9',
+        domain: `Case Study · Janas Experience`,
+        stem: `What key lesson emerges from the Unit 1 case study featuring Rita Atzeri ('Il Crogiuolo') and the 'Janas Experience' collaboration with LVDA?`,
+        options: [
+          `That women directors must relocate to major capital cities to secure European visibility`,
+          `That combining rooted territorial identity, collaborative female governance, and digital dissemination sustains independent theatre leadership`,
+          `That digital storytelling eliminates the need for live community engagement`,
+          `That cultural associations cannot participate in international VET consortia`
+        ],
+        correctIndex: 1,
+        rationale: `The Janas Experience and Il Crogiuolo case study demonstrates how rooted cultural heritage, collective female leadership, and strategic digital tools reinforce sustainable artistic enterprise.`
+      },
+      {
+        id: 'q10',
+        domain: `VET Certification Rules`,
+        stem: `Under the Equal Arts WP3 Unit 1 examination regulations, what occurs when a learner scores below 80% on the online quiz?`,
+        options: [
+          `A provisional certificate is issued immediately without verification`,
+          `The learner is permanently barred from ever accessing the Unit 1 materials again`,
+          `The score is automatically rounded up to 80% after completion of a feedback form`,
+          `A 24-hour temporal lockout is activated with a countdown timer to encourage thorough review of the handbook before a second attempt`
+        ],
+        correctIndex: 3,
+        rationale: `To uphold meritocratic VET standards, scores ≥ 80% (8/10) unlock the unique certificate immediately, whereas scores below 80% trigger a 24-hour reflection lockout before re-attempting.`
+      }
+    ];
+
+    const QUADRANT_DEFINITIONS = [
+      {
+        id: 'q1',
+        roman: `Quadrant I`,
+        title: `Self-Intermediation & Narrative Autonomy`,
+        kpiLabel: `Mission-driven digital stories published`,
+        defaultTarget: 4,
+        milestones: [
+          { id: 'q1_m1', horizon: `30d`, text: `Audit current gatekeeper dependencies and define direct audience channels` },
+          { id: 'q1_m2', horizon: `60d`, text: `Draft core value-led narrative charter aligned with ethical personal branding` },
+          { id: 'q1_m3', horizon: `90d`, text: `Establish a sustainable 'Pull' community publishing rhythm respecting digital well-being` }
+        ]
+      },
+      {
+        id: 'q2',
+        roman: `Quadrant II`,
+        title: `Dynamic Living Resume & Digital Portfolio`,
+        kpiLabel: `Multimedia process artefacts archived`,
+        defaultTarget: 6,
+        milestones: [
+          { id: 'q2_m1', horizon: `30d`, text: `Transition static PDF biography into a modular multimedia Living Resume` },
+          { id: 'q2_m2', horizon: `60d`, text: `Document artistic process, rehearsal leadership, and social impact indicators` },
+          { id: 'q2_m3', horizon: `90d`, text: `Publish accessible captions, transcripts, and alt-text across portfolio assets` }
+        ]
+      },
+      {
+        id: 'q3',
+        roman: `Quadrant III`,
+        title: `Administrative Legal Shield & Business Model Canvas`,
+        kpiLabel: `Funding calls & governance templates audited`,
+        defaultTarget: 3,
+        milestones: [
+          { id: 'q3_m1', horizon: `30d`, text: `Map 9-block Cultural Business Model Canvas for multi-project sustainability` },
+          { id: 'q3_m2', horizon: `60d`, text: `Audit accounting, GDPR, and P.A. tender compliance checklists as Legal Shield` },
+          { id: 'q3_m3', horizon: `90d`, text: `Structure diversified fundraising mix (Erasmus+, regional grants, ethical crowdfunding)` }
+        ]
+      },
+      {
+        id: 'q4',
+        roman: `Quadrant IV`,
+        title: `Relational Capital & Stakeholder Mapping`,
+        kpiLabel: `Strategic partner & peer alliances initiated`,
+        defaultTarget: 5,
+        milestones: [
+          { id: 'q4_m1', horizon: `30d`, text: `Build power-interest matrix of local P.A., VET experts, and cultural networks` },
+          { id: 'q4_m2', horizon: `60d`, text: `Initiate peer-mentorship or co-creation dialogue with women-led ensembles` },
+          { id: 'q4_m3', horizon: `90d`, text: `Review collaborative partnerships and feed outcomes back into Living Resume` }
+        ]
+      }
+    ];
+
+    const PASS_THRESHOLD = 8;
+    const LOCKOUT_DURATION_MS = 24 * 60 * 60 * 1000;
+
+    /* ========================================================================
+       2. APPLICATION STATE & PERSISTENCE (notebookAppApi + api.php)
+       ======================================================================== */
+    let appState = {
+      sandboxMode: false,
+      learnerName: '',
+      learnerEmail: '',
+      userHash: '',
+      apiReachable: null,
+      liveLedger: {},
+      sandboxLedger: {},
+      draftAnswers: {},
+      actionPlan: createDefaultActionPlan()
+    };
+
+    let lockoutIntervalId = null;
+
+    function createDefaultActionPlan() {
+      const plan = {};
+      for (const q of QUADRANT_DEFINITIONS) {
+        plan[q.id] = {
+          checked: {},
+          kpiTarget: q.defaultTarget,
+          kpiActual: 0,
+          notes: ''
+        };
+      }
+      return plan;
+    }
+
+    function getActiveLedger() {
+      return appState.sandboxMode ? appState.sandboxLedger : appState.liveLedger;
+    }
+
+    function getActiveRecord() {
+      if (!appState.userHash) return null;
+      const ledger = getActiveLedger();
+      return ledger[appState.userHash] || null;
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore transient host state errors
+        }
+      }
+    }
+
+    async function computeSha256(text) {
+      const normalised = String(text || '').trim().toLowerCase();
+      if (!normalised) return '';
+      if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+        const bytes = new TextEncoder().encode(normalised);
+        const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+        const hex = Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+        return hex;
+      }
+      // Deterministic fallback for environments without Web Crypto subtle
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < normalised.length; i++) {
+        const ch = normalised.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch << 3) ^ i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      const p1 = (h1 >>> 0).toString(16).padStart(8, '0');
+      const p2 = (h2 >>> 0).toString(16).padStart(8, '0');
+      return (p1 + p2 + p1 + p2 + p1 + p2 + p1 + p2).slice(0, 64);
+    }
+
+    function generateCertificateCode(userHash) {
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let suffix = '';
+      const seed = String(userHash || 'EQUALARTS0000');
+      for (let i = 0; i < 4; i++) {
+        const pairHex = seed.slice(i * 4, i * 4 + 4) || '1A2B';
+        const num = parseInt(pairHex, 16) || (i + 7) * 19;
+        suffix += alphabet[num % alphabet.length];
+      }
+      return `EA-LVDA-${suffix}`;
+    }
+
+    function formatUkDate(isoString) {
+      try {
+        const dt = isoString ? new Date(isoString) : new Date();
+        return dt.toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      } catch (e) {
+        return `6 December 2026`;
+      }
+    }
+
+    /* ========================================================================
+       3. BACKEND API INTEGRATION (api.php) WITH GRACEFUL LOCAL LEDGER FALLBACK
+       ======================================================================== */
+    async function probeBackendApi() {
+      const statusEl = document.getElementById('api-transport-status');
+      try {
+        const res = await fetch('api.php?action=ping', { method: 'GET' });
+        if (res.ok) {
+          appState.apiReachable = true;
+          if (statusEl) statusEl.textContent = `api.php connected (Live Hash Ledger)`;
+          return true;
+        }
+      } catch (err) {
+        // Offline or sandbox iframe
+      }
+      appState.apiReachable = false;
+      if (statusEl) statusEl.textContent = `api.php unavailable — Local Ledger Fallback active`;
+      return false;
+    }
+
+    async function syncWithBackend(action, payload) {
+      updatePayloadInspector({
+        endpoint: `api.php`,
+        sandbox_bypass: appState.sandboxMode,
+        action: action,
+        ...payload
+      });
+
+      if (appState.sandboxMode) {
+        return { ok: true, source: 'sandbox-local' };
+      }
+
+      try {
+        const res = await fetch('api.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, ...payload })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            appState.apiReachable = true;
+            const statusEl = document.getElementById('api-transport-status');
+            if (statusEl) statusEl.textContent = `api.php connected (Live Hash Ledger)`;
+            return { ok: true, source: 'api.php', data };
+          }
+        }
+      } catch (err) {
+        // Graceful fallback to notebookAppApi ledger
+      }
+      return { ok: false, source: 'local-fallback' };
+    }
+
+    function updatePayloadInspector(obj) {
+      const pre = document.getElementById('api-payload-inspector');
+      if (pre) {
+        pre.textContent = JSON.stringify(obj, null, 2);
+      }
+    }
+
+    /* ========================================================================
+       4. LEARNER SESSION BINDING & STATUS UPDATES
+       ======================================================================== */
+    async function verifyLearnerSession() {
+      const nameInput = document.getElementById('learner-name');
+      const emailInput = document.getElementById('learner-email');
+      const msgEl = document.getElementById('learner-msg');
+      if (!nameInput || !emailInput || !msgEl) return;
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+
+      if (!name) {
+        showNotice(msgEl, `Please enter your full name as it should appear on the Unit 1 certificate.`, 'error');
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showNotice(msgEl, `Please enter a valid email address to generate your SHA-256 pseudonymised hash.`, 'error');
+        return;
+      }
+
+      appState.learnerName = name;
+      appState.learnerEmail = email;
+      appState.userHash = await computeSha256(email);
+
+      const fullReadout = document.getElementById('hash-full-readout');
+      if (fullReadout) fullReadout.textContent = appState.userHash;
+
+      // Check backend api.php if live mode
+      if (!appState.sandboxMode) {
+        const remote = await syncWithBackend('check_status', { user_hash: appState.userHash });
+        if (remote.ok && remote.data && remote.data.certificate_code) {
+          appState.liveLedger[appState.userHash] = {
+            userHash: appState.userHash,
+            learnerName: remote.data.learner_name || name,
+            passed: true,
+            locked: true,
+            score: remote.data.score || 8,
+            certificateCode: remote.data.certificate_code,
+            issuedAt: remote.data.issued_at || new Date().toISOString(),
+            answers: remote.data.answers || appState.draftAnswers
+          };
+        }
+      }
+
+      const existing = getActiveRecord();
+      if (existing && existing.passed) {
+        showNotice(msgEl, `Existing verified record located for hash ${appState.userHash.slice(0, 12)}… — Certificate ${existing.certificateCode} restored and quiz locked.`, 'pass');
+      } else if (existing && existing.lockoutUntil && Date.now() < existing.lockoutUntil) {
+        showNotice(msgEl, `Learner hash bound (${appState.userHash.slice(0, 12)}…). A 24-hour review lockout is currently active for this hash.`, 'error');
+      } else {
+        showNotice(msgEl, `Learner hash verified (${appState.userHash.slice(0, 12)}…). You may now complete and submit the Unit 1 assessment.`, 'pass');
+      }
+
+      await persistState();
+      renderAll();
+    }
+
+    function clearLearnerSession(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Click again to clear learner`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Clear Active Learner`;
+          }
+        }, 4000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Clear Active Learner`;
+      }
+      appState.learnerName = '';
+      appState.learnerEmail = '';
+      appState.userHash = '';
+      appState.draftAnswers = {};
+
+      const nameInput = document.getElementById('learner-name');
+      const emailInput = document.getElementById('learner-email');
+      const fullReadout = document.getElementById('hash-full-readout');
+      const msgEl = document.getElementById('learner-msg');
+      if (nameInput) nameInput.value = '';
+      if (emailInput) emailInput.value = '';
+      if (fullReadout) fullReadout.textContent = `Awaiting valid email address to compute SHA-256 digest…`;
+      if (msgEl) msgEl.classList.add('is-hidden');
+
+      persistState();
+      renderAll();
+    }
+
+    function showNotice(el, text, kind) {
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('is-hidden', 'is-pass', 'is-error');
+      if (kind === 'pass') el.classList.add('is-pass');
+      if (kind === 'error') el.classList.add('is-error');
+    }
+
+    /* ========================================================================
+       5. QUIZ RENDERING, SCORING, LOCKOUT & SINGLE CERTIFICATE ISSUANCE
+       ======================================================================== */
+    function isQuizLocked() {
+      const rec = getActiveRecord();
+      if (!rec) return false;
+      if (rec.passed && rec.locked) return true;
+      if (rec.lockoutUntil && Date.now() < rec.lockoutUntil) return true;
+      return false;
+    }
+
+    function selectAnswer(questionId, optIdx) {
+      if (isQuizLocked()) return;
+      appState.draftAnswers[questionId] = optIdx;
+      persistState();
+      renderQuiz();
+      updateStatusChrome();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-questions-container');
+      if (!container) return;
+
+      const rec = getActiveRecord();
+      const lockedOut = Boolean(rec && !rec.passed && rec.lockoutUntil && Date.now() < rec.lockoutUntil);
+      const passedLocked = Boolean(rec && rec.passed && rec.locked);
+      const disabled = lockedOut || passedLocked;
+      const showReview = lockedOut || passedLocked;
+      const activeAnswers = (rec && rec.answers && disabled) ? rec.answers : appState.draftAnswers;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        const chosen = activeAnswers[q.id];
+        const hasChosen = typeof chosen === 'number';
+        const isCorrect = hasChosen && chosen === q.correctIndex;
+
+        let cardCls = 'question-card';
+        if (showReview && hasChosen) {
+          cardCls += isCorrect ? ' is-correct-review' : ' is-wrong-review';
+        } else if (hasChosen) {
+          cardCls += ' is-answered';
+        }
+
+        html += `<article class="${cardCls}">`;
+        html += `<div class="question-header">`;
+        html += `<span class="question-num">Question ${String(idx + 1).padStart(2, '0')} / 10</span>`;
+        html += `<span class="stamp-badge">${q.domain}</span>`;
+        html += `</div>`;
+        html += `<div class="question-stem">${q.stem}</div>`;
+        html += `<div class="options-list" role="radiogroup" aria-label="Question ${idx + 1} options">`;
+
+        q.options.forEach((optText, oIdx) => {
+          const isSelected = chosen === oIdx;
+          let optCls = 'option-label';
+          if (isSelected) optCls += ' is-selected';
+          if (disabled) optCls += ' is-disabled';
+          if (showReview) {
+            if (oIdx === q.correctIndex) optCls += ' is-correct-opt';
+            else if (isSelected && oIdx !== q.correctIndex) optCls += ' is-wrong-opt';
+          }
+          const checkedAttr = isSelected ? 'checked' : '';
+          const disabledAttr = disabled ? 'disabled' : '';
+
+          html += `<label class="${optCls}">`;
+          html += `<input type="radio" name="${q.id}" value="${oIdx}" ${checkedAttr} ${disabledAttr} onchange="selectAnswer('${q.id}', ${oIdx})">`;
+          html += `<span class="option-key">${letters[oIdx]}.</span>`;
+          html += `<span>${optText}</span>`;
+          html += `</label>`;
+        });
+
+        html += `</div>`;
+
+        if (showReview) {
+          const rCls = isCorrect ? 'question-rationale is-correct' : 'question-rationale is-wrong';
+          const prefix = isCorrect ? 'Correct:' : 'Review Note:';
+          html += `<div class="${rCls}"><strong>${prefix}</strong> ${q.rationale}</div>`;
+        }
+
+        html += `</article>`;
+      });
+
+      container.innerHTML = html;
+
+      // Update banners & submit button
+      const submitBtn = document.getElementById('btn-submit-quiz');
+      const tallyText = document.getElementById('quiz-tally-text');
+      const submitMsg = document.getElementById('quiz-submit-msg');
+      const passedBanner = document.getElementById('passed-lock-banner');
+      const passedText = document.getElementById('passed-lock-text');
+      const lockoutBanner = document.getElementById('lockout-banner');
+
+      const answeredCount = Object.keys(activeAnswers).length;
+      if (tallyText) tallyText.textContent = `${answeredCount} of 10 questions answered`;
+
+      if (passedLocked && rec) {
+        if (passedBanner) passedBanner.classList.remove('is-hidden');
+        if (passedText) {
+          passedText.textContent = ` Score: ${rec.score} / 10 (${rec.score * 10}%). Unique certificate code ${rec.certificateCode} is bound permanently to hash ${rec.userHash.slice(0, 12)}….`;
+        }
+        if (lockoutBanner) lockoutBanner.classList.add('is-hidden');
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitMsg) submitMsg.textContent = `Assessment locked permanently upon passing.`;
+      } else if (lockedOut && rec) {
+        if (passedBanner) passedBanner.classList.add('is-hidden');
+        if (lockoutBanner) lockoutBanner.classList.remove('is-hidden');
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitMsg) submitMsg.textContent = `Score ${rec.score} / 10 (${rec.score * 10}%). Submission paused until the 24-hour review period concludes.`;
+        startLockoutTicker(rec.lockoutUntil);
+      } else {
+        if (passedBanner) passedBanner.classList.add('is-hidden');
+        if (lockoutBanner) lockoutBanner.classList.add('is-hidden');
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitMsg) submitMsg.textContent = `All 10 items must be answered before submitting for certification.`;
+        stopLockoutTicker();
+      }
+    }
+
+    async function submitAssessment() {
+      const submitMsg = document.getElementById('quiz-submit-msg');
+
+      // Ensure learner hash exists first
+      if (!appState.userHash) {
+        const nameInput = document.getElementById('learner-name');
+        const emailInput = document.getElementById('learner-email');
+        if (nameInput && emailInput && nameInput.value.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) {
+          await verifyLearnerSession();
+        } else {
+          if (submitMsg) submitMsg.textContent = `Please enter your Full Name and valid Email Address in Step 01 before submitting.`;
+          const learnerSec = document.getElementById('learner-section');
+          if (learnerSec) learnerSec.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+      }
+
+      if (isQuizLocked()) return;
+
+      const answeredCount = QUIZ_QUESTIONS.filter((q) => typeof appState.draftAnswers[q.id] === 'number').length;
+      if (answeredCount < QUIZ_QUESTIONS.length) {
+        if (submitMsg) {
+          submitMsg.textContent = `Please answer all 10 questions first (${answeredCount} / 10 completed).`;
+        }
+        return;
+      }
+
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((q) => {
+        if (appState.draftAnswers[q.id] === q.correctIndex) score++;
+      });
+
+      await processAssessmentOutcome(score, { ...appState.draftAnswers });
+    }
+
+    async function processAssessmentOutcome(score, answersSnapshot) {
+      const ledger = getActiveLedger();
+      const nowIso = new Date().toISOString();
+
+      if (score >= PASS_THRESHOLD) {
+        let certCode = generateCertificateCode(appState.userHash);
+        let issuedAt = nowIso;
+
+        const apiRes = await syncWithBackend('issue_certificate', {
+          user_hash: appState.userHash,
+          score: score,
+          total: QUIZ_QUESTIONS.length,
+          percentage: score * 10,
+          proposed_code: certCode,
+          timestamp: nowIso
+        });
+
+        if (apiRes.ok && apiRes.data && apiRes.data.certificate_code) {
+          certCode = apiRes.data.certificate_code;
+          issuedAt = apiRes.data.issued_at || nowIso;
+        }
+
+        ledger[appState.userHash] = {
+          userHash: appState.userHash,
+          learnerName: appState.learnerName || `Certified Practitioner`,
+          passed: true,
+          locked: true,
+          score: score,
+          certificateCode: certCode,
+          issuedAt: issuedAt,
+          lockoutUntil: null,
+          answers: answersSnapshot
+        };
+
+        await persistState();
+        renderAll();
+
+        const certSec = document.getElementById('certificate-section');
+        if (certSec) certSec.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        const lockoutUntil = Date.now() + LOCKOUT_DURATION_MS;
+        await syncWithBackend('record_attempt', {
+          user_hash: appState.userHash,
+          score: score,
+          total: QUIZ_QUESTIONS.length,
+          percentage: score * 10,
+          lockout_until: new Date(lockoutUntil).toISOString(),
+          timestamp: nowIso
+        });
+
+        ledger[appState.userHash] = {
+          userHash: appState.userHash,
+          learnerName: appState.learnerName || `Learner`,
+          passed: false,
+          locked: false,
+          score: score,
+          certificateCode: null,
+          issuedAt: null,
+          lockoutUntil: lockoutUntil,
+          answers: answersSnapshot
+        };
+
+        await persistState();
+        renderAll();
+      }
+    }
+
+    function startLockoutTicker(untilTs) {
+      stopLockoutTicker();
+      function tick() {
+        const el = document.getElementById('lockout-countdown');
+        if (!el) return;
+        const diff = untilTs - Date.now();
+        if (diff <= 0) {
+          stopLockoutTicker();
+          const rec = getActiveRecord();
+          if (rec && !rec.passed) {
+            rec.lockoutUntil = null;
+            persistState();
+            renderAll();
+          }
+          return;
+        }
+        const hrs = Math.floor(diff / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        el.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      tick();
+      lockoutIntervalId = setInterval(tick, 1000);
+    }
+
+    function stopLockoutTicker() {
+      if (lockoutIntervalId) {
+        clearInterval(lockoutIntervalId);
+        lockoutIntervalId = null;
+      }
+    }
+
+    /* ========================================================================
+       6. CERTIFICATE RENDERING & EXPORT
+       ======================================================================== */
+    function renderCertificate() {
+      const placeholder = document.getElementById('certificate-placeholder');
+      const wrap = document.getElementById('certificate-issued-wrap');
+      if (!placeholder || !wrap) return;
+
+      const rec = getActiveRecord();
+      if (!rec || !rec.passed) {
+        placeholder.classList.remove('is-hidden');
+        wrap.classList.add('is-hidden');
+        return;
+      }
+
+      placeholder.classList.add('is-hidden');
+      wrap.classList.remove('is-hidden');
+
+      const codeEl = document.getElementById('cert-unique-code');
+      const nameEl = document.getElementById('cert-recipient-name');
+      const scoreEl = document.getElementById('cert-score-cell');
+      const dateEl = document.getElementById('cert-date-cell');
+      const hashEl = document.getElementById('cert-hash-cell');
+
+      if (codeEl) codeEl.textContent = rec.certificateCode;
+      if (nameEl) nameEl.textContent = rec.learnerName || appState.learnerName || `Practitioner`;
+      if (scoreEl) scoreEl.textContent = `${rec.score} / 10 (${rec.score * 10}%)`;
+      if (dateEl) dateEl.textContent = formatUkDate(rec.issuedAt);
+      if (hashEl) hashEl.textContent = `${rec.userHash.slice(0, 10)}…${rec.userHash.slice(-8)}`;
+    }
+
+    function printCertificate() {
+      window.print();
+    }
+
+    function downloadVerificationRecord() {
+      const rec = getActiveRecord();
+      if (!rec || !rec.passed) return;
+
+      const text = [
+        `EQUAL ARTS ERASMUS+ KA210-VET — CERTIFICATE VERIFICATION RECORD`,
+        `================================================================`,
+        `Project Reference : 2024-1-ES01-KA210-VET-000248043`,
+        `Unit              : WP3 Unit 1 — Promoting Work for Women in Digital Performing Arts Creation`,
+        `Lead Organisation : Associazione Culturale "Le Voci di Astarte" (LVDA) — Italy`,
+        `Signatory         : Sabrina Barlini (Pre-signed Attestation)`,
+        `----------------------------------------------------------------`,
+        `Certificate Code  : ${rec.certificateCode}`,
+        `Recipient Name    : ${rec.learnerName}`,
+        `Assessment Score  : ${rec.score} / 10 (${rec.score * 10}%)`,
+        `Issue Date (UK)   : ${formatUkDate(rec.issuedAt)}`,
+        `SHA-256 User Hash : ${rec.userHash}`,
+        `Environment Mode  : ${appState.sandboxMode ? 'Developer Sandbox Test' : 'Live Ledger'}`,
+        `================================================================`
+      ].join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: text,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: `${rec.certificateCode}_Verification.txt`
+        });
+      }
+    }
+
+    /* ========================================================================
+       7. FOUR-QUADRANT VET ACTION PLAN & KPI TRACKER
+       ======================================================================== */
+    function renderActionPlan() {
+      const container = document.getElementById('quadrants-container');
+      if (!container) return;
+
+      let totalMilestones = 0;
+      let doneMilestones = 0;
+      let totalKpiTarget = 0;
+      let totalKpiActual = 0;
+      let html = '';
+
+      QUADRANT_DEFINITIONS.forEach((q, idx) => {
+        const qState = appState.actionPlan[q.id] || { checked: {}, kpiTarget: q.defaultTarget, kpiActual: 0, notes: '' };
+        const qTotal = q.milestones.length;
+        let qDone = 0;
+        q.milestones.forEach((m) => { if (qState.checked[m.id]) qDone++; });
+
+        totalMilestones += qTotal;
+        doneMilestones += qDone;
+        const targetNum = Math.max(1, Number(qState.kpiTarget) || 1);
+        const actualNum = Math.max(0, Number(qState.kpiActual) || 0);
+        totalKpiTarget += targetNum;
+        totalKpiActual += Math.min(actualNum, targetNum);
+
+        const qPct = Math.round((qDone / qTotal) * 100);
+        const barEl = document.getElementById(`bar-${q.id}`);
+        const pctEl = document.getElementById(`pct-${q.id}`);
+        if (barEl) barEl.style.width = `${qPct}%`;
+        if (pctEl) pctEl.textContent = `${qPct}%`;
+
+        html += `<article class="quadrant-card ${q.id}">`;
+        html += `<div class="quadrant-top">`;
+        html += `<div><span class="kicker">${q.roman}</span><h3>${q.title}</h3></div>`;
+        html += `<span class="stamp-badge mono">${qDone}/${qTotal}</span>`;
+        html += `</div>`;
+
+        html += `<div class="milestone-list">`;
+        q.milestones.forEach((m) => {
+          const checked = Boolean(qState.checked[m.id]);
+          html += `<label class="milestone-item">`;
+          html += `<input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMilestone('${q.id}', '${m.id}', this.checked)">`;
+          html += `<span>${m.text}</span>`;
+          html += `<span class="milestone-horizon">${m.horizon}</span>`;
+          html += `</label>`;
+        });
+        html += `</div>`;
+
+        html += `<div class="kpi-pair">`;
+        html += `<div class="field-group">`;
+        html += `<label class="field-label" for="kpi-target-${q.id}">KPI Target (${q.kpiLabel})</label>`;
+        html += `<input id="kpi-target-${q.id}" class="field-input mono" type="number" min="1" max="99" value="${qState.kpiTarget}" oninput="updateKpiValue('${q.id}', 'kpiTarget', this.value)">`;
+        html += `</div>`;
+        html += `<div class="field-group">`;
+        html += `<label class="field-label" for="kpi-actual-${q.id}">Achieved to Date</label>`;
+        html += `<input id="kpi-actual-${q.id}" class="field-input mono" type="number" min="0" max="99" value="${qState.kpiActual}" oninput="updateKpiValue('${q.id}', 'kpiActual', this.value)">`;
+        html += `</div>`;
+        html += `</div>`;
+
+        html += `<div class="field-group">`;
+        html += `<label class="field-label" for="notes-${q.id}">Strategic Notes &amp; Commitments</label>`;
+        html += `<textarea id="notes-${q.id}" class="field-textarea" placeholder="Record concrete actions, partners, or deadlines…" oninput="updatePlanNotes('${q.id}', this.value)">${escapeHtml(qState.notes || '')}</textarea>`;
+        html += `</div>`;
+
+        html += `</article>`;
+      });
+
+      container.innerHTML = html;
+
+      const overallPct = totalMilestones ? Math.round((doneMilestones / totalMilestones) * 100) : 0;
+      const overallEl = document.getElementById('plan-overall-pct');
+      const kpiRatioEl = document.getElementById('plan-kpi-ratio');
+      const kpiPlanVal = document.getElementById('kpi-plan-val');
+      const kpiPlanSub = document.getElementById('kpi-plan-sub');
+      const sealBadge = document.getElementById('plan-seal-badge');
+      const sealNote = document.getElementById('plan-seal-note');
+
+      if (overallEl) overallEl.textContent = `${overallPct}%`;
+      if (kpiRatioEl) kpiRatioEl.textContent = `KPI Attainment: ${totalKpiActual} / ${totalKpiTarget} targets`;
+      if (kpiPlanVal) kpiPlanVal.textContent = `${overallPct}%`;
+      if (kpiPlanSub) kpiPlanSub.textContent = `${doneMilestones} / ${totalMilestones} milestones completed`;
+
+      const rec = getActiveRecord();
+      if (sealBadge && sealNote) {
+        if (rec && rec.passed) {
+          sealBadge.textContent = `Validated · ${rec.certificateCode}`;
+          sealBadge.className = 'stamp-badge is-pass';
+          sealNote.textContent = `Validated & linked to Unit 1 Certificate ${rec.certificateCode} (Sabrina Barlini — LVDA).`;
+        } else {
+          sealBadge.textContent = `Draft Mode · Unsealed`;
+          sealBadge.className = 'stamp-badge';
+          sealNote.textContent = `Pass the Unit 1 assessment (≥ 80%) to seal this Action Plan with Sabrina Barlini’s LVDA validation block.`;
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toggleMilestone(quadrantId, milestoneId, isChecked) {
+      if (!appState.actionPlan[quadrantId]) return;
+      appState.actionPlan[quadrantId].checked[milestoneId] = Boolean(isChecked);
+      persistState();
+      renderActionPlan();
+    }
+
+    function updateKpiValue(quadrantId, field, rawVal) {
+      if (!appState.actionPlan[quadrantId]) return;
+      const num = Math.max(field === 'kpiTarget' ? 1 : 0, Math.min(99, parseInt(rawVal, 10) || 0));
+      appState.actionPlan[quadrantId][field] = num;
+      persistState();
+      // Update summary counters without re-rendering textarea focus
+      let totalMilestones = 0;
+      let doneMilestones = 0;
+      let totalKpiTarget = 0;
+      let totalKpiActual = 0;
+      QUADRANT_DEFINITIONS.forEach((q) => {
+        const qs = appState.actionPlan[q.id];
+        totalMilestones += q.milestones.length;
+        q.milestones.forEach((m) => { if (qs.checked[m.id]) doneMilestones++; });
+        const t = Math.max(1, Number(qs.kpiTarget) || 1);
+        const a = Math.max(0, Number(qs.kpiActual) || 0);
+        totalKpiTarget += t;
+        totalKpiActual += Math.min(a, t);
+      });
+      const kpiRatioEl = document.getElementById('plan-kpi-ratio');
+      if (kpiRatioEl) kpiRatioEl.textContent = `KPI Attainment: ${totalKpiActual} / ${totalKpiTarget} targets`;
+    }
+
+    function updatePlanNotes(quadrantId, val) {
+      if (!appState.actionPlan[quadrantId]) return;
+      appState.actionPlan[quadrantId].notes = val;
+      persistState();
+    }
+
+    function resetActionPlan(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.classList.add('is-armed');
+        btn.textContent = `Click again to confirm reset`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('is-armed');
+            btn.textContent = `Reset Action Plan`;
+          }
+        }, 4000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.classList.remove('is-armed');
+        btn.textContent = `Reset Action Plan`;
+      }
+      appState.actionPlan = createDefaultActionPlan();
+      persistState();
+      renderActionPlan();
+    }
+
+    function exportActionPlanCsv() {
+      const rows = ['Quadrant,Milestone,Horizon,Completed,KPI_Target,KPI_Achieved,Notes'];
+      QUADRANT_DEFINITIONS.forEach((q) => {
+        const qs = appState.actionPlan[q.id];
+        const safeNotes = `"${String(qs.notes || '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+        q.milestones.forEach((m) => {
+          const done = qs.checked[m.id] ? 'Yes' : 'No';
+          rows.push(`"${q.title}","${m.text}","${m.horizon}",${done},${qs.kpiTarget},${qs.kpiActual},${safeNotes}`);
+        });
+      });
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: rows.join('\n'),
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: `Equal_Arts_Unit1_Action_Plan.csv`
+        });
+      }
+    }
+
+    function exportActionPlanTxt() {
+      const rec = getActiveRecord();
+      const lines = [
+        `EQUAL ARTS WP3 UNIT 1 — FOUR-QUADRANT VET ACTION PLAN`,
+        `Learner: ${appState.learnerName || 'Unregistered Session'}`,
+        `Certificate Status: ${rec && rec.passed ? rec.certificateCode + ' (Validated)' : 'Draft Mode'}`,
+        `================================================================`,
+        ``
+      ];
+      QUADRANT_DEFINITIONS.forEach((q) => {
+        const qs = appState.actionPlan[q.id];
+        lines.push(`${q.roman}: ${q.title}`);
+        lines.push(`KPI (${q.kpiLabel}): ${qs.kpiActual} / ${qs.kpiTarget}`);
+        q.milestones.forEach((m) => {
+          lines.push(`  [${qs.checked[m.id] ? 'X' : ' '}] (${m.horizon}) ${m.text}`);
+        });
+        lines.push(`Notes: ${qs.notes || '—'}`);
+        lines.push(``);
+      });
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines.join('\n'),
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: `Equal_Arts_Unit1_Action_Plan.txt`
+        });
+      }
+    }
+
+    /* ========================================================================
+       8. DEVELOPER TEST & SANDBOX CONTROLS
+       ======================================================================== */
+    function toggleSandboxMode() {
+      appState.sandboxMode = !appState.sandboxMode;
+      const fb = document.getElementById('sandbox-feedback');
+      if (fb) {
+        showNotice(
+          fb,
+          appState.sandboxMode
+            ? `Sandbox Mode enabled. Simulations now execute inside the isolated test ledger without modifying live records.`
+            : `Sandbox Mode disabled. Returned to Live Ledger mode.`,
+          appState.sandboxMode ? 'pass' : null
+        );
+      }
+      persistState();
+      renderAll();
+    }
+
+    async function ensureSandboxLearner() {
+      if (!appState.sandboxMode) {
+        appState.sandboxMode = true;
+      }
+      if (!appState.userHash) {
+        appState.learnerName = `Elena Vance (QA Tester)`;
+        appState.learnerEmail = `qa.tester@example.com`;
+        appState.userHash = await computeSha256(appState.learnerEmail);
+        const nameInput = document.getElementById('learner-name');
+        const emailInput = document.getElementById('learner-email');
+        const fullReadout = document.getElementById('hash-full-readout');
+        if (nameInput) nameInput.value = appState.learnerName;
+        if (emailInput) emailInput.value = appState.learnerEmail;
+        if (fullReadout) fullReadout.textContent = appState.userHash;
+      }
+    }
+
+    async function simulatePassScenario() {
+      await ensureSandboxLearner();
+      const simAnswers = {};
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        // 9 out of 10 correct (question 10 intentionally wrong for realistic 90%)
+        simAnswers[q.id] = idx === 9 ? (q.correctIndex + 1) % 4 : q.correctIndex;
+      });
+      appState.draftAnswers = { ...simAnswers };
+      await processAssessmentOutcome(9, simAnswers);
+
+      const fb = document.getElementById('sandbox-feedback');
+      const rec = getActiveRecord();
+      showNotice(
+        fb,
+        `Simulated Pass (9 / 10 · 90%) completed in Sandbox Mode. Certificate ${rec ? rec.certificateCode : ''} generated and quiz locked.`,
+        'pass'
+      );
+    }
+
+    async function simulateFailScenario() {
+      await ensureSandboxLearner();
+      const simAnswers = {};
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        // 5 out of 10 correct (50%)
+        simAnswers[q.id] = idx < 5 ? q.correctIndex : (q.correctIndex + 1) % 4;
+      });
+      appState.draftAnswers = { ...simAnswers };
+      await processAssessmentOutcome(5, simAnswers);
+
+      const fb = document.getElementById('sandbox-feedback');
+      showNotice(
+        fb,
+        `Simulated Fail (5 / 10 · 50%) completed in Sandbox Mode. 24-hour review lockout countdown activated.`,
+        'error'
+      );
+      const quizSec = document.getElementById('quiz-section');
+      if (quizSec) quizSec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetSandboxState(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Click again to reset sandbox`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Reset Sandbox State`;
+          }
+        }, 4000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Reset Sandbox State`;
+      }
+      appState.sandboxLedger = {};
+      appState.draftAnswers = {};
+      stopLockoutTicker();
+
+      const fb = document.getElementById('sandbox-feedback');
+      showNotice(fb, `Sandbox ledger, lockout timers, and draft quiz answers have been cleared.`, 'pass');
+      updatePayloadInspector({
+        endpoint: `api.php`,
+        mode: `sandbox_reset`,
+        sandbox_mode: appState.sandboxMode,
+        timestamp: new Date().toISOString()
+      });
+
+      persistState();
+      renderAll();
+    }
+
+    /* ========================================================================
+       9. TOP STATUS BAR & KPI SYNCHRONISATION
+       ======================================================================== */
+    function updateStatusChrome() {
+      const emailEl = document.getElementById('nav-learner-email');
+      const hashChip = document.getElementById('nav-hash-chip');
+      const quizProg = document.getElementById('nav-quiz-progress');
+      const quizBar = document.getElementById('nav-quiz-bar');
+      const certBadge = document.getElementById('nav-cert-badge');
+      const sandboxBadge = document.getElementById('nav-sandbox-badge');
+      const sandboxBtn = document.getElementById('sandbox-toggle-btn');
+      const sandboxLabel = document.getElementById('sandbox-toggle-label');
+
+      const rec = getActiveRecord();
+      const activeAnswers = (rec && rec.answers && isQuizLocked()) ? rec.answers : appState.draftAnswers;
+      const answeredCount = Object.keys(activeAnswers).length;
+
+      if (emailEl) emailEl.textContent = appState.learnerEmail || `Guest Session`;
+      if (hashChip) hashChip.textContent = appState.userHash ? `SHA-256: ${appState.userHash.slice(0, 8)}…` : `SHA-256: —`;
+      if (quizProg) quizProg.textContent = `${answeredCount} / 10`;
+      if (quizBar) quizBar.style.width = `${(answeredCount / 10) * 100}%`;
+
+      if (sandboxBadge) {
+        sandboxBadge.classList.toggle('is-hidden', !appState.sandboxMode);
+      }
+      if (sandboxBtn && sandboxLabel) {
+        sandboxBtn.classList.toggle('is-active', appState.sandboxMode);
+        sandboxBtn.setAttribute('aria-pressed', String(appState.sandboxMode));
+        sandboxLabel.textContent = appState.sandboxMode ? `Sandbox Mode: ON` : `Enable Sandbox Mode`;
+      }
+
+      const kpiStatusVal = document.getElementById('kpi-status-val');
+      const kpiStatusSub = document.getElementById('kpi-status-sub');
+      const kpiScoreVal = document.getElementById('kpi-score-val');
+      const kpiScoreSub = document.getElementById('kpi-score-sub');
+      const kpiCertVal = document.getElementById('kpi-cert-val');
+      const kpiCertSub = document.getElementById('kpi-cert-sub');
+
+      if (rec && rec.passed) {
+        if (certBadge) {
+          certBadge.textContent = `Certified · ${rec.certificateCode}`;
+          certBadge.className = 'stamp-badge is-pass';
+        }
+        if (kpiStatusVal) kpiStatusVal.textContent = `Certified`;
+        if (kpiStatusSub) {
+          kpiStatusSub.textContent = `Quiz permanently locked for hash`;
+          kpiStatusSub.className = 'figure-delta is-positive';
+        }
+        if (kpiScoreVal) kpiScoreVal.textContent = `${rec.score} / 10`;
+        if (kpiScoreSub) {
+          kpiScoreSub.textContent = `${rec.score * 10}% — Passed threshold`;
+          kpiScoreSub.className = 'figure-delta is-positive';
+        }
+        if (kpiCertVal) kpiCertVal.textContent = rec.certificateCode;
+        if (kpiCertSub) {
+          kpiCertSub.textContent = `Pre-signed by Sabrina Barlini (LVDA)`;
+          kpiCertSub.className = 'figure-delta is-positive';
+        }
+      } else if (rec && rec.lockoutUntil && Date.now() < rec.lockoutUntil) {
+        if (certBadge) {
+          certBadge.textContent = `Locked (24h Review)`;
+          certBadge.className = 'stamp-badge is-lockout';
+        }
+        if (kpiStatusVal) kpiStatusVal.textContent = `24h Lockout`;
+        if (kpiStatusSub) {
+          kpiStatusSub.textContent = `Review Unit 1 Handbook before re-sitting`;
+          kpiStatusSub.className = 'figure-delta is-error';
+        }
+        if (kpiScoreVal) kpiScoreVal.textContent = `${rec.score} / 10`;
+        if (kpiScoreSub) {
+          kpiScoreSub.textContent = `${rec.score * 10}% — Below 80% threshold`;
+          kpiScoreSub.className = 'figure-delta is-error';
+        }
+        if (kpiCertVal) kpiCertVal.textContent = `Locked`;
+        if (kpiCertSub) {
+          kpiCertSub.textContent = `Awaiting passing score (≥ 80%)`;
+          kpiCertSub.className = 'figure-delta';
+        }
+      } else {
+        if (certBadge) {
+          certBadge.textContent = answeredCount > 0 ? `In Progress (${answeredCount}/10)` : `Not Assessed`;
+          certBadge.className = 'stamp-badge';
+        }
+        if (kpiStatusVal) kpiStatusVal.textContent = answeredCount > 0 ? `In Progress` : `Ready`;
+        if (kpiStatusSub) {
+          kpiStatusSub.textContent = `Enter learner details & complete 10 items`;
+          kpiStatusSub.className = 'figure-delta';
+        }
+        if (kpiScoreVal) kpiScoreVal.textContent = `— / 10`;
+        if (kpiScoreSub) {
+          kpiScoreSub.textContent = `Minimum 8 / 10 (80%) required`;
+          kpiScoreSub.className = 'figure-delta';
+        }
+        if (kpiCertVal) kpiCertVal.textContent = `Unissued`;
+        if (kpiCertSub) {
+          kpiCertSub.textContent = `Single unique code per SHA-256 hash`;
+          kpiCertSub.className = 'figure-delta';
+        }
+      }
+    }
+
+    function renderAll() {
+      updateStatusChrome();
+      renderQuiz();
+      renderCertificate();
+      renderActionPlan();
+    }
+
+    /* ========================================================================
+       10. INITIALISATION & STATE HYDRATION
+       ======================================================================== */
+    async function initHub() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = {
+              ...appState,
+              ...saved,
+              liveLedger: saved.liveLedger || {},
+              sandboxLedger: saved.sandboxLedger || {},
+              draftAnswers: saved.draftAnswers || {},
+              actionPlan: saved.actionPlan || createDefaultActionPlan()
+            };
+          }
+        } catch (err) {
+          // Proceed with fresh default state
+        }
+      }
+
+      const nameInput = document.getElementById('learner-name');
+      const emailInput = document.getElementById('learner-email');
+      const fullReadout = document.getElementById('hash-full-readout');
+      if (nameInput && appState.learnerName) nameInput.value = appState.learnerName;
+      if (emailInput && appState.learnerEmail) emailInput.value = appState.learnerEmail;
+      if (fullReadout && appState.userHash) fullReadout.textContent = appState.userHash;
+
+      renderAll();
+      probeBackendApi();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initHub);
+  </script>
+</div>
