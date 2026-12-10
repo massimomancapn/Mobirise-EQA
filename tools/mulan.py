@@ -840,6 +840,53 @@ class UniversalFailoverTranslationService:
         return text
 
 
+def harvest_inject_blocks(extractor) -> int:
+    """Tagga e raccoglie i file-blocco elencati in inject-config.json.
+
+    I blocchi custom esterni (iniettati a build-time da inject_html.py,
+    senza passare dall'editor Mobirise) devono entrare nel DB traduzioni:
+    qui viene applicato lo stesso trattamento dei _customHTML del progetto
+    (chiavi data-i18n sui testi/attributi/immagini + harvest del JS inline).
+    I file vengono modificati SOLO aggiungendo le chiavi mancanti
+    (idempotente: i tag gia' presenti sono preservati)."""
+    cfg_path = find_config_file('inject-config.json')
+    if not os.path.exists(cfg_path):
+        return 0
+    try:
+        with open(cfg_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception as e:
+        print(f"[Mulan][AVVISO] inject-config.json non leggibile: {e}")
+        return 0
+    entries = data if isinstance(data, list) else data.get('blocks', [])
+    if not entries:
+        return 0
+    base = os.path.dirname(os.path.abspath(cfg_path))
+    processed = 0
+    for e in entries:
+        block_rel = e.get('block')
+        page_rel = e.get('page', 'index.html')
+        if not block_rel:
+            continue
+        bp = os.path.join(base, block_rel)
+        if not os.path.exists(bp):
+            print(f"[Mulan][AVVISO] blocco inject non trovato: {block_rel}")
+            continue
+        with open(bp, 'r', encoding='utf-8') as f:
+            html = f.read()
+        tagged = extractor.process_html_text(html)
+        if tagged != html:
+            with open(bp, 'w', encoding='utf-8') as f:
+                f.write(tagged)
+        page_stem = os.path.splitext(os.path.basename(page_rel))[0] + '.html'
+        extractor.parse_recursive_harvest({'_customHTML': tagged}, page_stem)
+        processed += 1
+    if processed:
+        print(f"[Mulan] Blocchi custom (inject-config.json): {processed} "
+              f"taggati e raccolti nell'inventario")
+    return processed
+
+
 # --- SOTTUCOMANDI ---
 def cmd_tag():
     if not os.path.exists(CONFIG['INPUT_FILE']):
@@ -850,6 +897,7 @@ def cmd_tag():
 
     extractor = EnhancedMobiriseExtractor(TranslationProtector(find_config_file(CONFIG['NO_TRANSLATE_CONFIG_FILE'])))
     processed = extractor.execute_double_pass(project_data)
+    harvest_inject_blocks(extractor)
 
     with open(CONFIG['OUTPUT_FILE'], 'w', encoding='utf-8') as f:
         json.dump(processed, f, ensure_ascii=False, indent=2)
@@ -896,6 +944,7 @@ def cmd_translate(extractor=None):
             data = json.load(f)
         extractor = EnhancedMobiriseExtractor(TranslationProtector(find_config_file(CONFIG['NO_TRANSLATE_CONFIG_FILE'])))
         extractor.execute_double_pass(data)
+        harvest_inject_blocks(extractor)
 
     languages = [l for l in CONFIG['LANGUAGES'] if l != CONFIG['DEFAULT_LANG']]
     print(f"[Mulan] Cache traduzioni: {CONFIG['CACHE_FILE']}")

@@ -1,0 +1,60 @@
+<!-- Blocco Equal-Arts: 4 card cliccabili (bordo colorato, angoli arrotondati, effetto click)
+     Da elencare in inject-config.json, es.:
+     { "page": "index.html", "block": "blocks-ea/ea-cards4.html", "position": "before-footer" } -->
+<div class="ea-cards4">
+<style>
+  .ea-cards4 { background-color: #eeeeee; padding: 4rem 0; }
+  .ea-cards4 .cards-title { text-align: center; margin-bottom: 2.5rem; }
+  .ea-cards4 .card { background: transparent; border: none; height: 100%; }
+  .ea-cards4 .card-wrapper {
+    background: #ffffff; border: 3px solid #9b7a07; border-radius: 18px;
+    padding: 2rem 1.5rem; height: 100%; cursor: pointer;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .ea-cards4 .card-wrapper:hover { transform: translateY(-6px); box-shadow: 0 14px 28px rgba(35,35,35,.14); }
+  .ea-cards4 .card-wrapper:active { transform: translateY(-1px) scale(.98); box-shadow: 0 5px 12px rgba(35,35,35,.12); }
+  .ea-cards4 .card-title { font-weight: 600; color: #232323; margin-bottom: 1rem; }
+  .ea-cards4 .card-text { color: #353535; }
+  .ea-cards4 .ea-c1 .card-wrapper { border-color: #9b7a07; }
+  .ea-cards4 .ea-c2 .card-wrapper { border-color: #2a747e; }
+  .ea-cards4 .ea-c3 .card-wrapper { border-color: #6592e6; }
+  .ea-cards4 .ea-c4 .card-wrapper { border-color: #a05a2c; }
+</style>
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 cards-title">
+      <h3 class="mbr-fonts-style display-5"><b>Capacity Building Events</b></h3>
+    </div>
+
+    <div class="card col-12 col-md-6 col-lg-3 ea-c1">
+      <div class="card-wrapper" onclick="window.location.href='PAGINA-1.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='PAGINA-1.html'">
+        <h4 class="card-title mbr-fonts-style display-7"><b>Online capacity building events</b></h4>
+        <p class="card-text mbr-fonts-style display-7">One-day digital events presenting project outcomes with training based on the Equal Arts learning materials.</p>
+      </div>
+    </div>
+
+    <div class="card col-12 col-md-6 col-lg-3 ea-c2">
+      <div class="card-wrapper" onclick="window.location.href='PAGINA-2.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='PAGINA-2.html'">
+        <h4 class="card-title mbr-fonts-style display-7"><b>Workshops</b></h4>
+        <p class="card-text mbr-fonts-style display-7">Hands-on sessions on business models for the arts and digital content creation.</p>
+      </div>
+    </div>
+
+    <div class="card col-12 col-md-6 col-lg-3 ea-c3">
+      <div class="card-wrapper" onclick="window.location.href='PAGINA-3.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='PAGINA-3.html'">
+        <h4 class="card-title mbr-fonts-style display-7"><b>Learning materials</b></h4>
+        <p class="card-text mbr-fonts-style display-7">Free access to project guidelines, toolkits and self-assessment tools for VET trainers.</p>
+      </div>
+    </div>
+
+    <div class="card col-12 col-md-6 col-lg-3 ea-c4">
+      <div class="card-wrapper" onclick="window.location.href='PAGINA-4.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='PAGINA-4.html'">
+        <h4 class="card-title mbr-fonts-style display-7"><b>Community</b></h4>
+        <p class="card-text mbr-fonts-style display-7">Join the Equal Arts community of trainers, stakeholders and the general public.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
