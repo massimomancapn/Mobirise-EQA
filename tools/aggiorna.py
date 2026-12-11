@@ -235,7 +235,14 @@ def main() -> int:
     rc = run([sys.executable, TOOLS_DIR / "mulan_auto.py",
               "--base-url", args.base_url,
               "--skip-tag", "--skip-translate"], cwd=site)
-    if rc != 0:
+    if rc == 2:
+        # mulan_auto esce 2 quando il BUILD e' riuscito ma le verifiche
+        # (asset_check / i18n_check) hanno segnalato problemi: non e'
+        # un errore di flusso, sono gli avvisi gia' stampati sopra.
+        print("\n[attenzione] build riuscito, ma le verifiche hanno segnalato")
+        print("             problemi (asset ROTTI / testi senza traduzione):")
+        print("             rileggi i blocchi [asset_check] e [Check] sopra.")
+    elif rc != 0:
         print("[ERRORE] flusso interrotto al build: controlla l'output sopra.")
         if ea_log is not None:
             ea_log.summarize()

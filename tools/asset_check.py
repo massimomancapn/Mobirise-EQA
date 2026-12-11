@@ -68,6 +68,25 @@ def collect_refs(html: str):
     return refs
 
 
+def load_ignore_list(root):
+    """Legge asset-check-ignore.json (array di sottostringhe) dalla cartella
+    del sito (parent del webroot) o dal webroot stesso: i riferimenti che
+    contengono una di quelle sottostringhe non vengono segnalati come ROTTI.
+    Utile per script legacy rimasti nei blocchi (es. i18n-hndl.js)."""
+    for cand in (root / "asset-check-ignore.json",
+                 root.parent / "asset-check-ignore.json",
+                 root.parent.parent / "asset-check-ignore.json"):
+        try:
+            if cand.is_file():
+                import json
+                data = json.loads(cand.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    return [str(x) for x in data]
+        except Exception:
+            pass
+    return []
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
@@ -85,14 +104,19 @@ def main():
 
     html = page.read_text(encoding="utf-8")
     refs = collect_refs(html)
+    ignore = load_ignore_list(root)
     missing = {}
     ok = 0
     external = 0
     other = 0
+    ignored = 0
     for attr, ref in refs:
         r = ref.strip()
         if r.startswith(("http://", "https://", "//")):
             external += 1
+            continue
+        if any(pat and pat in r for pat in ignore):
+            ignored += 1   # escluso dall'asset-check-ignore.json
             continue
         if not is_asset_ref(ref):
             other += 1
@@ -121,7 +145,8 @@ def main():
             missing[key] += 1
 
     print(f"[asset_check] Riferimenti asset: {ok} OK, {len(missing)} ROTTI")
-    print(f"[asset_check] (ignorati: {external} esterni http[s], {other} non-asset)")
+    print(f"[asset_check] (ignorati: {external} esterni http[s], {other} non-asset"
+          f"{f', {ignored} in lista ignore' if ignored else ''})")
     if external:
         print("[asset_check] Elenco riferimenti esterni (i 15 piu' frequenti):")
         import collections

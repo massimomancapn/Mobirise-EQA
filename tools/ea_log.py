@@ -9,9 +9,18 @@ Ogni tool, all'avvio, attiva il proprio log con:
     log = ea_log.start("nome_tool")     # es. "aggiorna", "mulan_auto", ...
 
 Da quel momento TUTTO cio' che il tool stampa (stdout e stderr) va anche
-su  <cartella-corrente>/logs/<nome_tool>.log  (append, con intestazione
-data/ora per ogni esecuzione). La cartella si cambia con la variabile
-d'ambiente EA_LOG_DIR o con l'argomento base di start().
+su  <cartella-corrente>/logs/<nome_tool>.log  (con intestazione data/ora
+per ogni esecuzione). La cartella si cambia con la variabile d'ambiente
+EA_LOG_DIR o con l'argomento base di start().
+
+ROTAZIONE: a ogni avvio il log precedente viene spostato su
+<nome_tool>.1.log (sovrascrivendo l'eventuale piu' vecchio). Restano
+quindi al massimo 2 esecuzioni per tool: quella corrente (.log) e la
+precedente (.1.log). Nessun accrescimento infinito.
+
+Le barre di avanzamento scritte con '\\r' (es. il progresso di mulan
+translate) finiscono solo in console: nel file verrebbero riga dopo
+riga accavallate e gonfierebbero il log di centinaia di KB inutili.
 
 I sottoprocessi vanno lanciati con run_logged() cosi' il loro output finisce
 anch'esso nel log del tool chiamante. A fine esecuzione summarize() ristampa
@@ -28,7 +37,7 @@ from pathlib import Path
 
 # pattern cercati da summarize() per il riepilogo a fine esecuzione
 ERROR_PATTERNS = ("ERRORE", "Traceback", "FALLITO", "ROTTI",
-                  "[attenzione]", "[warn]", "[warn]")
+                  "[attenzione]", "[warn]")
 
 _LOG_PATH = None
 _LOG_FH = None
@@ -36,14 +45,21 @@ _START_OFF = 0
 
 
 class _Tee:
-    """Scrive su piu' stream (console + file di log)."""
+    """Scrive su piu' stream (console + file di log).
 
-    def __init__(self, *streams):
+    Sul file di log (log_file) i chunk contenenti '\\r' vengono saltati:
+    sono le barre di avanzamento, utili solo in console.
+    """
+
+    def __init__(self, *streams, log_file=None):
         self._streams = streams
+        self._log_file = log_file
 
     def write(self, s):
         n = 0
         for st in self._streams:
+            if st is self._log_file and "\r" in s:
+                continue  # barra di avanzamento: solo console, non nel file
             try:
                 n = st.write(s) or n
             except Exception:
@@ -72,19 +88,33 @@ def log_dir(base=None) -> Path:
     return d
 
 
+def rotate(path: Path):
+    """Sposta il log precedente su <name>.1.log (sovrascrive il vecchio .1):
+    restano al massimo 2 generazioni di log per tool."""
+    try:
+        if path.is_file() and path.stat().st_size > 0:
+            old = path.with_name(path.stem + ".1.log")
+            if old.exists():
+                old.unlink()
+            path.replace(old)
+    except OSError:
+        pass  # la rotazione e' un privilegio, non un requisito
+
+
 def start(name, base=None):
     """Attiva il tee su logs/<name>.log e ritorna il path (o None)."""
     global _LOG_PATH, _LOG_FH, _START_OFF
     try:
         path = log_dir(base) / f"{name}.log"
+        rotate(path)
         fh = open(path, "a", encoding="utf-8", errors="replace")
         _START_OFF = fh.tell()
         fh.write(f"\n========== {datetime.datetime.now():%Y-%m-%d %H:%M:%S} "
                  f"- {name} ==========\n")
         fh.flush()
         _LOG_PATH, _LOG_FH = path, fh
-        sys.stdout = _Tee(sys.__stdout__, fh)
-        sys.stderr = _Tee(sys.__stderr__, fh)
+        sys.stdout = _Tee(sys.__stdout__, fh, log_file=fh)
+        sys.stderr = _Tee(sys.__stderr__, fh, log_file=fh)
         print(f"[log] output completo su {path}")
         return path
     except Exception as e:
