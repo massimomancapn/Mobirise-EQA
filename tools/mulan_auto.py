@@ -275,6 +275,8 @@ def main():
     ap.add_argument("--skip-tag", action="store_true", help="salta la fase tag")
     ap.add_argument("--skip-translate", action="store_true", help="salta la fase translate")
     ap.add_argument("--skip-build", action="store_true", help="salta la fase build")
+    ap.add_argument("--skip-inject", action="store_true",
+                    help="salta l'iniezione dei blocchi custom (inject-config.json)")
     ap.add_argument("--skip-checks", action="store_true", help="salta le verifiche finali")
     ap.add_argument("--check-only", action="store_true",
                     help="esegue solo le verifiche (equivale a tutti gli --skip-*)")
@@ -361,6 +363,17 @@ Prossimi passi manuali:
     if args.stop_after == "tag":
         print(f"\n{BAR}\nSTOP DOPO TAG (come richiesto). Rilancia senza --stop-after per continuare.\n{BAR}")
         sys.exit(0)
+
+    # ---- 2.5 iniezione blocchi custom (inject-config.json) ----------------
+    if not args.skip_inject and os.path.exists(
+            os.path.join(work, "inject-config.json")):
+        cmd = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                            "inject_html.py"),
+               "--site", args.site]
+        if run(cmd, work, "2.5 inject") != 0:
+            sys.exit(1)
+    elif os.path.exists(os.path.join(work, "inject-config.json")):
+        print("\n[2.5 inject] saltato (--skip-inject)")
 
     # ---- 3. build --------------------------------------------------------
     if not args.skip_build:

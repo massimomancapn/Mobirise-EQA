@@ -245,6 +245,34 @@ estremita'); se una stringa non e' nel database resta com'e'.
 Disattivazione: `'JS_I18N': false` in mulan-config.json (niente harvest) o
 `--no-js` su i18n_build (niente sostituzione a build time).
 
+## 7. Blocchi custom esterni (inject-config.json)
+
+Per aggiungere contenuto alle pagine **senza passare dall'editor di Mobirise**
+(HTML block non disponibile, estensioni di terze parti che non applicano le
+modifiche): il blocco e' un file HTML (es. `blocks-ea/ea-cards4.html`) e un
+file `inject-config.json` nella cartella progetto elenca dove iniettarlo:
+
+```json
+{ "blocks": [
+    { "page": "index.html", "block": "blocks-ea/ea-cards4.html",
+      "position": "before-footer" }
+] }
+```
+
+Posizioni: `before-footer` (default), `after-section:N`, `before-section:N`,
+`end`. Il flusso completo gestisce tutto:
+
+1. `mulan.py tag` tagga anche i file-blocco (data-i18n sui testi, attributi,
+   immagini + harvest del JS inline): le stringhe entrano nel DB traduzioni;
+2. `mulan_auto.py` esegue la fase `2.5 inject` tra translate e build
+   (eseguibile a mano: `python tools/inject_html.py --site output`);
+3. `i18n_build.py` traduce il blocco iniettato come il resto della pagina.
+
+L'iniezione e' idempotente (marker `<!-- ea-inject:... -->`): ripetere il
+flusso non duplica nulla; modificare il file del blocco e rilanciare aggiorna
+la copia nella pagina. Il blocco NON appare nell'anteprima di Mobirise:
+si valuta nell'anteprima del sito costruito. Per escluderlo: `--skip-inject`.
+
 ## Note e compatibilità
 
 - le chiavi `data-i18n` esistenti sono **invariate**: il tuo JS e le tue

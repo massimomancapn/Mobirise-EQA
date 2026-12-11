@@ -540,6 +540,15 @@ perche' gli asset sono condivisi tra le lingue; per averli tradotti usa
 `--no-shared-assets` (il `.js` viene duplicato e riscritto per lingua) oppure
 `--no-js` per disattivare del tutto la sostituzione JS.
 
+#### Blocchi custom esterni (inject-config.json)
+
+Se Mobirise non permette di aggiungere un blocco (HTML block assente,
+estensioni che non applicano le modifiche), metti il blocco in un file HTML
+(es. `blocks-ea/ea-cards4.html`) ed elencalo in `inject-config.json` nella
+cartella progetto: `mulan_auto` lo inietta nelle pagine pubblicate (fase
+`2.5 inject`, tra translate e build) e lo traduce in tutte le lingue.
+Dettagli in `tools/README-i18n.md` sezione 7. Escludibile con `--skip-inject`.
+
 ### `python3 tools/i18n_scan.py [project.mobirise] [opzioni]`
 
 Inventario **read-only**, utile per ispezionare senza toccare nulla:
