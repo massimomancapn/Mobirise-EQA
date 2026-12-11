@@ -40,6 +40,11 @@ from typing import Dict, Any, List
 
 try:
     from bs4 import BeautifulSoup, NavigableString
+    try:  # nodi 'meta': NON sono testo visibile, non vanno mai taggati
+        from bs4.element import Comment, CData, ProcessingInstruction, Declaration, Doctype
+        _META_NODES = (Comment, CData, ProcessingInstruction, Declaration, Doctype)
+    except ImportError:
+        _META_NODES = ()
     try:
         from js_strings import harvest_strings as _js_harvest
     except ImportError:  # esecuzione da altra cwd: prova la dir dello script
@@ -317,6 +322,10 @@ class EnhancedMobiriseExtractor:
             parent = node.parent
             if parent is None or parent.name in ('script', 'style', 'code'):
                 continue
+            if _META_NODES and isinstance(node, _META_NODES):
+                continue  # commenti/doctype: taggarli assegnerebbe data-i18n
+                          # a un antenato (es. la <section> del blocco) e al
+                          # build la traduzione CANCELLEREBBE tutto il blocco
             if in_skipped(parent) or parent.name == 'mbr-parameters':
                 continue
             if parent.get('translate') == 'no':
@@ -380,6 +389,10 @@ class EnhancedMobiriseExtractor:
                             continue
                         if in_skipped(el):
                             continue
+                        if el.find(attrs={"data-i18n": True}):
+                            continue  # contenitore con discendenti gia' taggati:
+                                      # il suo get_text() e' la concatenazione dei
+                                      # figli, tradurla al build cancellerebbe la struttura
                         txt = el.get_text().strip()
                         if txt and not self.should_skip(txt):
                             self.translations_db[el['data-i18n']] = txt

@@ -257,6 +257,11 @@ def replace_element_text(el, translation):
 def translate_page(soup, strings, lang):
     hits = 0
     for el in soup.find_all(attrs={"data-i18n": True}):
+        if el.find(attrs={"data-i18n": True}):
+            continue  # contenitore con discendenti taggati: la traduzione
+                      # dei fogli copre tutto il testo; applicare anche la
+                      # chiave del contenitore CANCELLEREBBE la struttura
+                      # (style/card/icone) riducendo il blocco a testo secco
         key = el["data-i18n"]
         tr = strings.get(key, {}).get(lang)
         if (tr and el.name != "img"
