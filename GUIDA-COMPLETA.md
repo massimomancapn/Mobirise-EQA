@@ -1445,17 +1445,21 @@ python3 tools/i18n_build.py --site <pubblicato> --out <finale> \
 Tutto il resto (selettore, manifest, hreflang, immagini, attributi,
 testi GDPR/cookie, protezione dei termini) è automatico.
 
-## Comando unico: `tools/aggiorna.cmd` (Windows)
+## Comando unico: `tools/aggiorna.py`
 
-Un solo comando per l'intero ciclo di aggiornamento, che riconosce da solo
-cosa c'è da fare (confronta la data di `project-mulan.mobirise` con
-`output\index.html`: se il Publish di Mobirise non serve, salta anche solo
-la pausa):
+Un solo comando (Python) per l'intero ciclo di aggiornamento, che riconosce
+da solo cosa c'è da fare (confronta la data di `project-mulan.mobirise` con
+`output\index.html`: se il Publish di Mobirise non serve, salta il passo del
+tutto):
 
 ```bat
 cd C:\Dati\WebProjects\levocidiastarte\equal-arts.eu
-C:\Dati\Workspaces\PythonPyCharm\Mobirise-EQA\tools\aggiorna.cmd
+python C:\Dati\Workspaces\PythonPyCharm\Mobirise-EQA\tools\aggiorna.py
 ```
+
+Opzioni: `[cartella-progetto]` come argomento posizionale, `--base-url`,
+`--pub-maxwait` (attesa max publish, default 1800 s), `--port`. Esiste anche
+`tools\aggiorna.cmd`, un semplice launcher di due righe per il doppio click.
 
 Fasi: 0) `git pull` del tool → 1) tag + translate → 2) se `output\` risulta
 più vecchio di `project-mulan.mobirise`, trova Mobirise.exe nei percorsi
