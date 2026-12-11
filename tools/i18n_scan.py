@@ -184,4 +184,9 @@ def main():
 
 
 if __name__ == "__main__":
+    try:
+        import ea_log
+        ea_log.start("i18n_scan")
+    except Exception:
+        pass
     main()

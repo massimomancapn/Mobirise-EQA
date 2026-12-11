@@ -39,6 +39,11 @@ import subprocess
 import sys
 import time
 
+try:                      # log su file condiviso (tools/ea_log.py)
+    import ea_log as _ea_log
+except Exception:
+    _ea_log = None
+
 TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
 MULAN = os.path.join(TOOL_DIR, "mulan.py")
 BUILDER = os.path.join(TOOL_DIR, "i18n_build.py")
@@ -184,7 +189,12 @@ def project_snapshot(work, label, quiet=False):
 def run(cmd, cwd, step):
     print(f"\n{BAR}\n[{step}] $ {subprocess.list2cmdline(cmd)}\n{BAR}")
     t0 = time.time()
-    code = subprocess.call(cmd, cwd=cwd)
+    # output del sottoprocesso catturato riga per riga: finisce anche nel
+    # file di log (logs/mulan_auto.log) oltre che in console
+    if _ea_log is not None:
+        code = _ea_log.run_logged(cmd, cwd)
+    else:
+        code = subprocess.call(cmd, cwd=cwd)
     dt = time.time() - t0
     if code == 0:
         print(f"[{step}] OK ({dt:.1f}s)")
@@ -408,10 +418,19 @@ PROSSIMO PASSO: anteprima nel browser prima di caricare online (FTP):
     poi apri  http://localhost:8000/          (inglese, default)
     e         http://localhost:8000/it/       (esempio: italiano)
 """)
+        if _ea_log is not None:
+            _ea_log.summarize()
         sys.exit(2 if problems else 0)
 
+    if _ea_log is not None:
+        _ea_log.summarize()
     sys.exit(rc)
 
 
 if __name__ == "__main__":
+    try:
+        import ea_log
+        _EA_LOG = ea_log.start("mulan_auto")
+    except Exception:
+        _EA_LOG = None
     main()

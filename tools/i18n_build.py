@@ -1257,4 +1257,9 @@ def main():
 
 
 if __name__ == "__main__":
+    try:
+        import ea_log
+        ea_log.start("i18n_build")
+    except Exception:
+        pass
     main()

@@ -49,6 +49,11 @@ import time
 import webbrowser
 from pathlib import Path
 
+try:                      # log su file condiviso (tools/ea_log.py)
+    import ea_log
+except Exception:         # pragma: no cover
+    ea_log = None
+
 TOOL_ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = Path(__file__).resolve().parent
 
@@ -88,6 +93,9 @@ def publish_needed(project_mulan: Path, out_index: Path) -> bool:
 
 
 def run(cmd, cwd=None) -> int:
+    # attraverso run_logged: l'output del sottoprocesso finisce anche nel file di log
+    if ea_log is not None:
+        return ea_log.run_logged(cmd, cwd)
     print()
     print("$ " + " ".join(str(c) for c in cmd))
     return subprocess.call([str(c) for c in cmd],
@@ -142,10 +150,11 @@ def main() -> int:
     print(f"   progetto : {site}")
     print(f"   base-url : {args.base_url}")
     print("=" * 70)
+    _LOG = ea_log.start("aggiorna") if ea_log is not None else None
 
     # --- 0) aggiorna il tool da GitHub ---------------------------------
     print("\n[0. pull] aggiornamento tool da GitHub...")
-    rc = subprocess.call(["git", "pull", "--ff-only"], cwd=str(TOOL_ROOT))
+    rc = run(["git", "pull", "--ff-only"], cwd=TOOL_ROOT)
     if rc != 0:
         print("[warn] git pull fallito: proseguo con la versione locale del tool.")
 
@@ -156,6 +165,8 @@ def main() -> int:
               "--stop-after", "translate", "--skip-checks"], cwd=site)
     if rc != 0:
         print("[ERRORE] flusso interrotto al tag+translate: controlla l'output sopra.")
+        if ea_log is not None:
+            ea_log.summarize()
         return 1
 
     # --- 2) publish da Mobirise, solo se davvero necessario ------------
@@ -187,6 +198,8 @@ def main() -> int:
               "--skip-tag", "--skip-translate"], cwd=site)
     if rc != 0:
         print("[ERRORE] flusso interrotto al build: controlla l'output sopra.")
+        if ea_log is not None:
+            ea_log.summarize()
         return 1
 
     # --- 4) anteprima opzionale ----------------------------------------
@@ -207,9 +220,14 @@ def main() -> int:
             print(f"   [warn] impossibile avviare il server: {e}")
             print(f"   A mano:  python -m http.server {args.port} -d output-multilingua")
 
+    # riepilogo: solo le righe con errori/avvisi, senza scrollare l'output
+    if ea_log is not None:
+        ea_log.summarize()
     print("\n" + "=" * 70)
     print(" AGGIORNA TUTTO: COMPLETATO")
     print("=" * 70)
+    if ea_log is not None:
+        ea_log.close()
     return 0
 
 

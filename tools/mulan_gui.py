@@ -463,4 +463,9 @@ def main():
 
 
 if __name__ == "__main__":
+    try:
+        import ea_log
+        ea_log.start("mulan_gui")
+    except Exception:
+        pass
     main()

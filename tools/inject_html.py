@@ -207,4 +207,9 @@ def main():
 
 
 if __name__ == "__main__":
+    try:
+        import ea_log
+        ea_log.start("inject_html")
+    except Exception:
+        pass
     sys.exit(main())
