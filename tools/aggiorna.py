@@ -103,12 +103,22 @@ def run(cmd, cwd=None) -> int:
 
 
 def open_in_mobirise(project: Path) -> None:
-    """Apre il progetto in Mobirise (exe rilevato) o con l'app associata."""
+    """Apre il progetto in Mobirise (exe rilevato) o con l'app associata.
+
+    Su Windows Mobirise viene lanciato DETACHED: processo separato, con la
+    propria finestra, senza ereditare la nostra console (cosi' i suoi
+    messaggi di Chromium, es. errori GPU innocui, non finiscono nell'output
+    del flusso e non possono interferire con la console di aggiorna.py)."""
     exe = find_mobirise_exe()
     if exe is not None:
         print(f'   Apro Mobirise: "{exe}"')
         try:
-            subprocess.Popen([str(exe), str(project)])
+            kw = {}
+            if os.name == "nt":
+                kw["creationflags"] = (subprocess.DETACHED_PROCESS
+                                       | subprocess.CREATE_NEW_PROCESS_GROUP)
+                kw["close_fds"] = True
+            subprocess.Popen([str(exe), str(project)], **kw)
             return
         except OSError as e:
             print(f"   [warn] impossibile avviare '{exe}': {e}")
