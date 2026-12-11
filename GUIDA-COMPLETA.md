@@ -1500,9 +1500,10 @@ contenenti errori/avvisi (`ERRORE`, `Traceback`, `FALLITO`, `ROTTI`,
 `[warn]`, `[attenzione]`), così non si cercano a mano nell'output lungo.
 
 **Rotazione**: a ogni avvio il log precedente viene spostato su
-`<nome-tool>.1.log` (che sovrascrive l'eventuale ancora più vecchio).
+`<nome-tool>-old.log` (che sovrascrive l'eventuale ancora più vecchio).
 Restano quindi **al massimo 2 esecuzioni per tool**: quella corrente
-(`.log`) e quella precedente (`.1.log`). Il log non cresce all'infinito.
+(`<nome>.log`) e quella precedente (`<nome>-old.log`). Il log non cresce
+all'infinito.
 
 Le **barre di avanzamento** (es. il progresso di `mulan translate`,
 scritte con `\r`) finiscono solo in console: nel file produrrebbero

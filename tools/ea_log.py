@@ -14,9 +14,9 @@ per ogni esecuzione). La cartella si cambia con la variabile d'ambiente
 EA_LOG_DIR o con l'argomento base di start().
 
 ROTAZIONE: a ogni avvio il log precedente viene spostato su
-<nome_tool>.1.log (sovrascrivendo l'eventuale piu' vecchio). Restano
-quindi al massimo 2 esecuzioni per tool: quella corrente (.log) e la
-precedente (.1.log). Nessun accrescimento infinito.
+<nome_tool>-old.log (sovrascrivendo l'eventuale piu' vecchio). Restano
+quindi al massimo 2 esecuzioni per tool: quella corrente (<nome>.log) e
+la precedente (<nome>-old.log). Nessun accrescimento infinito.
 
 Le barre di avanzamento scritte con '\\r' (es. il progresso di mulan
 translate) finiscono solo in console: nel file verrebbero riga dopo
@@ -89,11 +89,11 @@ def log_dir(base=None) -> Path:
 
 
 def rotate(path: Path):
-    """Sposta il log precedente su <name>.1.log (sovrascrive il vecchio .1):
+    """Sposta il log precedente su <name>-old.log (sovrascrive il vecchio -old):
     restano al massimo 2 generazioni di log per tool."""
     try:
         if path.is_file() and path.stat().st_size > 0:
-            old = path.with_name(path.stem + ".1.log")
+            old = path.with_name(path.stem + "-old.log")
             if old.exists():
                 old.unlink()
             path.replace(old)
