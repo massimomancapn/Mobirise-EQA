@@ -1478,3 +1478,23 @@ che sulla cartella locale). Se fai il Publish PRIMA di lanciare lo script,
 il controllo sulla data salta del tutto il passo. Se Mobirise.exe non viene
 trovato (installazione non standard), imposta la variabile d'ambiente
 `MOBIRISE_EXE_PATH` col percorso completo.
+
+## File di log dei tool
+
+Tutti gli script Python della suite scrivono il proprio log oltre che a
+console, tramite il modulo condiviso `tools/ea_log.py`:
+
+- `aggiorna.py` → `logs/aggiorna.log` (contiene anche l'output di tag,
+  translate e build che esegue)
+- `mulan_auto.py` → `logs/mulan_auto.log` (contiene l'output dei
+  sottoprocessi: mulan, i18n_build, asset_check…)
+- `mulan.py`, `i18n_build.py`, `i18n_check.py`, `i18n_scan.py`,
+  `asset_check.py`, `inject_html.py`, `fix-string.py`, `mulan_gui.py` →
+  `logs/<nome-tool>.log`
+
+I log finiscono in `logs/` nella cartella da cui lanci il tool (di solito
+la cartella del progetto), in append con intestazione data/ora. La cartella
+si cambia con la variabile d'ambiente `EA_LOG_DIR`. A fine esecuzione di
+`aggiorna.py` e `mulan_auto.py` viene stampato un **riepilogo** con solo le
+righe contenenti errori/avvisi (`ERRORE`, `Traceback`, `FALLITO`, `ROTTI`,
+`[warn]`, `[attenzione]`), così non si cercano a mano nell'output lungo.

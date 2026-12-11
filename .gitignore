@@ -13,3 +13,4 @@ project.mobirise
 mulan_translation_cache.json
 i18n-images.json
 __pycache__/
+logs/

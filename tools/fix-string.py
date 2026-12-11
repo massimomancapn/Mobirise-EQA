@@ -116,4 +116,9 @@ def main():
 
 
 if __name__ == "__main__":
+    try:
+        import ea_log
+        ea_log.start("fix-string")
+    except Exception:
+        pass
     main()
