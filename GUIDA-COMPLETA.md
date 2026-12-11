@@ -1493,8 +1493,40 @@ console, tramite il modulo condiviso `tools/ea_log.py`:
   `logs/<nome-tool>.log`
 
 I log finiscono in `logs/` nella cartella da cui lanci il tool (di solito
-la cartella del progetto), in append con intestazione data/ora. La cartella
-si cambia con la variabile d'ambiente `EA_LOG_DIR`. A fine esecuzione di
-`aggiorna.py` e `mulan_auto.py` viene stampato un **riepilogo** con solo le
-righe contenenti errori/avvisi (`ERRORE`, `Traceback`, `FALLITO`, `ROTTI`,
+la cartella del progetto). La cartella si cambia con la variabile
+d'ambiente `EA_LOG_DIR`. A fine esecuzione di `aggiorna.py` e
+`mulan_auto.py` viene stampato un **riepilogo** con solo le righe
+contenenti errori/avvisi (`ERRORE`, `Traceback`, `FALLITO`, `ROTTI`,
 `[warn]`, `[attenzione]`), così non si cercano a mano nell'output lungo.
+
+**Rotazione**: a ogni avvio il log precedente viene spostato su
+`<nome-tool>.1.log` (che sovrascrive l'eventuale ancora più vecchio).
+Restano quindi **al massimo 2 esecuzioni per tool**: quella corrente
+(`.log`) e quella precedente (`.1.log`). Il log non cresce all'infinito.
+
+Le **barre di avanzamento** (es. il progresso di `mulan translate`,
+scritte con `\r`) finiscono solo in console: nel file produrrebbero
+centinaia di righe accavallate inutili.
+
+### Ignorare riferimenti asset falsi positivi
+
+Se qualche pagina referenzia file legacy che decidi di non sistemare
+(es. vecchi script `assets/js/i18n-hndl.js` / `lang-menu.js` rimasti nei
+blocchi), puoi escluderli dal controllo creando nella cartella del sito
+un file `asset-check-ignore.json`:
+
+```json
+[
+  "i18n-hndl.js",
+  "lang-menu.js"
+]
+```
+
+I riferimenti che contengono una delle sottostringhe elencate non
+vengono più segnalati come ROTTI (appare solo il conteggio
+"in lista ignore").
+
+Nota sull'exit code di `mulan_auto.py`: quando il **build** riesce ma le
+verifiche segnalano problemi (asset ROTTI, testi senza traduzione) esce
+con codice `2`. `aggiorna.py` lo gestisce come **avviso** (`[attenzione]`),
+non come errore di flusso: l'eventuale anteprima parte comunque.
