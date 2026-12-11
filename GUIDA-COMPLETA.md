@@ -1444,3 +1444,22 @@ python3 tools/i18n_build.py --site <pubblicato> --out <finale> \
 
 Tutto il resto (selettore, manifest, hreflang, immagini, attributi,
 testi GDPR/cookie, protezione dei termini) è automatico.
+
+## Comando unico: `tools/aggiorna.cmd` (Windows)
+
+Un solo comando per l'intero ciclo di aggiornamento, che riconosce da solo
+cosa c'è da fare (confronta la data di `project-mulan.mobirise` con
+`output\index.html`: se il Publish di Mobirise non serve, salta anche solo
+la pausa):
+
+```bat
+cd C:\Dati\WebProjects\levocidiastarte\equal-arts.eu
+C:\Dati\Workspaces\PythonPyCharm\Mobirise-EQA\tools\aggiorna.cmd
+```
+
+Fasi: 0) `git pull` del tool → 1) tag + translate → 2) apre Mobirise su
+`project-mulan.mobirise` e aspetta il Publish SOLO se `output\` risulta più
+vecchio → 3) build multilingua + verifiche → 4) anteprima opzionale su
+`http://localhost:8000`. Accetta il percorso del progetto come argomento
+opzionale; il Publish resta manuale perché Mobirise non ha interfaccia a
+riga di comando.
