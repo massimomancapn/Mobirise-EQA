@@ -1,0 +1,115 @@
+<!-- ======================================================================
+     Equal-Arts: 4 card Work Package (WP1-WP4) - blocco WiSec Custom HTML
+     Card di ALTEZZA UGUALE (flex stretch), bordi colorati per WP, angoli
+     arrotondati, effetto click (hover lift + active press + icon zoom).
+     Link a pagew1.html ... pagew4.html (root-relative: ok su dominio,
+     sottocartelle lingua e preview localhost).
+     Uso: incollare TUTTO dentro un blocco WiSec "Custom HTML".
+     ====================================================================== -->
+<section mbr-id="_anchor" class="mbr-section article content1">
+
+    <mbr-parameters>
+    <!-- Block parameters controls (Blue "Gear" panel) -->
+        <input type="range" inline title="Top" name="paddingTop" min="0" max="8" step="1" value="3">
+        <input type="range" inline title="Bottom" name="paddingBottom" min="0" max="8" step="1" value="3">
+        <input type="color" title="Background Color" name="bgColor" value="#eeeeee">
+    <!-- End block parameters -->
+    </mbr-parameters>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+      .ea-wp4cards { padding: 1rem 0; }
+      .ea-wp4cards .row { align-items: stretch; }
+      .ea-wp4cards .card {
+        background: transparent; border: none;
+        display: flex; height: 100%;
+      }
+      .ea-wp4cards .card-wrapper {
+        background: #ffffff;
+        border: 3px solid #9b7a07;
+        border-radius: 18px;
+        padding: 2rem 1.5rem;
+        width: 100%; height: 100%;
+        display: flex; flex-direction: column;
+        cursor: pointer;
+        transition: transform .25s ease, box-shadow .25s ease;
+      }
+      .ea-wp4cards .card-wrapper:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 16px 32px rgba(35,35,35,.16);
+      }
+      .ea-wp4cards .card-wrapper:hover .ea-icon i { transform: scale(1.15); }
+      .ea-wp4cards .card-wrapper:active {
+        transform: translateY(-2px) scale(.97);
+        box-shadow: 0 6px 14px rgba(35,35,35,.12);
+      }
+      .ea-wp4cards .ea-icon {
+        font-size: 2.2rem; line-height: 1; margin-bottom: .75rem;
+      }
+      .ea-wp4cards .ea-icon i {
+        display: inline-block; transition: transform .25s ease;
+      }
+      .ea-wp4cards .ea-wp {
+        font-weight: 800; font-size: 1.4rem; color: #232323; line-height: 1.1;
+      }
+      .ea-wp4cards .ea-wpsub {
+        display: block; font-weight: 600; color: #232323; margin-bottom: .75rem;
+      }
+      .ea-wp4cards .card-text {
+        color: #353535; margin: 0; flex: 1 1 auto;
+      }
+      .ea-wp4cards .ea-c1 .card-wrapper { border-color: #9b7a07; }
+      .ea-wp4cards .ea-c2 .card-wrapper { border-color: #2a747e; }
+      .ea-wp4cards .ea-c3 .card-wrapper { border-color: #6592e6; }
+      .ea-wp4cards .ea-c4 .card-wrapper { border-color: #a05a2c; }
+      .ea-wp4cards .ea-c1 .ea-icon { color: #9b7a07; }
+      .ea-wp4cards .ea-c2 .ea-icon { color: #2a747e; }
+      .ea-wp4cards .ea-c3 .ea-icon { color: #6592e6; }
+      .ea-wp4cards .ea-c4 .ea-icon { color: #a05a2c; }
+    </style>
+
+    <div class="ea-wp4cards">
+      <div class="container">
+        <div class="row justify-content-center">
+
+          <div class="card col-12 col-md-6 col-lg-3 ea-c1">
+            <div class="card-wrapper" onclick="window.location.href='/pagew1.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='/pagew1.html'" aria-label="WP1 Project Management">
+              <div class="ea-icon"><i class="bi bi-kanban"></i></div>
+              <div class="ea-wp">WP1</div>
+              <span class="ea-wpsub">Project Management</span>
+              <p class="card-text mbr-fonts-style display-7">Strategic coordination, administrative management and quality monitoring to ensure the successful achievement of all project objectives.</p>
+            </div>
+          </div>
+
+          <div class="card col-12 col-md-6 col-lg-3 ea-c2">
+            <div class="card-wrapper" onclick="window.location.href='/pagew2.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='/pagew2.html'" aria-label="WP2 Digital Portfolio">
+              <div class="ea-icon"><i class="bi bi-journal-bookmark"></i></div>
+              <div class="ea-wp">WP2</div>
+              <span class="ea-wpsub">Digital Portfolio</span>
+              <p class="card-text mbr-fonts-style display-7">In-depth mapping, analysis and selection of top European best practices for tackling the gender gap across the performing arts sector.</p>
+            </div>
+          </div>
+
+          <div class="card col-12 col-md-6 col-lg-3 ea-c3">
+            <div class="card-wrapper" onclick="window.location.href='/pagew3.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='/pagew3.html'" aria-label="WP3 Micro-learning Course">
+              <div class="ea-icon"><i class="bi bi-easel"></i></div>
+              <div class="ea-wp">WP3</div>
+              <span class="ea-wpsub">Micro-learning Course</span>
+              <p class="card-text mbr-fonts-style display-7">Design of the VET training curriculum, production of educational video modules and publication of digital courses on learning platforms.</p>
+            </div>
+          </div>
+
+          <div class="card col-12 col-md-6 col-lg-3 ea-c4">
+            <div class="card-wrapper" onclick="window.location.href='/pagew4.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='/pagew4.html'" aria-label="WP4 Capacity Building">
+              <div class="ea-icon"><i class="bi bi-people"></i></div>
+              <div class="ea-wp">WP4</div>
+              <span class="ea-wpsub">Capacity Building</span>
+              <p class="card-text mbr-fonts-style display-7">Organisation of online national and international webinars and workshops dedicated to upskilling educators and sector specialists.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+</section>
