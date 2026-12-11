@@ -1457,9 +1457,20 @@ cd C:\Dati\WebProjects\levocidiastarte\equal-arts.eu
 C:\Dati\Workspaces\PythonPyCharm\Mobirise-EQA\tools\aggiorna.cmd
 ```
 
-Fasi: 0) `git pull` del tool → 1) tag + translate → 2) apre Mobirise su
-`project-mulan.mobirise` e aspetta il Publish SOLO se `output\` risulta più
-vecchio → 3) build multilingua + verifiche → 4) anteprima opzionale su
+Fasi: 0) `git pull` del tool → 1) tag + translate → 2) se `output\` risulta
+più vecchio di `project-mulan.mobirise`, trova Mobirise.exe nei percorsi
+standard, apre `project-mulan.mobirise` e resta in ATTESA controllando ogni
+3 secondi i file pubblicati: riparte DA SOLO appena il Publish riesce
+(attesa max configurabile con `PUB_MAXWAIT`, default 1800 s) → 3) build
+multilingua + verifiche → 4) anteprima opzionale su
 `http://localhost:8000`. Accetta il percorso del progetto come argomento
-opzionale; il Publish resta manuale perché Mobirise non ha interfaccia a
-riga di comando.
+opzionale.
+
+Perché il Publish resta manuale (documentato anche nei commenti dello
+script): Mobirise è un'app Electron senza interfaccia a riga di comando
+per pubblicare (accetta solo flag Chromium); l'automazione del click con
+AutoHotkey/UIAutomation è fragile e rischiosa (può finire su FTP invece
+che sulla cartella locale). Se fai il Publish PRIMA di lanciare lo script,
+il controllo sulla data salta del tutto il passo. Se Mobirise.exe non viene
+trovato (installazione non standard), imposta la variabile d'ambiente
+`MOBIRISE_EXE_PATH` col percorso completo.
