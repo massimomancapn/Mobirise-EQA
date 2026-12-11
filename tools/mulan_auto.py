@@ -243,16 +243,28 @@ def do_checks(args, work, langs):
                 problems += 1
                 continue
             # asset: CSS/JS/immagini risolti?
-            code = subprocess.call([sys.executable, ASSET_CHECK, translated],
-                                   cwd=work)
-            out_txt = ""  # asset_check stampa da solo
+            # run_logged (se disponibile): l'output passa da sys.stdout, quindi
+            # finisce anche nel log del chiamante (altrimenti i sottoprocessi
+            # scrivono solo in console, bypassando il Tee, e ogni invocazione
+            # ruota il proprio log restando solo l'ultima pagina verificata)
+            if _ea_log is not None:
+                code = _ea_log.run_logged([sys.executable, ASSET_CHECK, translated],
+                                          cwd=work)
+            else:
+                code = subprocess.call([sys.executable, ASSET_CHECK, translated],
+                                       cwd=work)
             if code != 0:
                 problems += 1
             # traduzioni applicate?
             original = os.path.join(site, page)
-            code = subprocess.call(
-                [sys.executable, I18N_CHECK, original, translated, "--lang", lang],
-                cwd=work)
+            if _ea_log is not None:
+                code = _ea_log.run_logged(
+                    [sys.executable, I18N_CHECK, original, translated,
+                     "--lang", lang], cwd=work)
+            else:
+                code = subprocess.call(
+                    [sys.executable, I18N_CHECK, original, translated, "--lang", lang],
+                    cwd=work)
             if code != 0:
                 problems += 1
 
