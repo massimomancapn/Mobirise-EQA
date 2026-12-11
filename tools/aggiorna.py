@@ -120,6 +120,34 @@ def open_in_mobirise(project: Path) -> None:
         print(f"   Apri manualmente il progetto: {project}")
 
 
+def _last_site_file() -> Path:
+    """File dove ricordiamo l'ultima cartella progetto usata con successo."""
+    base = os.environ.get("LOCALAPPDATA") or str(Path.home())
+    return Path(base, "Mobirise-EQA", "ultima-cartella-progetto.txt")
+
+
+def remember_site(site: Path) -> None:
+    try:
+        f = _last_site_file()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(str(site), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def recall_site():
+    """Ultima cartella progetto usata (se esiste e contiene un progetto)."""
+    try:
+        f = _last_site_file()
+        if f.is_file():
+            p = Path(f.read_text(encoding="utf-8").strip())
+            if (p / "project.mobirise").is_file():
+                return p
+    except OSError:
+        pass
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         prog="aggiorna.py",
@@ -137,12 +165,23 @@ def main() -> int:
     args = ap.parse_args()
 
     site = Path(args.site).resolve()
+    if not (site / "project.mobirise").is_file() and args.site == ".":
+        # lanciato da una cartella senza progetto: proviamo l'ultima usata
+        last = recall_site()
+        if last is not None:
+            site = last
+            print(f"[info] qui non c'e' un progetto: uso l'ultima cartella usata: {site}")
     pm = site / "project-mulan.mobirise"
     out_index = site / "output" / "index.html"
     if not (site / "project.mobirise").is_file():
+        last = recall_site()
         print(f"[ERRORE] project.mobirise non trovato in {site}")
-        print("         lancia il comando dalla cartella del progetto (o passala come argomento).")
+        if last is not None and last != site:
+            print(f"         (nemmeno nell'ultima cartella usata: {last})")
+        print("         lancia il comando dalla cartella del progetto, oppure:")
+        print(f"         python {TOOLS_DIR / 'aggiorna.py'} C:\\Dati\\WebProjects\\levocidiastarte\\equal-arts.eu")
         return 1
+    remember_site(site)
 
     print("=" * 70)
     print(" AGGIORNA TUTTO")
