@@ -30,7 +30,10 @@
       .ea-wp4cards .card {
         background: transparent; border: none;
         display: flex !important;
-        height: 100% !important;
+        /* NIENTE height qui: height:100% su un flex item in un contenitore
+           a altezza auto si risolve come auto e ANNULLA lo stretch del row
+           (le card tornano ad altezze diverse). L'altezza uguale la da'
+           align-items:stretch del .row, il wrapper sotto riempie con 100%. */
         margin-bottom: 0;
       }
       .ea-wp4cards .card-wrapper {
