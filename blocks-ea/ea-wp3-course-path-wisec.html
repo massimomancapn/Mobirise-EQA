@@ -1,0 +1,336 @@
+<!-- ======================================================================
+     Equal-Arts WP3: percorso Micro-learning Course (stepper) per WiSec
+     Custom HTML. Una pagina, un passo alla volta:
+       1. Presentazione (il tuo blocco flipbook, messo PRIMA di questo)
+       2-6. Cinque video YouTube (conteggiati "visti" solo se finiscono)
+       7. Test finale = blocco LVDA Hub (nascosto/sbloccato da questo)
+     Progresso salvato in localStorage (chiave 'ea-wp3-course-path').
+     CONFIGURARE: i 5 ID video YouTube nell'array VIDEO_IDS qui sotto.
+     SEZIONI ESTERNE (facoltativo ma consigliato):
+       - al <section> del blocco flipbook aggiungere id="ea-sec-presentazione"
+         (se manca, uso la sezione immediatamente dopo questo blocco)
+       - il blocco LVDA Hub viene trovato da solo (classe .ea-wp3-tool)
+     ====================================================================== -->
+<section mbr-id="_anchor" class="mbr-section article content1" id="ea-wp3-course-sec">
+
+    <mbr-parameters>
+    <!-- Block parameters controls (Blue "Gear" panel) -->
+        <input type="range" inline title="Top" name="paddingTop" min="0" max="8" step="1" value="3">
+        <input type="range" inline title="Bottom" name="paddingBottom" min="0" max="8" step="1" value="3">
+        <input type="color" title="Background Color" name="bgColor" value="#eeeeee">
+    <!-- End block parameters -->
+    </mbr-parameters>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+      .ea-course { max-width: 900px; margin: 0 auto; font-family: Jost, sans-serif; }
+      .ea-course .ea-title {
+        font-weight: 800; font-size: 1.6rem; color: #232323; text-align: center;
+        margin-bottom: .25rem;
+      }
+      .ea-course .ea-sub {
+        text-align: center; color: #353535; margin-bottom: 1rem;
+      }
+      .ea-course .ea-progress {
+        background: #e5e1d2; border-radius: 999px; height: 14px; overflow: hidden;
+        margin: 0 0 .5rem;
+      }
+      .ea-course .ea-progress > div {
+        background: #2a747e; height: 100%; width: 0%;
+        transition: width .4s ease;
+      }
+      .ea-course .ea-progress-label {
+        text-align: center; font-weight: 600; color: #232323; margin-bottom: 1rem;
+      }
+      .ea-course .ea-pills { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-bottom: 1.25rem; }
+      .ea-course .ea-pill {
+        border: 2px solid #d8d2bd; background: #fff; color: #232323;
+        border-radius: 999px; padding: .3rem .8rem; font-weight: 600; font-size: .85rem;
+        cursor: default; user-select: none;
+      }
+      .ea-course .ea-pill.is-done { border-color: #2a747e; color: #2a747e; cursor: pointer; }
+      .ea-course .ea-pill.is-done::after { content: " \2713"; }
+      .ea-course .ea-pill.is-current { background: #9b7a07; border-color: #9b7a07; color: #fff; }
+      .ea-course .ea-pill.is-locked { opacity: .55; }
+
+      .ea-course .ea-stepcard {
+        background: #fff; border: 2px solid #d8d2bd; border-radius: 16px;
+        padding: 1.5rem; text-align: center;
+      }
+      .ea-course .ea-stepcard h3 { font-weight: 800; color: #232323; margin-bottom: .25rem; }
+      .ea-course .ea-stepcard p  { color: #353535; margin-bottom: 1rem; }
+      .ea-course .ea-video {
+        position: relative; width: 100%; padding-top: 56.25%; background: #000;
+        border-radius: 12px; overflow: hidden; margin-bottom: 1rem;
+      }
+      .ea-course .ea-video iframe {
+        position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+      }
+      .ea-course .ea-btn {
+        display: inline-block; background: #fbe8a6; color: #9b7a07;
+        border: 2px solid #9b7a07; border-radius: 10px;
+        padding: .55rem 1.2rem; font-weight: 700; cursor: pointer;
+        transition: transform .15s ease, box-shadow .15s ease;
+        font-family: inherit; font-size: 1rem;
+      }
+      .ea-course .ea-btn:hover  { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(35,35,35,.12); }
+      .ea-course .ea-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+      .ea-course .ea-btn + .ea-btn { margin-left: .5rem; }
+      .ea-course .ea-fallback {
+        display: block; margin-top: .6rem; font-size: .8rem; color: #7a7466;
+        background: none; border: none; text-decoration: underline; cursor: pointer;
+        font-family: inherit;
+      }
+      .ea-course .ea-done-note { color: #2a747e; font-weight: 700; }
+      .ea-course .ea-reset {
+        display: block; margin: 1rem auto 0; font-size: .8rem; color: #7a7466;
+        background: none; border: none; text-decoration: underline; cursor: pointer;
+        font-family: inherit;
+      }
+
+      /* Lucchetto sul blocco LVDA Hub (test) finche' il percorso non e' completo */
+      section.ea-course-locked { position: relative; }
+      section.ea-course-locked .ea-wp3-tool {
+        filter: blur(7px); pointer-events: none; user-select: none;
+      }
+      section.ea-course-locked .ea-course-lockmsg {
+        position: absolute; inset: 0; z-index: 50;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: rgba(238,238,238,.72); border-radius: 8px; text-align: center;
+        font-family: Jost, sans-serif; color: #232323; padding: 1.5rem;
+      }
+      section.ea-course-locked .ea-course-lockmsg i { font-size: 2.4rem; color: #9b7a07; margin-bottom: .5rem; }
+      section.ea-course-locked .ea-course-lockmsg strong { font-size: 1.2rem; }
+    </style>
+
+    <div class="ea-course">
+      <div class="ea-title">Micro-learning Course</div>
+      <div class="ea-sub">Complete all the steps to unlock the final assessment.</div>
+      <div class="ea-progress"><div id="ea-course-bar"></div></div>
+      <div class="ea-progress-label" id="ea-course-label">0 / 6 completed</div>
+      <div class="ea-pills" id="ea-course-pills"></div>
+      <div id="ea-course-steps"></div>
+      <button type="button" class="ea-reset" id="ea-course-reset">Reset my progress</button>
+    </div>
+
+    <script>
+    (function () {
+      "use strict";
+
+      /* ========================== CONFIGURAZIONE ==========================
+         Sostituire con i 5 ID dei video YouTube.
+         ID = la parte dopo watch?v=  (es. da https://youtu.be/AbCdEf12345
+         l'ID e' "AbCdEf12345").                                       */
+      var VIDEO_IDS = ["VIDEO_ID_1", "VIDEO_ID_2", "VIDEO_ID_3", "VIDEO_ID_4", "VIDEO_ID_5"];
+
+      var STEPS = [
+        { id: "pres",  title: "Presentation",       kind: "pres" },
+        { id: "v1",    title: "Video 1 of 5",       kind: "video" },
+        { id: "v2",    title: "Video 2 of 5",       kind: "video" },
+        { id: "v3",    title: "Video 3 of 5",       kind: "video" },
+        { id: "v4",    title: "Video 4 of 5",       kind: "video" },
+        { id: "v5",    title: "Video 5 of 5",       kind: "video" },
+        { id: "test",  title: "Final assessment",   kind: "test" }
+      ];
+      var DONEABLE = ["pres", "v1", "v2", "v3", "v4", "v5"]; // 6 su 6
+
+      var KEY = "ea-wp3-course-path";
+      var root = document.getElementById("ea-wp3-course-sec");
+      if (!root || !VIDEO_IDS.length) return;
+
+      var state = load();
+      var ytReady = false, ytQueue = [], players = {};
+
+      function load() {
+        try {
+          var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+          if (!s.done) s.done = {};
+          if (typeof s.step !== "number" || s.step < 1 || s.step > STEPS.length) s.step = 1;
+          return s;
+        } catch (e) { return { step: 1, done: {} }; }
+      }
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      function doneCount() {
+        var n = 0;
+        for (var i = 0; i < DONEABLE.length; i++) if (state.done[DONEABLE[i]]) n++;
+        return n;
+      }
+      function allDone() { return doneCount() === DONEABLE.length; }
+
+      /* ---------------- sezioni esterne (flipbook + test) ------------- */
+      function flipbookSection() {
+        var byId = document.getElementById("ea-sec-presentazione");
+        if (byId) return byId;
+        var sec = root.closest("section") || root.parentElement;
+        return sec ? sec.nextElementSibling : null;
+      }
+      function testSection() {
+        var tool = document.querySelector(".ea-wp3-tool");
+        return tool ? tool.closest("section") : null;
+      }
+
+      /* ---------------- YouTube IFrame API ---------------------------- */
+      window.onYouTubeIframeAPIReady = function () {
+        ytReady = true;
+        for (var i = 0; i < ytQueue.length; i++) makePlayer(ytQueue[i]);
+        ytQueue = [];
+      };
+      (function loadYT() {
+        if (window.YT && window.YT.Player) { window.onYouTubeIframeAPIReady(); return; }
+        var s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(s);
+      })();
+      function makePlayer(stepIdx) {
+        var step = STEPS[stepIdx];
+        var holder = document.getElementById("ea-vid-" + step.id);
+        if (!holder) return;
+        /* al ritorno su uno step gia' visitato il contenitore e' nuovo:
+           se non contiene ancora un iframe, ricrea il player */
+        if (players[step.id] && holder.querySelector("iframe")) return;
+        players[step.id] = new YT.Player(holder, {
+          videoId: VIDEO_IDS[stepIdx - 1],
+          playerVars: { rel: 0, modestbranding: 1 },
+          events: {
+            onStateChange: function (ev) {
+              if (ev.data === YT.PlayerState.ENDED) {
+                state.done[step.id] = true;
+                save();
+                render();
+                next();
+              }
+            }
+          }
+        });
+      }
+
+      /* ---------------- UI ------------------------------------------- */
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      }
+      function stepBody(i) {
+        var st = STEPS[i], done = !!state.done[st.id];
+        if (st.kind === "pres") {
+          return '<h3>Step 1 &mdash; Presentation</h3>' +
+            '<p>Open the presentation below, browse it to the end and download it if you need it offline. ' +
+            'When you are done, come back here and mark it as completed.</p>' +
+            '<button type="button" class="ea-btn" id="ea-open-pres">Open the presentation</button> ' +
+            (done ? '<span class="ea-done-note"><i class="bi bi-check2-circle"></i> Completed</span>'
+                  : '<button type="button" class="ea-btn" id="ea-done-pres">Mark as completed</button>');
+        }
+        if (st.kind === "video") {
+          return '<h3>Step ' + (i + 1) + ' &mdash; ' + esc(st.title) + '</h3>' +
+            '<div class="ea-video" id="ea-vid-' + st.id + '"></div>' +
+            (done ? '<span class="ea-done-note"><i class="bi bi-check2-circle"></i> Completed</span>'
+                  : '<button type="button" class="ea-fallback" id="ea-fb-' + st.id + '">Video problem? Mark as watched</button>');
+        }
+        /* step test */
+        return '<h3>Step 7 &mdash; Final assessment</h3>' +
+          '<p>All steps completed: the assessment is now unlocked below. ' +
+          'Answer all the questions, then you will be able to export your certificate.</p>' +
+          '<span class="ea-done-note"><i class="bi bi-unlock"></i> Assessment unlocked &mdash; good luck!</span>';
+      }
+
+      function render() {
+        /* progresso */
+        var n = doneCount();
+        document.getElementById("ea-course-bar").style.width = (n / 6 * 100) + "%";
+        document.getElementById("ea-course-label").textContent = n + " / 6 completed";
+
+        /* pills */
+        var pills = "";
+        for (var i = 0; i < STEPS.length; i++) {
+          var cls = "ea-pill";
+          if (state.done[STEPS[i].id]) cls += " is-done";
+          if (i === state.step - 1) cls += " is-current";
+          if (i > state.step - 1 && !state.done[STEPS[i].id]) cls += " is-locked";
+          pills += '<span class="' + cls + '" data-idx="' + i + '">' + (i + 1) + "</span>";
+        }
+        document.getElementById("ea-course-pills").innerHTML = pills;
+
+        /* card del passo corrente */
+        document.getElementById("ea-course-steps").innerHTML =
+          '<div class="ea-stepcard">' + stepBody(state.step - 1) + "</div>";
+
+        /* bottoni del passo corrente */
+        var st = STEPS[state.step - 1], btn;
+        if (st.kind === "pres" && !state.done.pres) {
+          document.getElementById("ea-open-pres").addEventListener("click", goFlipbook);
+          document.getElementById("ea-done-pres").addEventListener("click", function () {
+            state.done.pres = true; save(); render(); next();
+          });
+        }
+        if (st.kind === "video" && !state.done[st.id]) {
+          if (ytReady) makePlayer(state.step - 1);
+          else ytQueue.push(state.step - 1);
+          btn = document.getElementById("ea-fb-" + st.id);
+          if (btn) btn.addEventListener("click", function () {
+            state.done[st.id] = true; save(); render(); next();
+          });
+        }
+        if (st.kind === "test") updateTestLock();
+
+        /* pulsanti pills completati: torna indietro */
+        var pillEls = document.querySelectorAll(".ea-pill.is-done");
+        for (var p = 0; p < pillEls.length; p++) {
+          pillEls[p].addEventListener("click", function (ev) {
+            state.step = parseInt(ev.currentTarget.getAttribute("data-idx"), 10) + 1;
+            save(); render();
+          });
+        }
+        applyVisibility();
+      }
+
+      function next() {
+        if (state.step < STEPS.length) { state.step++; save(); }
+        render();
+        root.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      function goFlipbook() {
+        var f = flipbookSection();
+        if (f) f.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* visibilita' "un passo alla volta" + lucchetto sul test */
+      function applyVisibility() {
+        var f = flipbookSection();
+        if (f) f.style.display = (state.step === 1) ? "" : "none";
+        var t = testSection();
+        if (t) {
+          var showTest = (state.step === STEPS.length) || allDone();
+          t.style.display = showTest ? "" : "none";
+          if (allDone()) unlockTest(); else lockTest();
+        }
+      }
+      function lockTest() {
+        var t = testSection();
+        if (!t || t.classList.contains("ea-course-locked")) return;
+        t.classList.add("ea-course-locked");
+        var msg = document.createElement("div");
+        msg.className = "ea-course-lockmsg";
+        msg.innerHTML = '<i class="bi bi-lock-fill"></i>' +
+          "<strong>Assessment locked</strong>" +
+          "<p>Complete the presentation and all 5 videos to unlock the final assessment.</p>";
+        t.appendChild(msg);
+      }
+      function unlockTest() {
+        var t = testSection();
+        if (!t) return;
+        t.classList.remove("ea-course-locked");
+        var m = t.querySelector(".ea-course-lockmsg");
+        if (m) m.remove();
+      }
+
+      document.getElementById("ea-course-reset").addEventListener("click", function () {
+        if (!window.confirm("Reset the course progress?")) return;
+        state = { step: 1, done: {} };
+        save(); render();
+      });
+
+      render();
+    })();
+    </script>
+</section>
