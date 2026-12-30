@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<!-- =====================================================================
+     Equal-Arts: PROOF OF CONCEPT editor drag & drop (GrapesJS)
+     ---------------------------------------------------------------------
+     COS'E': una pagina HTML singola, da aprire nel browser (serve solo
+     Internet per i CDN). Dimostra il "designer stile WordPress senza
+     database" discusso in chat:
+       - palette con SOLO i blocchi approvati Equal-Arts
+       - canvas con Bootstrap 5 (stesso CSS del sito)
+       - persistenza in localStorage (zero database) + export HTML/JSON
+     Nel prodotto finale: la palette sara' identica, il salvataggio andra'
+     su file in un repo git (pagine = JSON, post = Markdown), con utenti
+     e ruoli in users.json, e l'HTML esportato entera' nella pipeline
+     mulan (tag -> translate -> build).
+     COME SI USA:
+       1. Apri questo file nel browser (doppio click).
+       2. Trascina un blocco dal pannello sinistro sul canvas.
+       3. Clicca un elemento per modificarlo; doppio click sul testo.
+       4. Prova "Esporta HTML" e "Scarica pagina".
+     ===================================================================== -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equal-Arts — PoC designer drag &amp; drop (GrapesJS)</title>
+
+<!-- GrapesJS (BSD-3) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/grapesjs@0.21.13/dist/css/grapes.min.css">
+<script src="https://cdn.jsdelivr.net/npm/grapesjs@0.21.13/dist/grapes.min.js"></script>
+
+<style>
+  body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+  .ea-topbar {
+    display: flex; gap: .5rem; align-items: center; flex-wrap: wrap;
+    padding: .5rem .75rem; background: #232323; color: #fff;
+  }
+  .ea-topbar strong { margin-right: .75rem; }
+  .ea-topbar button {
+    background: #2a747e; color: #fff; border: 0; border-radius: 6px;
+    padding: .4rem .8rem; cursor: pointer; font-size: .85rem;
+  }
+  .ea-topbar button.alt { background: #9b7a07; }
+  .ea-topbar button.rnd { background: #a05a2c; }
+  .ea-topbar button:hover { filter: brightness(1.15); }
+  .ea-note { font-size: .75rem; opacity: .75; margin-left: auto; }
+
+  /* modale export */
+  #ea-modal { display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(0,0,0,.55); align-items: center; justify-content: center; }
+  #ea-modal.open { display: flex; }
+  #ea-modal .box { background: #fff; border-radius: 10px; padding: 1rem;
+    width: min(900px, 92vw); max-height: 85vh; display: flex; flex-direction: column; gap: .6rem; }
+  #ea-modal textarea { flex: 1; min-height: 320px; font-family: monospace; font-size: 12px;
+    width: 100%; box-sizing: border-box; }
+  #ea-modal .actions { display: flex; gap: .5rem; }
+</style>
+</head>
+<body>
+
+<div class="ea-topbar">
+  <strong>Equal-Arts designer (PoC)</strong>
+  <button id="btn-export">Esporta HTML</button>
+  <button id="btn-download" class="alt">Scarica pagina</button>
+  <button id="btn-savejson" class="alt">Salva progetto (JSON)</button>
+  <button id="btn-loadjson" class="rnd">Carica progetto (JSON)</button>
+  <button id="btn-reset" class="rnd">Azzera</button>
+  <span class="ea-note">salvataggio automatico nel browser (localStorage) — nessun database</span>
+</div>
+
+<div id="gjs-editor"></div>
+
+<!-- modale export -->
+<div id="ea-modal">
+  <div class="box">
+    <h3 style="margin:.2rem 0">HTML esportato</h3>
+    <p style="margin:0; font-size:.85rem; color:#555">
+      Questo HTML entra nella pipeline (mulan tag → translate → build). Il CSS
+      dell'editor e' separato: nel prodotto finale verra' unito al documento.
+    </p>
+    <textarea id="ea-export-code" readonly></textarea>
+    <div class="actions">
+      <button id="btn-copy">Copia</button>
+      <button id="btn-download2">Scarica pagina</button>
+      <button id="btn-close">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="ea-file-json" accept=".json,application/json" hidden>
+
+<!-- ===================================================================
+     BLOCCHI APPROVATI (palette). type="text/plain" = mai eseguiti.
+     Nel prodotto finale vengono letti dagli stessi file blocks-ea/.
+     =================================================================== -->
+
+<script type="text/plain" id="tpl-wp4cards">
+<!-- Card 4 WP — blocco approvato Equal-Arts (blocks-ea/ea-wp4-cards-wisec.html) -->
+<section class="mbr-section article content1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    .ea-wp4cards { padding: 1rem 0; }
+    .ea-wp4cards .row {
+      display: flex !important;
+      flex-wrap: wrap;
+      align-items: stretch !important;
+    }
+    .ea-wp4cards .card {
+      background: transparent; border: none;
+      display: flex !important;
+      /* NIENTE height qui: height:100% su un flex item in un contenitore
+         a altezza auto si risolve come auto e ANNULLA lo stretch del row. */
+      margin-bottom: 0;
+    }
+    .ea-wp4cards .card-wrapper {
+      background: #ffffff;
+      border: 3px solid #9b7a07;
+      border-radius: 18px;
+      padding: 2rem 1.5rem;
+      width: 100%; height: 100% !important;
+      display: flex; flex-direction: column;
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .ea-wp4cards .card-wrapper:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 32px rgba(35,35,35,.16);
+    }
+    .ea-wp4cards .card-wrapper:hover .ea-icon i { transform: scale(1.15); }
+    .ea-wp4cards .card-wrapper:active {
+      transform: translateY(-2px) scale(.97);
+      box-shadow: 0 6px 14px rgba(35,35,35,.12);
+    }
+    .ea-wp4cards .ea-icon {
+      font-size: 2.2rem; line-height: 1; margin-bottom: .75rem;
+      text-align: center;
+    }
+    .ea-wp4cards .ea-icon i { display: inline-block; transition: transform .25s ease; }
+    .ea-wp4cards .ea-wp {
+      font-weight: 800; font-size: 1.4rem; color: #232323; line-height: 1.1;
+      text-align: center;
+    }
+    .ea-wp4cards .ea-wpsub {
+      display: block; font-weight: 600; color: #232323; margin-bottom: .75rem;
+      text-align: center;
+    }
+    .ea-wp4cards .card-text {
+      color: #353535; margin: 0; flex: 1 1 auto; text-align: left;
+    }
+    .ea-wp4cards .ea-c1 .card-wrapper { border-color: #9b7a07; }
+    .ea-wp4cards .ea-c2 .card-wrapper { border-color: #2a747e; }
+    .ea-wp4cards .ea-c3 .card-wrapper { border-color: #6592e6; }
+    .ea-wp4cards .ea-c4 .card-wrapper { border-color: #a05a2c; }
+    .ea-wp4cards .ea-c1 .ea-icon { color: #9b7a07; }
+    .ea-wp4cards .ea-c2 .ea-icon { color: #2a747e; }
+    .ea-wp4cards .ea-c3 .ea-icon { color: #6592e6; }
+    .ea-wp4cards .ea-c4 .ea-icon { color: #a05a2c; }
+  </style>
+  <div class="ea-wp4cards">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="card col-12 col-md-6 col-lg-3 ea-c1">
+          <div class="card-wrapper" onclick="window.location.href='/pagew1.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='/pagew1.html'" aria-label="WP1 Project Management">
+            <div class="ea-icon"><i class="bi bi-kanban"></i></div>
+            <div class="ea-wp">WP1</div>
+            <span class="ea-wpsub">Project Management</span>
+            <p class="card-text">Strategic coordination, administrative management and quality monitoring to ensure the successful achievement of all project objectives.</p>
+          </div>
+        </div>
+        <div class="card col-12 col-md-6 col-lg-3 ea-c2">
+          <div class="card-wrapper" onclick="window.location.href='/pagew2.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='/pagew2.html'" aria-label="WP2 Digital Portfolio">
+            <div class="ea-icon"><i class="bi bi-journal-bookmark"></i></div>
+            <div class="ea-wp">WP2</div>
+            <span class="ea-wpsub">Digital Portfolio</span>
+            <p class="card-text">In-depth mapping, analysis and selection of top European best practices for tackling the gender gap across the performing arts sector.</p>
+          </div>
+        </div>
+        <div class="card col-12 col-md-6 col-lg-3 ea-c3">
+          <div class="card-wrapper" onclick="window.location.href='/pagew3.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='/pagew3.html'" aria-label="WP3 Micro-learning Course">
+            <div class="ea-icon"><i class="bi bi-easel"></i></div>
+            <div class="ea-wp">WP3</div>
+            <span class="ea-wpsub">Micro-learning Course</span>
+            <p class="card-text">Design of the VET training curriculum, production of educational video modules and publication of digital courses on learning platforms.</p>
+          </div>
+        </div>
+        <div class="card col-12 col-md-6 col-lg-3 ea-c4">
+          <div class="card-wrapper" onclick="window.location.href='/pagew4.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='/pagew4.html'" aria-label="WP4 Capacity Building">
+            <div class="ea-icon"><i class="bi bi-people"></i></div>
+            <div class="ea-wp">WP4</div>
+            <span class="ea-wpsub">Capacity Building</span>
+            <p class="card-text">Organisation of online national and international webinars and workshops dedicated to upskilling educators and sector specialists.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</script>
+
+<script type="text/plain" id="tpl-hero">
+<!-- Titolo + sottotitolo — blocco approvato Equal-Arts -->
+<section class="ea-hero py-5 text-center bg-light">
+  <div class="container">
+    <h1 class="display-4 fw-bold">Titolo della pagina</h1>
+    <p class="lead">Sottotitolo modificabile: fai doppio click qui per scrivere.</p>
+  </div>
+</section>
+</script>
+
+<script type="text/plain" id="tpl-duecol">
+<!-- Due colonne — blocco approvato Equal-Arts -->
+<section class="ea-duecol py-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h3>Colonna sinistra</h3>
+        <p>Fai doppio click per modificare questo testo. La struttura del blocco resta quella approvata.</p>
+      </div>
+      <div class="col-md-6">
+        <h3>Colonna destra</h3>
+        <p>Fai doppio click per modificare questo testo. La struttura del blocco resta quella approvata.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</script>
+
+<!-- ===================================================================
+     APP EDITOR
+     =================================================================== -->
+<script>
+(function () {
+  "use strict";
+
+  var BOOTSTRAP = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css";
+  var ICONS = "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css";
+
+  function tpl(id) {
+    var el = document.getElementById(id);
+    return el ? el.textContent.trim() : "";
+  }
+
+  var editor = grapesjs.init({
+    container: "#gjs-editor",
+    height: "calc(100vh - 46px)",
+    width: "auto",
+    storageManager: {
+      type: "local",          // persistenza SENZA database (localStorage)
+      autosave: true,
+      autoload: true,
+      stepsPerSave: 5
+    },
+    canvas: {
+      // il canvas renderizza con lo stesso CSS del sito
+      styles: [BOOTSTRAP, ICONS]
+    },
+    blockManager: {},
+    showOffsets: true
+  });
+
+  // Palette: SOLO blocchi approvati, categoria "Equal-Arts"
+  var bs = editor.BlockManager;
+
+  bs.add("ea-wp4cards", {
+    label: "Card 4 WP",
+    category: "Equal-Arts",
+    media: '<i class="bi bi-kanban" style="font-size:28px;color:#9b7a07"></i>',
+    content: tpl("tpl-wp4cards")
+  });
+
+  bs.add("ea-hero", {
+    label: "Titolo + sottotitolo",
+    category: "Equal-Arts",
+    media: '<i class="bi bi-type-h1" style="font-size:28px;color:#2a747e"></i>',
+    content: tpl("tpl-hero")
+  });
+
+  bs.add("ea-duecol", {
+    label: "Due colonne",
+    category: "Equal-Arts",
+    media: '<i class="bi bi-layout-split" style="font-size:28px;color:#6592e6"></i>',
+    content: tpl("tpl-duecol")
+  });
+
+  // Pagina iniziale solo se il canvas e' vuoto (altrimenti rcarica il
+  // progetto salvato nel localStorage)
+  if (!editor.getComponents().length) {
+    editor.setComponents(tpl("tpl-hero"));
+  }
+
+  // ---------- export ----------
+  function fullHtml(html, css) {
+    return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n"
+      + "<meta charset=\"utf-8\">\n"
+      + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+      + "<title>Pagina Equal-Arts</title>\n"
+      + "<link rel=\"stylesheet\" href=\"" + BOOTSTRAP + "\">\n"
+      + "<link rel=\"stylesheet\" href=\"" + ICONS + "\">\n"
+      + "<style>\n" + css + "\n</style>\n"
+      + "</head>\n<body>\n" + html + "\n</body>\n</html>\n";
+  }
+
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime || "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  document.getElementById("btn-export").addEventListener("click", function () {
+    document.getElementById("ea-export-code").value =
+      fullHtml(editor.getHtml(), editor.getCss());
+    document.getElementById("ea-modal").classList.add("open");
+  });
+
+  document.getElementById("btn-download").addEventListener("click", doDownload);
+  document.getElementById("btn-download2").addEventListener("click", doDownload);
+
+  function doDownload() {
+    download("pagina-equal-arts.html",
+      fullHtml(editor.getHtml(), editor.getCss()), "text/html");
+  }
+
+  document.getElementById("btn-copy").addEventListener("click", function () {
+    var ta = document.getElementById("ea-export-code");
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+  });
+
+  document.getElementById("btn-close").addEventListener("click", function () {
+    document.getElementById("ea-modal").classList.remove("open");
+  });
+
+  // ---------- progetto JSON (nel prodotto finale: un file nel repo git) ----------
+  document.getElementById("btn-savejson").addEventListener("click", function () {
+    download("progetto-equal-arts.json", JSON.stringify(editor.getProject()), "application/json");
+  });
+
+  document.getElementById("btn-loadjson").addEventListener("click", function () {
+    document.getElementById("ea-file-json").click();
+  });
+
+  document.getElementById("ea-file-json").addEventListener("change", function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        editor.loadProject(JSON.parse(r.result));
+      } catch (e) {
+        alert("File progetto non valido: " + e.message);
+      }
+    };
+    r.readAsText(f);
+    ev.target.value = "";
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", function () {
+    if (!confirm("Cancellare la pagina corrente e ripartire dal blocco iniziale?")) return;
+    localStorage.removeItem("gjsProject");
+    editor.setComponents(tpl("tpl-hero"));
+  });
+})();
+</script>
+
+</body>
+</html>
