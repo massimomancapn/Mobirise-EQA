@@ -67,33 +67,87 @@ backend lavora solo per admin/azioni: carico di poche richieste al secondo,
 Python è sovradimensionato di 1000 volte. "Massime prestazioni" qui è una
 scelta di architettura, non di linguaggio.
 
-## 4. Il formato di progetto ("il nostro project.mobirise")
+## 4. Il formato di progetto: UN file unico per tutto il sito
 
-Il concetto di `project.mobirise` — un file che contiene tutto e rigenera il
-sito — si realizza così, scegliendo il formato più comodo invece di copiarne
-la struttura:
-
-| Contenuto | Formato | Perché |
-|---|---|---|
-| Pagina composta | **1 file JSON per pagina** (formato progetto GrapesJS) | è il formato nativo dell'editor: riapribile, modificabile, rigenerabile all'infinito; un file per pagina rende la cronologia git leggibile |
-| Post del blog | **Markdown con front-matter** (autore, data, stato bozza/pubblicato) | scrivere un post = testo, non layout; il blocco di presentazione lo fa la piattaforma |
-| Utenti e ruoli | `users.json` (password con `password_hash`, mai in chiaro) | niente DB; FUORI dal web-root e MAI committato nel repo del sito |
-| Configurazione sito | `config.json` (lingue, menu, tema) | |
-| Segreti (chiavi pagamenti) | `config/pagamenti.json` fuori web-root, mai nel repository | §8 |
-| Immagini/media | `assets/` nel repository | everything-in-repo: il sito si rigenera da zero anche con i media |
+Scelta di Massimo (2026-01-12): **un solo file di progetto per tutto il
+sito**, sul modello di `project.mobirise`. È possibile senza sforzi perché
+GrapesJS gestisce nativamente **più pagine dentro un unico progetto**
+(`progetto.json` contiene l'array delle pagine, come `project.mobirise`
+contiene tutte le pagine del sito).
 
 ```
 repo-del-sito/
-├── pagine/chi-siamo.json        ← progetto GrapesJS (sorgente pagina)
-├── post/2026-01-lancio.md       ← sorgente post
-├── assets/                      ← media caricati dagli utenti
-├── config.json
-└── pubblico/                    ← HTML generato (artefatto: cancellabile)
+├── progetto.json              ← IL file di progetto (tutto il sito)
+│     ├── metadati             (nome sito, lingue, versione)
+│     ├── tipografia           (setup font per ruolo, §4.1)
+│     ├── pagine[]             (progetti GrapesJS, una per pagina)
+│     ├── post[]               (contenuti HTML, §4.2)
+│     └── config               (menu, tema, impostazioni)
+├── assets/                    ← media (i binari restano file separati)
+└── pubblico/                  ← HTML generato (artefatto: cancellabile)
 ```
 
+Note di progettazione:
+- **Salvataggio**: a ogni salvataggio il backend committa l'intero
+  `progetto.json` (un commit = un momento del sito, cronologia leggibile dai
+  messaggi).
+- **Concorrenza**: con un file unico serve un **lock di salvataggio**
+  (versione ottimistica: il client manda la versione letta; se è cambiata,
+  l'admin riceve avviso di conflitto). Con un solo admin che pubblica è
+  praticamente irrilevante.
+- **Segreti e utenti MAI dentro progetto.json**: `users.json` (password con
+  `password_hash`) e `config/pagamenti.json` restano file separati, fuori dal
+  web-root e mai committati (§8).
+
+### 4.1 Setup font per tipo di testo (tipografia)
+
+La tipografia NON si sceglie blocco per blocco: si **configura a livello di
+sito** come mappa *ruolo → font*. Chi scrive sceglie il RUOLO del testo, il
+font lo decide il setup:
+
+```json
+"tipografia": {
+  "font_disponibili": [
+    {"famiglia": "Jost",      "sorgente": "google"},
+    {"famiglia": "Open Sans", "sorgente": "google"}
+  ],
+  "ruoli": {
+    "titolo-pagina":  {"famiglia": "Jost", "peso": 800, "dimensione": "2.4rem"},
+    "titolo-blocco":  {"famiglia": "Jost", "peso": 700, "dimensione": "1.6rem"},
+    "sottotitolo":    {"famiglia": "Open Sans", "peso": 600, "dimensione": "1.1rem"},
+    "corpo":          {"famiglia": "Open Sans", "peso": 400, "dimensione": "1rem"},
+    "testo-card":     {"famiglia": "Open Sans", "peso": 400, "dimensione": "0.95rem"},
+    "citazione":      {"famiglia": "Jost", "peso": 400, "dimensione": "1.1rem", "corsivo": true},
+    "menu":           {"famiglia": "Jost", "peso": 600, "dimensione": "1rem"},
+    "pulsante":       {"famiglia": "Jost", "peso": 700, "dimensione": "1rem"}
+  }
+}
+```
+
+- I ruoli diventano classi CSS (`.ea-typo-corpo`, `.ea-typo-titolo-pagina`, …)
+  generate dalla build: cambiare il font di un ruolo nel setup → **tutto il
+  sito si aggiorna** alla rigenerazione.
+- I font vengono caricati una sola volta (Google Fonts o locali) nel progetto.
+- Per la pipeline di traduzione è **trasparente**: traduce il testo, lo stile
+  resta intatto (le classi non contengono testo).
+
+### 4.2 I testi si scrivono in HTML, non Markdown
+
+I contenuti testuali (post del blog, testi lunghi) si producono con un
+**editor WYSIWYG online** (stile TipTap) che genera **HTML pulito**:
+- toolbar **limitata e approvata**: grassetto, corsivo, link, elenchi,
+  immagini, e la scelta del **ruolo tipografico** (§4.1) — mai la scelta
+  libera del font;
+- l'HTML prodotto usa le classi di ruolo (`.ea-typo-*`), quindi eredita
+  automaticamente la tipografia del sito;
+- il contenuto resta dentro `progetto.json` come HTML (campo `contenuto` del
+  post, con front-matter JSON: autore, data, stato bozza/pubblicato);
+- nel repository non c'è Markdown da convertire: l'HTML salvato è già la
+  fonte, e la build lo incapsula nel blocco di presentazione del post.
+
 **Regenerazione da zero**: cancellare `pubblico/` → eseguire la build → il
-sito torna identico. Modificare un blocco approvato → rigenerare → tutte le
-pagine che lo usano sono corrette, contenuti intatti.
+sito torna identico. Modificare un blocco approvato o la tipografia →
+rigenerare → tutte le pagine si aggiornano, contenuti intatti.
 
 ## 5. Modello di editing: cosa è modificabile e cosa no
 
@@ -111,9 +165,10 @@ specificano (e si tengono poche) le parti NON modificabili. La lista dei
   (traits) del blocco — il modello già verificato nel PoC;
 - **l'admin** può: creare/riordinare/eliminare pagine, comporre con tutti i
   blocchi, modificare testi ovunque, gestire utenti, pubblicare;
-- **l'utente registrato** può: scrivere/proporre post del blog (editor di
-  testo, non drag & drop). I post passano dallo stato `bozza` a `pubblicato`
-  (approvazione admin o regola configurabile).
+- **l'utente registrato** può: scrivere/proporre post del blog con
+  l'editor WYSIWYG (HTML con ruoli tipografici, §4.2 — non drag & drop). I
+  post passano dallo stato `bozza` a `pubblicato` (approvazione admin o
+  regola configurabile).
 
 Ogni blocco dichiara nel suo manifest: struttura bloccata + elenco tratti
 editabili. L'editor mostra i tratti come pannelli semplici (titolo, testo,
@@ -153,7 +208,8 @@ repository git del sito (contenuti, piattaforma).
      ▼
 [Backend Flask su cPanel "Setup Python App"]
      ├── auth: sessioni, users.json (password_hash), ruoli user/admin
-     ├── pagine: GET/POST JSON nel repo git + commit a ogni salvataggio
+     ├── progetto: GET/PUT progetto.json (file unico) + commit a ogni salvataggio
+     │             (lock ottimistico per i salvataggi concorrenti)
      ├── pubblica: scrive HTML statico → root del sito (o /blog/)
      ├── build: rigenera public/ dai sorgenti (comando o cron)
      └── (fase blog) post: Markdown, stati, email di conferma
@@ -186,8 +242,8 @@ vita diversi da Mobirise-EQA). Restano in Mobirise-EQA: i **blocchi approvati**
 | Fase | Contenuto | Note |
 |---|---|---|
 | **F0 — PoC** ✅ | editor GrapesJS con palette blocchi EA, persistenza locale | fatto: `poc/grapesjs-poc.html` |
-| **F1 — MVP** | login/ruoli, pagine JSON su repo git, editor con blocchi EA, pubblicazione HTML statico | lo scheletro backend esiste come commit orfano (`94f1b3cf`), da riprendere nel progetto ad-hoc |
-| **F2 — Blog** | post Markdown, bozza→pubblicato, email conferma, notifiche | |
+| **F1 — MVP** | login/ruoli, progetto.json unico su repo git, editor con blocchi EA, pubblicazione HTML statico | lo scheletro backend esiste come commit orfano (`94f1b3cf`), da riprendere nel progetto ad-hoc |
+| **F2 — Blog** | post HTML con editor WYSIWYG (ruoli tipografici), bozza→pubblicato, email conferma | |
 | **F3 — Aggancio i18n** | la build della piattaforma scrive nella cartella d'ingresso del flusso | zero modifiche a mulan & c. |
 | **F4 — E-commerce** | catalogo (`prodotti.json`), carrello (localStorage), Stripe Checkout, webhook, email ordine | coppia blocco+API, §8 |
 | **F5 — Extra** | chat (Tawk/Crisp), feed social, embed | chat fatta in casa NO (no websocket su shared hosting) |
@@ -196,6 +252,10 @@ vita diversi da Mobirise-EQA). Restano in Mobirise-EQA: i **blocchi approvati**
 
 - Hosting condiviso: niente websocket/long-running → chat di terze parti;
   Python via Passenger/WSGI: app piccole e robuste, niente processi lunghi.
+- **File di progetto unico**: a ogni salvataggio si committa tutto
+  `progetto.json` → il file cresce con il sito; mitiga il lock ottimistico
+  (§4) e, se mai diventasse lento, si può passare a salvataggi differiti o
+  pagina-per-pagina senza cambiare formato dei contenuti.
 - Cronologia "infinita" del blog: dimensioni repo sotto controllo (media
   comprimibili, storico git efficiente).
 - Dipendenza da cPanel "Setup Python App": se cPanel Python desse grattacapi,
